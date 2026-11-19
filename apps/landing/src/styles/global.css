@@ -1,1 +1,62 @@
 @import "tailwindcss";
+
+@theme {
+  --color-brand: #2e3192;
+  --color-brand-dark: #1c1e5e;
+  --color-brand-50: #eef0fa;
+  --color-brand-100: #dde0f4;
+  --color-accent: #ed1c24;
+  /* #ed1c24 is 4.4:1 on white, short of AA for body text; this shade passes. */
+  --color-accent-ink: #c8161d;
+  --color-sky: #2fa2c4;
+  --color-sky-50: #eaf6fa;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-white text-slate-700 antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-brand-dark text-balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus-ring, var(--color-accent));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@utility wrapper {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+@utility eyebrow {
+  @apply text-accent-ink text-xs font-bold tracking-[0.14em] uppercase;
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-semibold transition-colors motion-reduce:transition-none;
+}
+
+@utility btn-primary {
+  @apply btn bg-brand hover:bg-brand-dark text-white;
+}
+
+@utility btn-outline {
+  @apply btn border-brand/30 text-brand hover:border-brand hover:bg-brand-50 border bg-white;
+}

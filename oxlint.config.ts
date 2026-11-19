@@ -120,6 +120,13 @@ export default defineConfig({
       },
     },
     {
+      // Catalog copy: products share features and applications word for word.
+      files: ["apps/landing/src/data/**/*.ts"],
+      rules: {
+        "sonarjs/no-duplicate-string": "off",
+      },
+    },
+    {
       // auth:generate writes `/* @__PURE__ */` annotations; keep its output byte-for-byte.
       files: ["packages/db/src/schema/auth.ts"],
       rules: {

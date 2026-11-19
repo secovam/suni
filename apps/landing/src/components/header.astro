@@ -1,0 +1,75 @@
+---
+import { Image } from "astro:assets";
+
+import logo from "../assets/brand/suni-logo.png";
+import { COMPANY } from "../data/company";
+import { AUDIENCES, productHref, productsFor } from "../data/products";
+import Icon from "./icon.astro";
+
+const [mainPhone] = COMPANY.phones;
+
+const LINK = "rounded-md px-2.5 py-2 font-semibold text-brand-dark hover:bg-brand-50 sm:px-3";
+---
+
+<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+  <div class="wrapper flex h-16 items-center justify-between gap-2">
+    <a href="/" class="shrink-0 rounded-md">
+      <Image src={logo} alt="SUNI, ir al inicio" class="h-7 w-auto sm:h-8" widths={[124, 248]} sizes="124px" loading="eager" />
+    </a>
+    <nav aria-label="Principal" class="flex items-center gap-1">
+      <details data-menu class="group">
+        <summary class:list={[LINK, "flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden"]}>
+          Productos
+          <Icon name="chevronDown" class="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+        </summary>
+        <div class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-slate-200 bg-white shadow-lg">
+          <div class="wrapper grid gap-6 py-6 sm:grid-cols-2">
+            {
+              AUDIENCES.map((audience) => (
+                <div>
+                  <p class="eyebrow px-2">{audience.title}</p>
+                  <ul class="mt-2 grid gap-0.5">
+                    {productsFor(audience.id).map((product) => (
+                      <li>
+                        <a href={productHref(product)} class="block rounded-md px-2 py-2 text-slate-800 hover:bg-brand-50 hover:text-brand">
+                          {product.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+            <a href="/productos" class="inline-flex items-center gap-2 rounded-md px-2 py-2 font-semibold text-brand hover:bg-brand-50 sm:col-span-2">
+              Ver todos los productos
+              <Icon name="arrowRight" class="size-4" />
+            </a>
+          </div>
+        </div>
+      </details>
+      <a href="/contacto" class={LINK}>Contacto</a>
+      <a href={`tel:${mainPhone.tel}`} class="btn-primary ml-2 hidden min-h-10 px-4 text-sm lg:inline-flex">
+        <Icon name="phone" class="size-4" />
+        {mainPhone.display}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>("[data-menu]");
+
+  if (menu) {
+    document.addEventListener("click", (event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    });
+    menu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+  }
+</script>

@@ -1,0 +1,26 @@
+---
+import { COMPANY } from "../data/company";
+import Icon from "./icon.astro";
+
+const [mainPhone] = COMPANY.phones;
+---
+
+<section class="bg-brand [--focus-ring:#fff]" aria-labelledby="contacto-cta">
+  <div class="wrapper flex flex-col gap-6 py-14 md:flex-row md:items-center md:justify-between">
+    <div class="max-w-2xl">
+      <h2 id="contacto-cta" class="text-2xl font-extrabold text-white sm:text-3xl">
+        ¿Quiere solicitar alguno de nuestros productos?
+      </h2>
+      <p class="mt-3 text-lg text-brand-100">
+        Contáctenos y con gusto le atendemos y asesoramos con el producto adecuado para su maquinaria, su hogar o su negocio.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a href={`tel:${mainPhone.tel}`} class="btn bg-white text-brand hover:bg-brand-50">
+        <Icon name="phone" class="size-4" />
+        {mainPhone.display}
+      </a>
+      <a href="/contacto" class="btn border border-white/50 text-white hover:bg-white/10">Ver todos los datos de contacto</a>
+    </div>
+  </div>
+</section>

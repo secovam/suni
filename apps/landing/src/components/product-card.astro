@@ -1,0 +1,35 @@
+---
+import { Image } from "astro:assets";
+
+import type { Product } from "../data/products";
+import { productHref } from "../data/products";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+
+const eyebrow =
+  product.kind === "industrial"
+    ? product.variants.map((variant) => variant.brand).join(" · ")
+    : `${product.items.length} productos`;
+---
+
+<a
+  href={productHref(product)}
+  class="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+>
+  <Image
+    src={product.cover}
+    alt=""
+    widths={[360, 720]}
+    sizes="(min-width: 1152px) 270px, (min-width: 640px) 45vw, 92vw"
+    class="aspect-[4/3] w-full object-cover"
+  />
+  <div class="flex flex-1 flex-col gap-1.5 p-5">
+    <p class="eyebrow">{eyebrow}</p>
+    <h3 class="text-lg leading-snug font-bold group-hover:text-brand">{product.title}</h3>
+    <p class="text-sm text-slate-600">{product.summary}</p>
+  </div>
+</a>

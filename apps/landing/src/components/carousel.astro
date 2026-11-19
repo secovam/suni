@@ -1,0 +1,94 @@
+---
+import { Image } from "astro:assets";
+
+import type { Photo } from "../data/products";
+import Icon from "./icon.astro";
+
+interface Props {
+  photos: Photo[];
+  label: string;
+}
+
+const { photos, label } = Astro.props;
+
+const single = photos.length === 1;
+
+const STEP_BUTTON =
+  "absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-brand shadow-md transition-opacity hover:bg-white aria-disabled:cursor-default aria-disabled:opacity-40 motion-reduce:transition-none";
+---
+
+<div class="relative" data-carousel>
+  <ul
+    data-track
+    tabindex="0"
+    aria-label={`Fotos de ${label}`}
+    class="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain rounded-xl pb-2 [scrollbar-width:thin] motion-safe:scroll-smooth"
+  >
+    {
+      photos.map((photo, index) => (
+        <li class:list={["shrink-0 snap-start", single ? "basis-full" : "basis-[88%]"]}>
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            widths={[480, 960]}
+            sizes="(min-width: 1152px) 480px, (min-width: 1024px) 42vw, 88vw"
+            loading={index === 0 ? "eager" : "lazy"}
+            class="aspect-[4/3] w-full rounded-xl bg-slate-100 object-cover"
+          />
+        </li>
+      ))
+    }
+  </ul>
+  {
+    !single && (
+      <>
+        <button type="button" data-step="-1" hidden class:list={[STEP_BUTTON, "left-3"]} aria-label="Foto anterior">
+          <Icon name="chevronLeft" />
+        </button>
+        <button type="button" data-step="1" hidden class:list={[STEP_BUTTON, "right-3"]} aria-label="Foto siguiente">
+          <Icon name="chevronRight" />
+        </button>
+      </>
+    )
+  }
+</div>
+
+<script>
+  const FULLY_VISIBLE = 0.9;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-carousel]")) {
+    const track = root.querySelector<HTMLElement>("[data-track]");
+    const first = track?.firstElementChild;
+    const last = track?.lastElementChild;
+
+    if (track && first && last && track.scrollWidth > track.clientWidth) {
+      const edgeButtons = new Map([
+        [first, root.querySelector<HTMLButtonElement>('[data-step="-1"]')],
+        [last, root.querySelector<HTMLButtonElement>('[data-step="1"]')],
+      ]);
+
+      // aria-disabled instead of disabled keeps keyboard focus on the button at either end.
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const atEdge = entry.intersectionRatio >= FULLY_VISIBLE;
+
+            edgeButtons.get(entry.target)?.setAttribute("aria-disabled", String(atEdge));
+          }
+        },
+        { root: track, threshold: FULLY_VISIBLE },
+      );
+
+      for (const [slide, button] of edgeButtons) {
+        observer.observe(slide);
+
+        if (button) {
+          button.hidden = false;
+          button.addEventListener("click", () => {
+            track.scrollBy({ left: Number(button.dataset.step) * track.clientWidth * 0.8 });
+          });
+        }
+      }
+    }
+  }
+</script>

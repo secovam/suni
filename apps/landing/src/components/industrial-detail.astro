@@ -1,0 +1,63 @@
+---
+import type { IndustrialProduct } from "../data/products";
+import Carousel from "./carousel.astro";
+import Icon from "./icon.astro";
+import LabeledImageGrid from "./labeled-image-grid.astro";
+
+interface Props {
+  product: IndustrialProduct;
+}
+
+const { product } = Astro.props;
+---
+
+{
+  product.variants.map((variant, index) => (
+    <section
+      id={variant.brand.toLowerCase()}
+      aria-labelledby={`${variant.brand.toLowerCase()}-titulo`}
+      class:list={["scroll-mt-16 py-12 sm:py-16", index % 2 === 1 && "bg-slate-50"]}
+    >
+      <div class="wrapper grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
+        <Carousel photos={variant.photos} label={variant.brand} />
+        <div>
+          <h2 id={`${variant.brand.toLowerCase()}-titulo`} class="text-3xl font-extrabold tracking-tight text-brand sm:text-4xl">
+            {variant.brand}
+          </h2>
+          {variant.description.map((paragraph) => (
+            <p class="mt-4 text-lg leading-relaxed">{paragraph}</p>
+          ))}
+          <h3 class="mt-8 text-lg font-bold">Características</h3>
+          <ul class="mt-3 grid gap-2.5 sm:grid-cols-2">
+            {variant.features.map((feature) => (
+              <li class="flex gap-2.5">
+                <Icon name="check" class="mt-0.5 size-5 shrink-0 text-sky" />
+                <span>{feature}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  ))
+}
+
+{
+  product.advantages && (
+    <section aria-labelledby="ventajas" class="wrapper pt-12 sm:pt-16">
+      <div class="rounded-2xl border-l-4 border-accent bg-brand-50 p-6 sm:p-8">
+        <h2 id="ventajas" class="text-2xl font-extrabold">
+          Ventajas
+        </h2>
+        <p class="mt-3 text-lg leading-relaxed">{product.advantages}</p>
+      </div>
+    </section>
+  )
+}
+
+<section aria-labelledby="aplicaciones" class="wrapper py-12 sm:py-16">
+  <h2 id="aplicaciones" class="text-2xl font-extrabold sm:text-3xl">Aplicaciones</h2>
+  <div class="mt-6">
+    <LabeledImageGrid items={product.applications} />
+  </div>
+</section>

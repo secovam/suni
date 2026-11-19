@@ -1,0 +1,30 @@
+---
+import { Image } from "astro:assets";
+
+import type { LabeledImage } from "../data/products";
+
+interface Props {
+  items: LabeledImage[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-5">
+  {
+    items.map((item) => (
+      <li>
+        <figure class="h-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <Image
+            src={item.image}
+            alt=""
+            widths={[320, 640]}
+            sizes="(min-width: 1152px) 270px, (min-width: 640px) 45vw, 92vw"
+            class="aspect-[4/3] w-full bg-slate-100 object-cover"
+          />
+          <figcaption class="p-4 font-semibold text-slate-800">{item.label}</figcaption>
+        </figure>
+      </li>
+    ))
+  }
+</ul>
