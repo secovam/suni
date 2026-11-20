@@ -127,6 +127,13 @@ export default defineConfig({
       },
     },
     {
+      // Astro endpoints must export HTTP verbs in upper case (GET, POST).
+      files: ["apps/landing/src/pages/**/*.ts"],
+      rules: {
+        "sonarjs/function-name": "off",
+      },
+    },
+    {
       // auth:generate writes `/* @__PURE__ */` annotations; keep its output byte-for-byte.
       files: ["packages/db/src/schema/auth.ts"],
       rules: {

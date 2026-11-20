@@ -7,6 +7,7 @@ import allPurposeCleaner from "../assets/productos-domesticos/detergente-multius
 import AudienceSection from "../components/audience-section.astro";
 import ContactCta from "../components/contact-cta.astro";
 import Icon from "../components/icon.astro";
+import { COMPANY } from "../data/company";
 import { AUDIENCES } from "../data/products";
 import Base from "../layouts/base.astro";
 
@@ -15,6 +16,23 @@ const QUALITY_BADGES = [
   { icon: "shieldCheck", label: "Limpieza garantizada" },
   { icon: "droplet", label: "Libre de contaminantes" },
 ] as const;
+
+const ORGANIZATION = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: COMPANY.name,
+  legalName: `${COMPANY.name} ${COMPANY.legalName}`,
+  url: Astro.site?.href,
+  telephone: COMPANY.phones.map((phone) => phone.tel),
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Clz. San Juan de Aragón No. 544, Edif. Maracaibo Int. 504, Col. DM Nacional",
+    postalCode: "07450",
+    addressLocality: "Ciudad de México",
+    addressCountry: "MX",
+  },
+  sameAs: [COMPANY.facebookUrl],
+};
 ---
 
 <Base
@@ -100,4 +118,5 @@ const QUALITY_BADGES = [
   {AUDIENCES.map((audience, index) => <AudienceSection audience={audience} tinted={index % 2 === 0} />)}
 
   <ContactCta />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(ORGANIZATION)} />
 </Base>
