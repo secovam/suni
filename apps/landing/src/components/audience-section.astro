@@ -32,7 +32,7 @@ const { columns, className } = gridColumns(products.length);
 const wideFirst = (products.length + 1) % columns === 0;
 ---
 
-<section id={audience.id} aria-labelledby={headingId} class:list={["scroll-mt-16 py-12 sm:py-16", TINT[audience.id]]}>
+<section id={audience.id} aria-labelledby={headingId} class:list={["scroll-mt-16 py-10 sm:py-16", TINT[audience.id]]}>
   <div class="wrapper">
     <h2
       id={headingId}
@@ -41,7 +41,7 @@ const wideFirst = (products.length + 1) % columns === 0;
       {audience.title}
     </h2>
     <p class="mt-4 max-w-2xl text-lg text-slate-600">{intro}</p>
-    <ul class:list={["mt-8 grid gap-3 sm:grid-cols-2 sm:gap-5", className]}>
+    <ul class:list={["mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-5", className]}>
       {
         products.map((product, index) => {
           const wide = wideFirst && index === 0;
