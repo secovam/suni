@@ -104,6 +104,8 @@ export const AUDIENCES: {
   id: Audience;
   title: string;
   description: string;
+  // One line on the home page's photo panel; the photo appears nowhere else on that page.
+  tagline: string;
   cover: ImageMetadata;
   // Completes "Ver las N …" on the home page when it lists only some of the audience's products.
   linesLabel: string;
@@ -114,7 +116,8 @@ export const AUDIENCES: {
     title: "Industria",
     description:
       "Detergentes, desengrasantes y lubricantes especializados para plantas de bebidas y alimentos.",
-    cover: processPlant,
+    tagline: "Detergentes para plantas de bebidas y alimentos",
+    cover: foodIndustry,
     linesLabel: "líneas industriales",
     contactPrompt:
       "Contáctenos y con gusto le asesoramos para elegir el detergente adecuado para los equipos de su planta.",
@@ -124,7 +127,8 @@ export const AUDIENCES: {
     title: "Hogar y negocio",
     description:
       "Productos domésticos, automotrices y desinfectantes para su casa, su auto y su negocio.",
-    cover: allPurposeCleaner,
+    tagline: "Limpieza para su casa, su auto y su negocio",
+    cover: dishSoap,
     linesLabel: "líneas para hogar y negocio",
     contactPrompt:
       "Contáctenos y con gusto le asesoramos para elegir el producto adecuado para su casa, su auto o su negocio.",
