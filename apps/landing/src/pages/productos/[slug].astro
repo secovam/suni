@@ -30,6 +30,11 @@ const intro =
     ? `${product.variants[0].type}. ${product.variants[0].description[0]}`
     : (product.blurb[0] ?? "");
 
+const ctaHeading =
+  product.kind === "industrial"
+    ? `¿Le interesa ${new Intl.ListFormat("es", { type: "disjunction" }).format(brands)}?`
+    : `¿Busca ${product.title.toLocaleLowerCase("es-MX")}?`;
+
 const title = brands.length > 0 ? `${brands.join(" y ")} · ${product.title}` : product.title;
 
 const fullDescription = `${product.summary}. ${intro}`.trim();
@@ -77,5 +82,5 @@ const description =
     </div>
   </section>
   {product.kind === "industrial" ? <IndustrialDetail product={product} /> : <LineDetail product={product} />}
-  <ContactCta />
+  <ContactCta heading={ctaHeading} />
 </Base>

@@ -2,15 +2,19 @@
 import { COMPANY } from "../data/company";
 import Icon from "./icon.astro";
 
+interface Props {
+  heading?: string;
+}
+
+const { heading = "¿Busca productos para su planta, su hogar o su negocio?" } = Astro.props;
+
 const [mainPhone] = COMPANY.phones;
 ---
 
 <section class="bg-brand [--focus-ring:#fff]" aria-labelledby="contacto-cta">
   <div class="wrapper flex flex-col gap-6 py-14 md:flex-row md:items-center md:justify-between">
     <div class="max-w-2xl">
-      <h2 id="contacto-cta" class="text-2xl font-extrabold text-white sm:text-3xl">
-        ¿Quiere solicitar alguno de nuestros productos?
-      </h2>
+      <h2 id="contacto-cta" class="text-2xl font-extrabold text-white sm:text-3xl">{heading}</h2>
       <p class="mt-3 text-lg text-brand-100">
         Contáctenos y con gusto le atendemos y asesoramos con el producto adecuado para su maquinaria, su hogar o su negocio.
       </p>
