@@ -47,7 +47,7 @@ import juiceFilling from "../assets/quitapulpas-de-tanques-mezcladores/llenado-d
 
 export type Audience = "industria" | "hogar-negocio";
 
-export interface Photo {
+interface Photo {
   src: ImageMetadata;
   alt: string;
 }
