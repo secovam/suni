@@ -2,8 +2,6 @@
 import { Image } from "astro:assets";
 
 import foamOnTanks from "../assets/desengrasantes-alta-espuma/espuma-en-tanques.jpg";
-import industrialPipes from "../assets/lavado-interior-de-tuberias-y-equip/tuberias-industriales.jpg";
-import allPurposeCleaner from "../assets/productos-domesticos/detergente-multiusos.jpg";
 import AudienceSection from "../components/audience-section.astro";
 import ContactCta from "../components/contact-cta.astro";
 import Icon from "../components/icon.astro";
@@ -39,51 +37,59 @@ const ORGANIZATION = {
   title="SUNI"
   description="Productos químicos de limpieza y sanitización para plantas de bebidas y alimentos, hogares y negocios. Ciudad de México."
 >
-  <section class="overflow-hidden">
-    <div class="wrapper grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-20">
-      <div>
-        <h1 class="text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-          Limpieza sanitaria para la industria, el hogar y su negocio
-        </h1>
-        <p class="mt-5 max-w-xl text-lg text-slate-600 sm:text-xl">
-          Detergentes especializados para plantas de bebidas y alimentos, y productos domésticos, automotrices y desinfectantes para
-          el día a día.
-        </p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="#industria" class="btn-primary">
-            Para la industria
-            <Icon name="arrowRight" class="size-4" />
-          </a>
-          <a href="#hogar-negocio" class="btn-outline">Para hogar y negocio</a>
+  <section class="overflow-hidden pt-8 pb-12 sm:pt-12 lg:pt-14 lg:pb-16">
+    <div class="wrapper">
+      <div class="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
+        <div>
+          <h1 class="text-[2.125rem] leading-[1.1] font-extrabold tracking-tight sm:text-5xl lg:text-[2.75rem]">
+            Detergentes para plantas de bebidas y alimentos, hogares y negocios
+          </h1>
+          <p class="mt-5 max-w-xl text-lg text-slate-600">
+            Producimos detergentes, desengrasantes y lubricantes para equipos de proceso, y productos domésticos, automotrices y
+            desinfectantes para el día a día.
+          </p>
+        </div>
+        {/* Bleeds past the wrapper to the viewport edge; the section's overflow-hidden keeps it from scrolling sideways. */}
+        <div class="-mr-4 -ml-4 sm:-mr-6 sm:-ml-6 lg:ml-0 lg:mr-[calc(-1.5rem_-_max(0px,(100vw_-_72rem)/2))]">
+          <Image
+            src={foamOnTanks}
+            alt="Operario aplica espuma limpiadora sobre tanques de acero inoxidable"
+            widths={[400, 663]}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="aspect-[16/9] w-full object-cover lg:aspect-auto lg:h-[26rem] lg:rounded-l-2xl"
+          />
         </div>
       </div>
-      <div class="grid h-72 grid-cols-5 grid-rows-2 gap-3 sm:h-96 lg:h-[28rem]">
-        <Image
-          src={industrialPipes}
-          alt="Tuberías industriales de acero en una planta de proceso"
-          widths={[400, 800, 1200]}
-          sizes="(min-width: 1024px) 330px, 60vw"
-          loading="eager"
-          fetchpriority="high"
-          class="col-span-3 row-span-2 size-full rounded-2xl object-cover"
-        />
-        <Image
-          src={foamOnTanks}
-          alt="Operario aplica espuma limpiadora sobre tanques de acero inoxidable"
-          widths={[300, 600]}
-          sizes="(min-width: 1024px) 220px, 40vw"
-          loading="eager"
-          class="col-span-2 size-full rounded-2xl object-cover"
-        />
-        <Image
-          src={allPurposeCleaner}
-          alt="Mano con guante limpia una superficie de cocina"
-          widths={[300, 600]}
-          sizes="(min-width: 1024px) 220px, 40vw"
-          loading="eager"
-          class="col-span-2 size-full rounded-2xl object-cover"
-        />
-      </div>
+      <ul class="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-5 lg:mt-12" aria-label="Productos por área">
+        {
+          AUDIENCES.map((audience) => (
+            <li>
+              <a
+                href={`#${audience.id}`}
+                class="group flex h-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-brand/30 hover:shadow-md motion-reduce:transition-none sm:gap-5 sm:p-4"
+              >
+                <Image
+                  src={audience.cover}
+                  alt=""
+                  widths={[192, 352]}
+                  sizes="(min-width: 640px) 176px, 96px"
+                  class="size-24 shrink-0 rounded-xl object-cover sm:h-32 sm:w-44"
+                />
+                <span class="flex min-w-0 flex-col gap-1">
+                  <span class="text-xl font-extrabold text-brand-dark group-hover:text-brand">{audience.title}</span>
+                  <span class="text-sm text-slate-600 sm:text-base">{audience.description}</span>
+                  <span class="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                    Ver productos
+                    <Icon name="arrowRight" class="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 

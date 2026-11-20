@@ -89,21 +89,27 @@ export interface ProductLine extends ProductBase {
 
 export type Product = IndustrialProduct | ProductLine;
 
-export const AUDIENCES: { id: Audience; title: string; description: string }[] =
-  [
-    {
-      id: "industria",
-      title: "Industria",
-      description:
-        "Detergentes, desengrasantes y lubricantes especializados para plantas de bebidas y alimentos.",
-    },
-    {
-      id: "hogar-negocio",
-      title: "Hogar y negocio",
-      description:
-        "Productos domésticos, automotrices y desinfectantes para su casa, su auto y su negocio.",
-    },
-  ];
+export const AUDIENCES: {
+  id: Audience;
+  title: string;
+  description: string;
+  cover: ImageMetadata;
+}[] = [
+  {
+    id: "industria",
+    title: "Industria",
+    description:
+      "Detergentes, desengrasantes y lubricantes especializados para plantas de bebidas y alimentos.",
+    cover: industrialPipes,
+  },
+  {
+    id: "hogar-negocio",
+    title: "Hogar y negocio",
+    description:
+      "Productos domésticos, automotrices y desinfectantes para su casa, su auto y su negocio.",
+    cover: allPurposeCleaner,
+  },
+];
 
 const BEVERAGES = "Industria de bebidas";
 
