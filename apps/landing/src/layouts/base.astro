@@ -11,9 +11,11 @@ interface Props {
   title: string;
   description: string;
   shareImage?: ImageMetadata;
+  // The contact page already shows the address and phones, so its footer leaves them out.
+  footerContact?: boolean;
 }
 
-const { title, description, shareImage = defaultShareImage } = Astro.props;
+const { title, description, shareImage = defaultShareImage, footerContact = true } = Astro.props;
 
 const fullTitle = title === "SUNI" ? title : `${title} | SUNI`;
 
@@ -57,6 +59,6 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
     <main id="contenido" class="flex-1" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer contact={footerContact} />
   </body>
 </html>
