@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 
 import foamOnTanks from "../assets/desengrasantes-alta-espuma/espuma-en-tanques.jpg";
+import cipUnit from "../assets/lavado-interior-de-tuberias-y-equip/equipo-cip.jpg";
 import AudienceSection from "../components/audience-section.astro";
 import ContactCta from "../components/contact-cta.astro";
 import Icon from "../components/icon.astro";
@@ -29,80 +30,85 @@ const ORGANIZATION = {
 
 <Base
   title="SUNI"
-  description="Productos químicos de limpieza y sanitización para plantas de bebidas y alimentos, hogares y negocios. Ciudad de México."
+  description="Fabricamos detergentes y productos de limpieza para plantas de bebidas y alimentos, hogares y negocios. Ciudad de México."
 >
-  <section class="overflow-hidden pt-8 pb-12 sm:pt-12 lg:pt-14 lg:pb-16">
-    <div class="wrapper">
-      <div class="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
-        <div>
-          <h1 class="text-[2.125rem] leading-[1.1] font-extrabold tracking-tight sm:text-5xl lg:text-[2.75rem]">
-            Detergentes para plantas de bebidas y alimentos, hogares y negocios
-          </h1>
-          <p class="mt-5 max-w-xl text-lg text-slate-600">
-            Producimos detergentes, desengrasantes y lubricantes para equipos de proceso, y productos domésticos, automotrices y
-            desinfectantes para el día a día.
-          </p>
-        </div>
-        {/* Bleeds past the wrapper to the viewport edge; the section's overflow-hidden keeps it from scrolling sideways. */}
-        <div class="-mr-4 -ml-4 sm:-mr-6 sm:-ml-6 lg:ml-0 lg:mr-[calc(-1.5rem_-_max(0px,(100vw_-_72rem)/2))]">
-          <Image
-            src={foamOnTanks}
-            alt="Operario aplica espuma limpiadora sobre tanques de acero inoxidable"
-            widths={[400, 663]}
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            loading="eager"
-            fetchpriority="high"
-            class="aspect-[16/9] w-full object-cover lg:aspect-auto lg:h-[26rem] lg:rounded-l-2xl"
-          />
-        </div>
-      </div>
-      <ul class="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-5 lg:mt-12" aria-label="Productos por área">
-        {
-          AUDIENCES.map((audience) => (
-            <li>
-              <a
-                href={`#${audience.id}`}
-                class="group flex h-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-brand/30 hover:shadow-md motion-reduce:transition-none sm:gap-5 sm:p-4"
-              >
-                <Image
-                  src={audience.cover}
-                  alt=""
-                  widths={[192, 352]}
-                  sizes="(min-width: 640px) 176px, 96px"
-                  class="size-24 shrink-0 rounded-xl object-cover sm:h-32 sm:w-44"
-                />
-                <span class="flex min-w-0 flex-col gap-1">
-                  <span class="text-xl font-extrabold text-brand-dark group-hover:text-brand">{audience.title}</span>
-                  <span class="text-sm text-slate-600 sm:text-base">{audience.description}</span>
-                  <span class="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
-                    Ver productos
-                    <Icon name="arrowRight" class="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+  <section class="pt-8 pb-12 sm:pt-12 lg:pt-14 lg:pb-16">
+    <div class="wrapper grid gap-8 lg:grid-cols-2 lg:gap-12">
+      <div>
+        <h1 class="text-[2.125rem] leading-[1.1] font-extrabold tracking-tight sm:text-5xl lg:text-[2.875rem]">
+          Fabricamos detergentes para la industria, el hogar y su negocio
+        </h1>
+        <p class="mt-4 max-w-xl text-lg text-slate-600 sm:text-xl">
+          Le asesoramos para elegir el producto adecuado para su equipo, su casa o su negocio.
+        </p>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:mt-8 lg:grid-cols-1" aria-label="Productos por área">
+          {
+            AUDIENCES.map((audience) => (
+              <li>
+                <a
+                  href={`#${audience.id}`}
+                  class="group flex h-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-brand/30 hover:shadow-md motion-reduce:transition-none sm:gap-5 sm:p-4"
+                >
+                  <Image
+                    src={audience.cover}
+                    alt=""
+                    widths={[192, 288]}
+                    sizes="(min-width: 640px) 144px, 88px"
+                    class="size-22 shrink-0 rounded-xl object-cover sm:h-24 sm:w-36"
+                  />
+                  <span class="flex min-w-0 flex-1 flex-col gap-1">
+                    <span class="flex items-center justify-between gap-2 text-xl font-extrabold text-brand-dark group-hover:text-brand">
+                      {audience.title}
+                      <Icon name="arrowRight" class="size-5 shrink-0 text-brand transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                    </span>
+                    <span class="text-[15px] text-slate-600">{audience.description}</span>
                   </span>
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <Image
+        src={foamOnTanks}
+        alt="Operario aplica espuma limpiadora sobre tanques de acero inoxidable"
+        widths={[400, 663]}
+        sizes="(min-width: 1152px) 528px, (min-width: 1024px) 46vw, 92vw"
+        loading="eager"
+        fetchpriority="high"
+        class="aspect-[16/9] w-full rounded-2xl object-cover object-[40%_center] lg:aspect-auto lg:h-full"
+      />
     </div>
   </section>
 
   <section aria-labelledby="nosotros" class="border-t border-slate-200">
-    <div class="wrapper grid gap-4 py-12 sm:py-16 lg:grid-cols-[1fr_2fr] lg:gap-12">
-      <h2 id="nosotros" class="text-3xl font-extrabold tracking-tight">Quiénes somos</h2>
-      <div class="max-w-3xl">
-        <p class="text-xl leading-snug font-bold text-brand-dark sm:text-3xl">
-          Le asesoramos para elegir el detergente adecuado para su equipo.
+    <div class="wrapper grid gap-8 py-12 sm:py-16 md:grid-cols-2 md:items-center lg:gap-12">
+      <div>
+        <h2 id="nosotros" class="text-3xl font-extrabold tracking-tight">Quiénes somos</h2>
+        <p class="mt-4 text-xl leading-snug font-bold text-brand-dark sm:text-2xl">
+          Somos una empresa enfocada en producir detergentes especializados para la limpieza sanitaria de plantas de bebidas y
+          alimentos.
         </p>
         <p class="mt-4 text-lg leading-relaxed">
-          Somos una empresa enfocada en producir detergentes especializados para la limpieza sanitaria de plantas de bebidas y
-          alimentos. También elaboramos productos domésticos, automotrices y desinfectantes para su hogar, su auto y su negocio.
+          También elaboramos productos domésticos, automotrices y desinfectantes para su hogar, su auto y su negocio. Cuéntenos
+          qué necesita limpiar y le asesoramos para elegir el detergente adecuado para su equipo.
         </p>
+        <a href="/contacto" class="btn-outline mt-6">
+          Ver datos de contacto
+          <Icon name="arrowRight" class="size-4" />
+        </a>
       </div>
+      <Image
+        src={cipUnit}
+        alt="Equipo de lavado CIP con dos tanques de acero inoxidable"
+        widths={[480, 960]}
+        sizes="(min-width: 1152px) 528px, (min-width: 768px) 46vw, 92vw"
+        class="order-first aspect-[4/3] w-full rounded-2xl bg-slate-100 object-cover md:order-none"
+      />
     </div>
   </section>
 
-  {AUDIENCES.map((audience, index) => <AudienceSection audience={audience} tinted={index % 2 === 0} />)}
+  {AUDIENCES.map((audience) => <AudienceSection audience={audience} featuredOnly />)}
 
   <ContactCta />
   <script is:inline type="application/ld+json" set:html={JSON.stringify(ORGANIZATION)} />

@@ -74,6 +74,8 @@ interface ProductBase {
   title: string;
   summary: string;
   cover: ImageMetadata;
+  // Listed on the home page; every product is listed in /productos.
+  featured?: boolean;
 }
 
 export interface IndustrialProduct extends ProductBase {
@@ -103,6 +105,8 @@ export const AUDIENCES: {
   title: string;
   description: string;
   cover: ImageMetadata;
+  // Completes "Ver las N …" on the home page when it lists only some of the audience's products.
+  linesLabel: string;
 }[] = [
   {
     id: "industria",
@@ -110,6 +114,7 @@ export const AUDIENCES: {
     description:
       "Detergentes, desengrasantes y lubricantes especializados para plantas de bebidas y alimentos.",
     cover: processPlant,
+    linesLabel: "líneas industriales",
   },
   {
     id: "hogar-negocio",
@@ -117,6 +122,7 @@ export const AUDIENCES: {
     description:
       "Productos domésticos, automotrices y desinfectantes para su casa, su auto y su negocio.",
     cover: allPurposeCleaner,
+    linesLabel: "líneas para hogar y negocio",
   },
 ];
 
@@ -143,6 +149,7 @@ export const PRODUCTS: Product[] = [
     title: "Lavado interior de tuberías y equipos (CIP)",
     summary: "Limpieza interna de tuberías y bombas",
     cover: industrialPipes,
+    featured: true,
     variants: [
       {
         brand: "MEGACIP",
@@ -195,6 +202,7 @@ export const PRODUCTS: Product[] = [
     title: "Desengrasantes de alta espuma",
     summary: "Eliminación de cochambre, grasa y gomas",
     cover: tankWashing,
+    featured: true,
     variants: [
       {
         brand: "ESPALT-100",
@@ -363,6 +371,7 @@ export const PRODUCTS: Product[] = [
     title: "Aditivo para lavadoras de botellas",
     summary: "Lavado de envases de vidrio",
     cover: glassBottles,
+    featured: true,
     variants: [
       {
         brand: "ADILEV-500",
@@ -480,6 +489,7 @@ export const PRODUCTS: Product[] = [
     title: "Productos domésticos",
     summary: "Productos para el hogar y uso personal",
     cover: floorCleaner,
+    featured: true,
     groups: [
       {
         title: "Superficies y pisos",
@@ -520,6 +530,7 @@ export const PRODUCTS: Product[] = [
     title: "Productos automotrices",
     summary: "Cuidado, limpieza y protección de su automóvil",
     cover: carShampoo,
+    featured: true,
     blurb:
       "Limpian y cuidan la carrocería, el motor, las llantas y el parabrisas.",
     groups: [
@@ -554,6 +565,7 @@ export const PRODUCTS: Product[] = [
     title: "Desinfectantes",
     summary: "Ácido peracético al 5, 10 y 15%",
     cover: peraceticAcid,
+    featured: true,
     // One photo covers the three concentrations in the summary, so they share one item instead of repeating it.
     groups: [
       {

@@ -37,7 +37,7 @@ import Base from "../../layouts/base.astro";
     </div>
   </section>
 
-  {AUDIENCES.map((audience, index) => <AudienceSection audience={audience} tinted={index % 2 === 1} />)}
+  {AUDIENCES.map((audience) => <AudienceSection audience={audience} />)}
 
   <ContactCta />
 </Base>

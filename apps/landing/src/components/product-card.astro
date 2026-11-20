@@ -6,10 +6,10 @@ import { productHref } from "../data/products";
 
 interface Props {
   product: Product;
-  featured?: boolean;
+  wide?: boolean;
 }
 
-const { product, featured = false } = Astro.props;
+const { product, wide = false } = Astro.props;
 
 const itemCount = product.kind === "line" ? product.groups.flatMap((group) => group.items).length : 0;
 
@@ -27,13 +27,13 @@ const tags = product.kind === "industrial" ? product.variants.map((variant) => v
     src={product.cover}
     alt=""
     widths={[192, 400, 800]}
-    sizes={featured
+    sizes={wide
       ? "(min-width: 1152px) 560px, (min-width: 1024px) 50vw, (min-width: 640px) 92vw, 96px"
       : "(min-width: 1152px) 360px, (min-width: 1024px) 33vw, (min-width: 640px) 45vw, 96px"}
     class="size-24 shrink-0 rounded-lg object-cover sm:h-48 sm:w-full sm:rounded-none"
   />
   <div class="flex min-w-0 flex-1 flex-col gap-1 sm:gap-1.5 sm:p-5">
-    <h3 class:list={["leading-snug font-bold group-hover:text-brand sm:text-lg", featured && "lg:text-xl"]}>{product.title}</h3>
+    <h3 class:list={["leading-snug font-bold group-hover:text-brand sm:text-lg", wide && "lg:text-xl"]}>{product.title}</h3>
     <p class="text-[15px] text-slate-600">{product.summary}</p>
     {
       tags.length > 0 && (
