@@ -102,7 +102,7 @@ export const AUDIENCES: {
     title: "Industria",
     description:
       "Detergentes, desengrasantes y lubricantes especializados para plantas de bebidas y alimentos.",
-    cover: industrialPipes,
+    cover: processPlant,
   },
   {
     id: "hogar-negocio",
@@ -185,9 +185,9 @@ export const PRODUCTS: Product[] = [
     kind: "industrial",
     slug: "desengrasantes-alta-espuma",
     audience: "industria",
-    title: "Desengrasantes alta espuma",
+    title: "Desengrasantes de alta espuma",
     summary: "Eliminación de cochambre, grasa y gomas",
-    cover: foamOnTanks,
+    cover: tankWashing,
     variants: [
       {
         brand: "ESPALT-100",
@@ -214,10 +214,6 @@ export const PRODUCTS: Product[] = [
             src: stoveCleaning,
             alt: "Limpieza con guantes del frente de una estufa de acero",
           },
-          {
-            src: foamGun,
-            alt: "Aplicación de espuma con espumador sobre un equipo",
-          },
         ],
       },
       {
@@ -243,8 +239,8 @@ export const PRODUCTS: Product[] = [
             alt: "Operario con traje protector lava un tanque a presión",
           },
           {
-            src: foamOnTanks,
-            alt: "Operario aplica espuma clorada sobre tanques de acero inoxidable",
+            src: foamGun,
+            alt: "Aplicación de espuma con espumador sobre un equipo",
           },
         ],
       },
@@ -304,7 +300,7 @@ export const PRODUCTS: Product[] = [
     kind: "industrial",
     slug: "abrillantador-y-desincrustador-a-e",
     audience: "industria",
-    title: "Abrillantador y desincrustador alta espuma",
+    title: "Abrillantador y desincrustador de alta espuma",
     summary: "Eliminación de óxidos en superficies de acero",
     cover: rustedPipe,
     variants: [
@@ -421,7 +417,10 @@ export const PRODUCTS: Product[] = [
             src: foamOnTanks,
             alt: "Operario aplica espuma sobre tanques de acero inoxidable",
           },
-          { src: fillers, alt: "Boquillas de una llenadora sobre botellas" },
+          {
+            src: foamGun,
+            alt: "Aplicación de espuma con espumador sobre un equipo",
+          },
         ],
       },
     ],
