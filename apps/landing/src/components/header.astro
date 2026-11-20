@@ -8,13 +8,13 @@ import Icon from "./icon.astro";
 
 const [mainPhone] = COMPANY.phones;
 
-const LINK = "rounded-md px-2.5 py-2 font-semibold text-brand-dark hover:bg-brand-50 sm:px-3";
+const LINK = "rounded-md px-1.5 py-2 text-sm font-semibold text-brand-dark hover:bg-brand-50 sm:px-3 sm:text-base";
 ---
 
 <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-  <div class="wrapper flex h-16 items-center justify-between gap-2">
+  <div class="wrapper flex h-16 items-center justify-between gap-1">
     <a href="/" class="shrink-0 rounded-md">
-      <Image src={logo} alt="SUNI, ir al inicio" class="h-7 w-auto sm:h-8" widths={[124, 248]} sizes="124px" loading="eager" />
+      <Image src={logo} alt="SUNI, ir al inicio" class="h-6 w-auto sm:h-8" widths={[124, 248]} sizes="124px" loading="eager" />
     </a>
     <nav aria-label="Principal" class="flex items-center gap-1">
       <details data-menu class="group">
@@ -48,6 +48,13 @@ const LINK = "rounded-md px-2.5 py-2 font-semibold text-brand-dark hover:bg-bran
         </div>
       </details>
       <a href="/contacto" class={LINK}>Contacto</a>
+      <a
+        href={`tel:${mainPhone.tel}`}
+        aria-label={`Llamar al ${mainPhone.display}`}
+        class="grid size-11 shrink-0 place-items-center rounded-lg bg-brand text-white hover:bg-brand-dark sm:ml-1 lg:hidden"
+      >
+        <Icon name="phone" class="size-5" />
+      </a>
       <a href={`tel:${mainPhone.tel}`} class="btn-primary ml-2 hidden min-h-10 px-4 text-sm lg:inline-flex">
         <Icon name="phone" class="size-4" />
         {mainPhone.display}
