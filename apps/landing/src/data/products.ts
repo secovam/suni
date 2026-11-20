@@ -476,7 +476,6 @@ export const PRODUCTS: Product[] = [
     cover: floorCleaner,
     blurb: [
       "Los productos domésticos han sido creados para el buen cuidado de los utensilios y espacios de su hogar y para su uso personal.",
-      "Usted puede utilizar los productos de uso doméstico SUNI con la tranquilidad de que no dañarán la salud de su familia.",
     ],
     items: [
       { label: "Detergente lavatrastes", image: dishSoap },
@@ -499,7 +498,7 @@ export const PRODUCTS: Product[] = [
     summary: "Cuidado, limpieza y protección de su automóvil",
     cover: carShampoo,
     blurb: [
-      "Los productos automotrices SUNI han sido creados para el buen cuidado de una de sus más grandes inversiones, su auto. Nuestros productos ofrecen protección y limpieza de calidad, dejando su auto como el primer día que usted lo manejó.",
+      "Los productos automotrices SUNI han sido creados para el buen cuidado de una de sus más grandes inversiones, su auto. Limpian y cuidan la carrocería, el motor, las llantas y el parabrisas.",
     ],
     items: [
       { label: "Shampoo para autos", image: carShampoo },
