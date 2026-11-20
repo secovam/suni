@@ -501,9 +501,11 @@ export const PRODUCTS: Product[] = [
     slug: "productos-domesticos",
     audience: "hogar-negocio",
     title: "Productos domésticos",
-    summary: "Productos para el hogar y uso personal",
+    summary:
+      "Para superficies, pisos, cocina, ropa, manos, albercas y cisternas",
     cover: floorCleaner,
     featured: true,
+    // Groups of three and two alternate so each pair fills one desktop row.
     groups: [
       {
         title: "Superficies y pisos",
@@ -511,14 +513,6 @@ export const PRODUCTS: Product[] = [
           { label: "Detergente multiusos", image: allPurposeCleaner },
           { label: "Detergente para pisos con pino", image: floorCleaner },
           { label: "Limpiavidrios", image: glassCleaner },
-          { label: "Solución de cloro", image: chlorineSolution },
-        ],
-      },
-      {
-        title: "Cocina y ropa",
-        items: [
-          { label: "Detergente lavatrastes", image: dishSoap },
-          { label: "Detergente lavaropa", image: laundryDetergent },
         ],
       },
       {
@@ -526,6 +520,14 @@ export const PRODUCTS: Product[] = [
         items: [
           { label: "Shampoo para manos Sanideb-100", image: handSoap },
           { label: "Gel alcoholado", image: handSanitizer },
+        ],
+      },
+      {
+        title: "Cocina y ropa",
+        items: [
+          { label: "Detergente lavatrastes", image: dishSoap },
+          { label: "Detergente lavaropa", image: laundryDetergent },
+          { label: "Solución de cloro", image: chlorineSolution },
         ],
       },
       {
