@@ -12,7 +12,7 @@ This workspace is Suni's public website, a static Astro site styled with Tailwin
 | `src/data/company.ts` | Legal name, phones, address, and social links |
 | `src/pages/productos/[slug].astro` | One route for every product, split by `kind` |
 | `src/layouts/base.astro` | `<head>` metadata, Open Graph, header, and footer |
-| `src/styles/global.css` | Brand colors and shared utilities (`wrapper`, `eyebrow`, `btn-*`) |
+| `src/styles/global.css` | Brand colors and shared utilities (`wrapper`, `btn-*`) |
 | `src/assets/<page-slug>/` | Product photos, imported so `<Image>` optimizes them |
 
 ## Commands
