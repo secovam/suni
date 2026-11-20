@@ -127,7 +127,7 @@ export const AUDIENCES: {
     cover: foodIndustry,
     linesLabel: "líneas industriales",
     contactPrompt:
-      "Contáctenos y con gusto le asesoramos para elegir el detergente adecuado para los equipos de su planta.",
+      "Cuéntenos qué equipos limpia en su planta y le indicamos qué producto usar.",
   },
   {
     id: "hogar-negocio",
@@ -138,7 +138,7 @@ export const AUDIENCES: {
     cover: dishSoap,
     linesLabel: "líneas para hogar y negocio",
     contactPrompt:
-      "Contáctenos y con gusto le asesoramos para elegir el producto adecuado para su casa, su auto o su negocio.",
+      "Llámenos para consultar la disponibilidad de nuestros productos para su casa, su auto o su negocio.",
   },
 ];
 

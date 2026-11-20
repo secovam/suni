@@ -34,7 +34,7 @@ const intro =
 const ctaHeading =
   product.kind === "industrial"
     ? `¿Le interesa ${new Intl.ListFormat("es", { type: "disjunction" }).format(brands.map((brand) => brand.replaceAll("-", "\u2011")))}?`
-    : `¿Busca ${product.title.toLocaleLowerCase("es-MX")}?`;
+    : `¿Necesita ${product.title.toLocaleLowerCase("es-MX")}?`;
 
 const title = brands.length > 0 ? `${brands.join(" y ")} · ${product.title}` : product.title;
 
