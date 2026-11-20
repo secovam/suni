@@ -14,11 +14,11 @@ const year = new Date().getFullYear();
       <address class="mt-5 text-sm leading-relaxed not-italic">
         {COMPANY.address.map((line) => <span class="block">{line}</span>)}
       </address>
-      <ul class="mt-5 grid gap-1 text-sm">
+      <ul class="mt-4 grid text-sm">
         {
           COMPANY.phones.map((phone) => (
             <li>
-              <a href={`tel:${phone.tel}`} class="inline-flex items-center gap-2 py-1 hover:text-white">
+              <a href={`tel:${phone.tel}`} class="inline-flex min-h-11 items-center gap-2 hover:text-white">
                 <Icon name="phone" class="size-4" />
                 {phone.display}
               </a>
@@ -26,7 +26,7 @@ const year = new Date().getFullYear();
           ))
         }
       </ul>
-      <a href={COMPANY.facebookUrl} target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline">
+      <a href={COMPANY.facebookUrl} target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white hover:underline">
         Facebook
         <Icon name="external" class="size-4" />
         <span class="sr-only">(se abre en una pestaña nueva)</span>
@@ -36,10 +36,10 @@ const year = new Date().getFullYear();
       AUDIENCES.map((audience) => (
         <div>
           <h2 class="font-bold text-white">{audience.title}</h2>
-          <ul class="mt-3 grid gap-1 text-sm">
+          <ul class="mt-2 grid text-sm">
             {productsFor(audience.id).map((product) => (
               <li>
-                <a href={productHref(product)} class="inline-block py-1 hover:text-white hover:underline">
+                <a href={productHref(product)} class="inline-flex min-h-11 items-center hover:text-white hover:underline">
                   {product.title}
                 </a>
               </li>
@@ -50,6 +50,6 @@ const year = new Date().getFullYear();
     }
   </div>
   <div class="border-t border-white/10">
-    <p class="wrapper py-5 text-xs text-brand-100/80">© {year} {COMPANY.name} {COMPANY.legalName}</p>
+    <p class="wrapper py-5 text-sm text-brand-100">© {year} {COMPANY.name} {COMPANY.legalName}</p>
   </div>
 </footer>
