@@ -20,6 +20,8 @@ const { audience, featuredOnly = false } = Astro.props;
 
 const headingId = `${audience.id}-titulo`;
 
+const intro = featuredOnly ? (audience.homeIntro ?? audience.description) : audience.description;
+
 const allProducts = productsFor(audience.id);
 
 const products = featuredOnly ? allProducts.filter((product) => product.featured) : allProducts;
@@ -38,7 +40,7 @@ const wideFirst = (products.length + 1) % columns === 0;
     >
       {audience.title}
     </h2>
-    <p class="mt-4 max-w-2xl text-lg text-slate-600">{audience.description}</p>
+    <p class="mt-4 max-w-2xl text-lg text-slate-600">{intro}</p>
     <ul class:list={["mt-8 grid gap-3 sm:grid-cols-2 sm:gap-5", className]}>
       {
         products.map((product, index) => {

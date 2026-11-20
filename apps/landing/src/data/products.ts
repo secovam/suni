@@ -106,6 +106,8 @@ export const AUDIENCES: {
   description: string;
   // One line on the home page's photo panel; the photo appears nowhere else on that page.
   tagline: string;
+  // Replaces the description on the home page, which lists only featured products.
+  homeIntro?: string;
   cover: ImageMetadata;
   // Completes "Ver las N …" on the home page when it lists only some of the audience's products.
   linesLabel: string;
@@ -117,6 +119,9 @@ export const AUDIENCES: {
     description:
       "Detergentes, desengrasantes y lubricantes especializados para plantas de bebidas y alimentos.",
     tagline: "Detergentes para plantas de bebidas y alimentos",
+    // Restates the high-foam degreasers' advantages, so it stays a fact about foam application.
+    homeIntro:
+      "Nuestros desengrasantes de alta espuma se aplican con espumador y evitan el desarmado de los equipos, lo que favorece la productividad y reduce los costos por paros de limpieza.",
     cover: foodIndustry,
     linesLabel: "líneas industriales",
     contactPrompt:
