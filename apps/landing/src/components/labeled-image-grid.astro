@@ -2,15 +2,18 @@
 import { Image } from "astro:assets";
 
 import type { LabeledImage } from "../data/products";
+import { gridColumns } from "../lib/grid-columns";
 
 interface Props {
   items: LabeledImage[];
 }
 
 const { items } = Astro.props;
+
+const { columns, className } = gridColumns(items.length);
 ---
 
-<ul class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-5">
+<ul class:list={["grid grid-cols-2 gap-3 sm:gap-5", className]}>
   {
     items.map((item) => (
       <li>
@@ -18,11 +21,11 @@ const { items } = Astro.props;
           <Image
             src={item.image}
             alt=""
-            widths={[320, 640]}
-            sizes="(min-width: 1152px) 270px, (min-width: 640px) 45vw, 92vw"
-            class="aspect-[4/3] w-full bg-slate-100 object-cover"
+            widths={[240, 480, 720]}
+            sizes={`(min-width: 1152px) ${Math.round(1152 / columns)}px, (min-width: 1024px) ${Math.round(100 / columns)}vw, 50vw`}
+            class="aspect-[3/2] w-full bg-slate-100 object-cover lg:aspect-[4/3]"
           />
-          <figcaption class="p-4 font-semibold text-slate-800">{item.label}</figcaption>
+          <figcaption class="p-3 text-sm font-semibold text-slate-800 sm:p-4 sm:text-base">{item.label}</figcaption>
         </figure>
       </li>
     ))

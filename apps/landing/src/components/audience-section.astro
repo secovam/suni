@@ -1,5 +1,6 @@
 ---
 import { AUDIENCES, productsFor } from "../data/products";
+import { gridColumns } from "../lib/grid-columns";
 import ProductCard from "./product-card.astro";
 
 interface Props {
@@ -10,19 +11,30 @@ interface Props {
 const { audience, tinted = false } = Astro.props;
 
 const headingId = `${audience.id}-titulo`;
+
+const products = productsFor(audience.id);
+
+const { columns, className } = gridColumns(products.length);
+
+// A double-width first card fills the slot that a count one short of full rows leaves empty.
+const featureFirst = (products.length + 1) % columns === 0;
 ---
 
-<section id={audience.id} aria-labelledby={headingId} class:list={["scroll-mt-16 py-16", tinted ? "bg-slate-50" : "bg-white"]}>
+<section id={audience.id} aria-labelledby={headingId} class:list={["scroll-mt-16 py-12 sm:py-16", tinted ? "bg-slate-50" : "bg-white"]}>
   <div class="wrapper">
     <h2 id={headingId} class="text-3xl font-extrabold tracking-tight">{audience.title}</h2>
     <p class="mt-3 max-w-2xl text-lg text-slate-600">{audience.description}</p>
-    <ul class="mt-8 grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-5">
+    <ul class:list={["mt-8 grid gap-3 sm:grid-cols-2 sm:gap-5", className]}>
       {
-        productsFor(audience.id).map((product) => (
-          <li>
-            <ProductCard product={product} />
-          </li>
-        ))
+        products.map((product, index) => {
+          const featured = featureFirst && index === 0;
+
+          return (
+            <li class:list={[featured && "sm:col-span-2"]}>
+              <ProductCard product={product} featured={featured} />
+            </li>
+          );
+        })
       }
     </ul>
   </div>
