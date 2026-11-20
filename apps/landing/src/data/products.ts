@@ -61,6 +61,8 @@ export interface LabeledImage {
 
 interface Variant {
   brand: string;
+  // Shown under the brand, so the description opens with what the product does, not what it is.
+  type: string;
   description: string[];
   features: string[];
   photos: [Photo, ...Photo[]];
@@ -77,7 +79,7 @@ interface ProductBase {
 export interface IndustrialProduct extends ProductBase {
   kind: "industrial";
   variants: [Variant, ...Variant[]];
-  advantages?: string;
+  advantages?: string[];
   applications: LabeledImage[];
 }
 
@@ -137,8 +139,9 @@ export const PRODUCTS: Product[] = [
     variants: [
       {
         brand: "MEGACIP",
+        type: "Detergente alcalino no iónico para limpieza interna (CIP)",
         description: [
-          "Es un detergente alcalino no iónico, usado para mejorar la limpieza interna de tuberías y bombas en líneas de pasteurización y líneas de llenado de producto.",
+          "Mejora la limpieza interna de tuberías y bombas en líneas de pasteurización y líneas de llenado de producto.",
           "Facilita la penetración y desprendimiento de biopelículas.",
           "Deja el acero interno de las tuberías completamente limpio.",
           "Funciona perfectamente por inundación y recirculación dentro de las tuberías.",
@@ -188,8 +191,10 @@ export const PRODUCTS: Product[] = [
     variants: [
       {
         brand: "ESPALT-100",
+        type: "Detergente alcalino no iónico de alta espuma",
         description: [
-          "Es un detergente alcalino no iónico de alta espuma, formulado con ingredientes que permiten suspender, remover y eliminar cochambre, grasas pesadas y gomas adheridas a la superficie interior y exterior de los equipos. Éste es aplicado con espumador.",
+          "Suspende, remueve y elimina cochambre, grasas pesadas y gomas adheridas a la superficie interior y exterior de los equipos.",
+          "Se aplica con espumador.",
         ],
         features: [
           "Gran poder humectante",
@@ -217,8 +222,10 @@ export const PRODUCTS: Product[] = [
       },
       {
         brand: "ESPACLOR",
+        type: "Detergente alcalino clorado de alta espuma",
         description: [
-          "Es un detergente alcalino de alta espuma clorado. Se utiliza en la industria alimentaria y está formulado con ingredientes que le dan propiedades de humectación y una alta formación de espuma, lo cual le permite ser aplicado fácilmente con equipos espumadores.",
+          "Se utiliza en la industria alimentaria.",
+          "Está formulado con ingredientes que le dan propiedades de humectación y una alta formación de espuma, lo cual le permite ser aplicado fácilmente con equipos espumadores.",
         ],
         features: [
           "Gran poder humectante",
@@ -242,8 +249,11 @@ export const PRODUCTS: Product[] = [
         ],
       },
     ],
-    advantages:
-      "Tiene una alta capacidad de penetración en las estructuras de los equipos, siendo posible para este detergente, por sus características de humectación, el acceso a lugares donde el lavado a mano mediante el uso de cepillos y fibras resulta no práctico; evitando así el desarmado de los equipos, favoreciendo la productividad y reduciendo los costos por paros de limpieza.",
+    advantages: [
+      "Tiene una alta capacidad de penetración en las estructuras de los equipos.",
+      "Por sus características de humectación, llega a lugares donde el lavado a mano con cepillos y fibras no es práctico.",
+      "Evita el desarmado de los equipos, lo que favorece la productividad y reduce los costos por paros de limpieza.",
+    ],
     applications: [
       { label: BEVERAGES_AND_MORE, image: beverageIndustry },
       ...PLANT_APPLICATIONS.slice(1),
@@ -259,8 +269,9 @@ export const PRODUCTS: Product[] = [
     variants: [
       {
         brand: "ESPALAC",
+        type: "Detergente ácido de alta espuma",
         description: [
-          "Es un detergente ácido de alta espuma, formulado con ingredientes que le permiten eliminar incrustaciones depositadas sobre las superficies exteriores de los equipos de acero inoxidable. Además de limpiar, abrillanta las superficies, dejándolas con un acabado tipo espejo.",
+          "Elimina incrustaciones depositadas sobre las superficies exteriores de los equipos de acero inoxidable. Además de limpiar, abrillanta las superficies, dejándolas con un acabado tipo espejo.",
           "Es excelente para limpiar y abrillantar cocinas industriales de acero y pisos.",
         ],
         features: [
@@ -299,8 +310,10 @@ export const PRODUCTS: Product[] = [
     variants: [
       {
         brand: "BRILOGEN",
+        type: "Abrillantador de acero inoxidable",
         description: [
-          "Es un abrillantador de acero inoxidable cuyas propiedades de limpieza dan brillo y eliminan el óxido de las superficies de acero. Éste puede ser aplicado fácilmente de forma manual o mediante el uso de cepillos o aspersores.",
+          "Sus propiedades de limpieza dan brillo y eliminan el óxido de las superficies de acero.",
+          "Puede aplicarse fácilmente de forma manual o mediante el uso de cepillos o aspersores.",
         ],
         features: [
           "Gran poder humectante",
@@ -324,8 +337,11 @@ export const PRODUCTS: Product[] = [
         ],
       },
     ],
-    advantages:
-      "Tiene una alta capacidad de penetración en las estructuras de los equipos de llenado, tuberías, tanques, estructuras, etc., siendo posible para este abrillantador eliminar incrustaciones de sarro, óxidos y suciedad debido a sus características de humectación, dejando todas las superficies de acero totalmente limpias y brillantes.",
+    advantages: [
+      "Tiene una alta capacidad de penetración en equipos de llenado, tuberías, tanques y estructuras.",
+      "Por sus características de humectación, elimina incrustaciones de sarro, óxidos y suciedad.",
+      "Deja las superficies de acero limpias y brillantes.",
+    ],
     applications: [
       { label: BEVERAGES_AND_MORE, image: beverageIndustry },
       { label: PROCESS_PLANTS, image: processPlants },
@@ -347,8 +363,9 @@ export const PRODUCTS: Product[] = [
     variants: [
       {
         brand: "ADILEV-500",
+        type: "Detergente para lavado de envases de vidrio",
         description: [
-          "Es un detergente para lavado de envases de vidrio, formulado con ingredientes que le permiten eliminar suciedad y residuos adheridos a las superficies de envases de vidrio de la industria embotelladora de agua y refresco.",
+          "Elimina suciedad y residuos adheridos a las superficies de envases de vidrio de la industria embotelladora de agua y refresco.",
         ],
         features: [
           "Ayuda a mejorar el poder germicida",
@@ -385,6 +402,7 @@ export const PRODUCTS: Product[] = [
     variants: [
       {
         brand: "QP-7",
+        type: "Quitapulpas para tanques mezcladores",
         description: [
           "Tiene un gran poder de humectación y formación de espuma, lo cual permite aplicarlo con facilidad mediante el uso de equipos espumadores o cepillos sobre la superficie a limpiar.",
         ],
@@ -419,8 +437,9 @@ export const PRODUCTS: Product[] = [
     variants: [
       {
         brand: "TRANLUB",
+        type: "Lubricante para transportadores de cadenas plásticas",
         description: [
-          "Lubricante para transportadores de cadenas plásticas para la industria de bebidas y alimentos. TRANLUB es un lubricante para mantener las cadenas lubricadas sin generar espuma, disminuyendo el desgaste de las mismas.",
+          "Mantiene lubricadas las cadenas de transportadores de la industria de bebidas y alimentos sin generar espuma, disminuyendo el desgaste de las mismas.",
         ],
         features: [
           "Gran poder de lubricación",
