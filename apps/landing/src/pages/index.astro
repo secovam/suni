@@ -9,12 +9,6 @@ import { COMPANY } from "../data/company";
 import { AUDIENCES } from "../data/products";
 import Base from "../layouts/base.astro";
 
-const QUALITY_BADGES = [
-  { icon: "award", label: "Productos de calidad" },
-  { icon: "shieldCheck", label: "Limpieza garantizada" },
-  { icon: "droplet", label: "Libre de contaminantes" },
-] as const;
-
 const ORGANIZATION = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
@@ -93,31 +87,19 @@ const ORGANIZATION = {
     </div>
   </section>
 
-  <section aria-labelledby="nosotros" class="wrapper grid gap-10 py-16 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-16">
-    <div>
+  <section aria-labelledby="nosotros" class="border-t border-slate-200">
+    <div class="wrapper grid gap-4 py-12 sm:py-16 lg:grid-cols-[1fr_2fr] lg:gap-12">
       <h2 id="nosotros" class="text-3xl font-extrabold tracking-tight">Quiénes somos</h2>
-      <p class="mt-4 text-lg leading-relaxed">
-        Somos una empresa enfocada a producir detergentes especializados para apoyar la limpieza sanitaria en las industrias,
-        haciendo que todos sus equipos se mantengan tan limpios como nuevos. Somos sus asesores que le apoyarán a lograr una
-        limpieza libre de contaminación en todo tipo de superficies.
-      </p>
-      <p class="mt-4 text-lg leading-relaxed">
-        Nuestros productos son fabricados con altos estándares de calidad para ofrecerle una gama de productos que protegen,
-        limpian y cuidan la calidad de su maquinaria industrial, su hogar y su auto.
-      </p>
+      <div class="max-w-3xl">
+        <p class="text-xl leading-snug font-bold text-brand-dark sm:text-3xl">
+          Le asesoramos para elegir el detergente adecuado para su equipo.
+        </p>
+        <p class="mt-4 text-lg leading-relaxed">
+          Somos una empresa enfocada en producir detergentes especializados para la limpieza sanitaria de plantas de bebidas y
+          alimentos. También elaboramos productos domésticos, automotrices y desinfectantes para su hogar, su auto y su negocio.
+        </p>
+      </div>
     </div>
-    <ul class="grid gap-3 sm:grid-cols-3 lg:grid-cols-1" aria-label="Nuestro compromiso">
-      {
-        QUALITY_BADGES.map((badge) => (
-          <li class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <span class="grid size-12 shrink-0 place-items-center rounded-full bg-sky-50 text-sky">
-              <Icon name={badge.icon} class="size-6" />
-            </span>
-            <span class="font-bold text-brand-dark">{badge.label}</span>
-          </li>
-        ))
-      }
-    </ul>
   </section>
 
   {AUDIENCES.map((audience, index) => <AudienceSection audience={audience} tinted={index % 2 === 0} />)}
