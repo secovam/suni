@@ -2,7 +2,7 @@
 
 ## Overview
 
-This workspace is Suni's public website, a static Astro site styled with Tailwind v4. It speaks to two audiences: industry (beverage and food plants) and homes and businesses. It ships no framework runtime; the only client scripts are the small ones in `src/components/header.astro` and `src/components/carousel.astro`. It does not call the API.
+This workspace is Suni's public website, a static Astro site styled with Tailwind v4. It speaks to two audiences: industry (beverage and food plants) and homes and businesses. It ships no framework runtime; the only client script is the small one in `src/components/header.astro`. It does not call the API.
 
 ## Key files
 

@@ -62,18 +62,23 @@ const description =
       <p class="mt-3 max-w-2xl text-lg text-slate-600 sm:text-xl">{product.summary}</p>
       {
         variants.length > 1 && (
-          <ul class="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3" aria-label="Productos en esta página">
+          <ul
+            aria-label="Comparación de los productos de esta página"
+            class="mt-6 max-w-5xl divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+          >
             {variants.map((variant) => (
               <li>
                 <a
                   href={`#${variant.brand.toLowerCase()}`}
-                  class="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 shadow-sm hover:border-brand/40 hover:bg-brand-50"
+                  class="grid grid-cols-[1fr_auto] gap-x-6 gap-y-0.5 px-4 py-3 hover:bg-brand-50 sm:grid-cols-[8.5rem_1fr_1fr_auto] sm:items-center sm:px-5"
                 >
-                  <span class="leading-snug">
-                    <span class="font-extrabold text-brand">{variant.brand}</span>
-                    <span class="text-slate-700"> · {variant.type}</span>
-                  </span>
-                  <Icon name="chevronDown" class="ml-auto size-4 shrink-0 text-brand" />
+                  <span class="text-lg font-extrabold text-brand">{variant.brand}</span>
+                  <span class="col-start-1 text-slate-700 sm:col-start-2">{variant.type}</span>
+                  {variant.use && <span class="col-start-1 font-semibold text-slate-800 sm:col-start-3">{variant.use}</span>}
+                  <Icon
+                    name="chevronDown"
+                    class="col-start-2 row-span-3 row-start-1 size-5 self-center text-brand sm:col-start-4 sm:row-span-1"
+                  />
                 </a>
               </li>
             ))}

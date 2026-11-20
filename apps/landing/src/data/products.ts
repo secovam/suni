@@ -22,7 +22,6 @@ import industrialKitchen from "../assets/detergente-acido-de-alta-espuma/cocina-
 import steelSheets from "../assets/detergente-acido-de-alta-espuma/laminas-de-acero-inoxidable.jpg";
 import floorPolishing from "../assets/detergente-acido-de-alta-espuma/pulido-de-pisos.jpg";
 import cipUnit from "../assets/lavado-interior-de-tuberias-y-equip/equipo-cip.jpg";
-import pasteurizer from "../assets/lavado-interior-de-tuberias-y-equip/equipo-de-pasteurizacion.jpg";
 import processPlant from "../assets/lavado-interior-de-tuberias-y-equip/planta-de-proceso.jpg";
 import industrialPipes from "../assets/lavado-interior-de-tuberias-y-equip/tuberias-industriales.jpg";
 import conveyorAdjustment from "../assets/lubricante-para-cadenas-transportad/ajuste-de-transportador.jpg";
@@ -63,9 +62,12 @@ interface Variant {
   brand: string;
   // Shown under the brand, so the description opens with what the product does, not what it is.
   type: string;
-  description: string[];
+  // What it is for, in a few words; compares variants when a page has more than one.
+  use?: string;
+  description: [string, ...string[]];
   features: string[];
-  photos: [Photo, ...Photo[]];
+  // A main photo and up to two smaller ones.
+  photos: [Photo] | [Photo, Photo] | [Photo, Photo, Photo];
 }
 
 interface ProductBase {
@@ -190,16 +192,12 @@ export const PRODUCTS: Product[] = [
             alt: "Red de tuberías industriales de acero",
           },
           {
-            src: pasteurizer,
-            alt: "Equipo de pasteurización con tuberías, tanques y tablero de control",
+            src: cipUnit,
+            alt: "Equipo de lavado CIP con dos tanques de acero inoxidable",
           },
           {
             src: processPlant,
             alt: "Planta de proceso con tanques de acero inoxidable",
-          },
-          {
-            src: cipUnit,
-            alt: "Equipo de lavado CIP con dos tanques de acero inoxidable",
           },
         ],
       },
@@ -221,6 +219,7 @@ export const PRODUCTS: Product[] = [
       {
         brand: "ESPALT-100",
         type: "Detergente alcalino no iónico de alta espuma",
+        use: "Para cochambre, grasas pesadas y gomas",
         description: [
           "Suspende, remueve y elimina cochambre, grasas pesadas y gomas adheridas a la superficie interior y exterior de los equipos.",
           "Se aplica con espumador.",
@@ -248,6 +247,7 @@ export const PRODUCTS: Product[] = [
       {
         brand: "ESPACLOR",
         type: "Detergente alcalino clorado de alta espuma",
+        use: "Para la industria alimentaria",
         description: [
           "Se utiliza en la industria alimentaria.",
           "Está formulado con ingredientes que le dan propiedades de humectación y una alta formación de espuma, lo cual le permite ser aplicado fácilmente con equipos espumadores.",
