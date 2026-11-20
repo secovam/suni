@@ -11,10 +11,12 @@ interface Props {
 
 const { product, featured = false } = Astro.props;
 
-const contents =
-  product.kind === "industrial"
-    ? product.variants.map((variant) => variant.brand).join(" · ")
-    : `${product.items.length} productos`;
+const itemCount = product.kind === "line" ? product.groups.flatMap((group) => group.items).length : 0;
+
+// A line with one item already names it in its summary, so it gets no count.
+const countTag = itemCount > 1 ? [`${itemCount} productos`] : [];
+
+const tags = product.kind === "industrial" ? product.variants.map((variant) => variant.brand) : countTag;
 ---
 
 <a
@@ -27,12 +29,20 @@ const contents =
     widths={[192, 400, 800]}
     sizes={featured
       ? "(min-width: 1152px) 560px, (min-width: 1024px) 50vw, (min-width: 640px) 92vw, 96px"
-      : "(min-width: 1152px) 270px, (min-width: 1024px) 25vw, (min-width: 640px) 45vw, 96px"}
+      : "(min-width: 1152px) 360px, (min-width: 1024px) 33vw, (min-width: 640px) 45vw, 96px"}
     class="size-24 shrink-0 rounded-lg object-cover sm:h-48 sm:w-full sm:rounded-none"
   />
   <div class="flex min-w-0 flex-1 flex-col gap-1 sm:gap-1.5 sm:p-5">
     <h3 class:list={["leading-snug font-bold group-hover:text-brand sm:text-lg", featured && "lg:text-xl"]}>{product.title}</h3>
-    <p class="text-sm text-slate-600">{product.summary}</p>
-    <p class="mt-auto pt-1 text-sm font-medium text-slate-500 sm:pt-2">{contents}</p>
+    <p class="text-[15px] text-slate-600">{product.summary}</p>
+    {
+      tags.length > 0 && (
+        <span class="mt-auto flex flex-wrap gap-1.5 pt-1.5 sm:pt-2">
+          {tags.map((tag) => (
+            <span class="rounded-md bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-700">{tag}</span>
+          ))}
+        </span>
+      )
+    }
   </div>
 </a>

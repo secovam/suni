@@ -83,10 +83,17 @@ export interface IndustrialProduct extends ProductBase {
   applications: LabeledImage[];
 }
 
+// A line with a single untitled group shows its items without a group heading.
+interface ItemGroup {
+  title?: string;
+  items: [LabeledImage, ...LabeledImage[]];
+}
+
 export interface ProductLine extends ProductBase {
   kind: "line";
-  blurb: string[];
-  items: LabeledImage[];
+  // One sentence that adds to the title and summary, never repeats them.
+  blurb?: string;
+  groups: [ItemGroup, ...ItemGroup[]];
 }
 
 export type Product = IndustrialProduct | ProductLine;
@@ -473,20 +480,37 @@ export const PRODUCTS: Product[] = [
     title: "Productos domésticos",
     summary: "Productos para el hogar y uso personal",
     cover: floorCleaner,
-    blurb: [
-      "Los productos domésticos han sido creados para el buen cuidado de los utensilios y espacios de su hogar y para su uso personal.",
-    ],
-    items: [
-      { label: "Detergente lavatrastes", image: dishSoap },
-      { label: "Shampoo para manos Sanideb-100", image: handSoap },
-      { label: "Solución de cloro", image: chlorineSolution },
-      { label: "Detergente multiusos", image: allPurposeCleaner },
-      { label: "Detergente para pisos con pino", image: floorCleaner },
-      { label: "Detergente lavaropa", image: laundryDetergent },
-      { label: "Limpiavidrios", image: glassCleaner },
-      { label: "Gel alcoholado", image: handSanitizer },
-      { label: "Alguicida", image: algaecide },
-      { label: "Detergente para cisternas", image: cisternCleaner },
+    groups: [
+      {
+        title: "Superficies y pisos",
+        items: [
+          { label: "Detergente multiusos", image: allPurposeCleaner },
+          { label: "Detergente para pisos con pino", image: floorCleaner },
+          { label: "Limpiavidrios", image: glassCleaner },
+          { label: "Solución de cloro", image: chlorineSolution },
+        ],
+      },
+      {
+        title: "Cocina y ropa",
+        items: [
+          { label: "Detergente lavatrastes", image: dishSoap },
+          { label: "Detergente lavaropa", image: laundryDetergent },
+        ],
+      },
+      {
+        title: "Higiene de manos",
+        items: [
+          { label: "Shampoo para manos Sanideb-100", image: handSoap },
+          { label: "Gel alcoholado", image: handSanitizer },
+        ],
+      },
+      {
+        title: "Albercas y cisternas",
+        items: [
+          { label: "Alguicida", image: algaecide },
+          { label: "Detergente para cisternas", image: cisternCleaner },
+        ],
+      },
     ],
   },
   {
@@ -496,19 +520,31 @@ export const PRODUCTS: Product[] = [
     title: "Productos automotrices",
     summary: "Cuidado, limpieza y protección de su automóvil",
     cover: carShampoo,
-    blurb: [
-      "Los productos automotrices SUNI han sido creados para el buen cuidado de una de sus más grandes inversiones, su auto. Limpian y cuidan la carrocería, el motor, las llantas y el parabrisas.",
-    ],
-    items: [
-      { label: "Shampoo para autos", image: carShampoo },
+    blurb:
+      "Limpian y cuidan la carrocería, el motor, las llantas y el parabrisas.",
+    groups: [
       {
-        label: "Shampoo desengrasante para autos",
-        image: degreasingCarShampoo,
+        title: "Lavado",
+        items: [
+          { label: "Shampoo para autos", image: carShampoo },
+          {
+            label: "Shampoo desengrasante para autos",
+            image: degreasingCarShampoo,
+          },
+          {
+            label: "Shampoo para autos con silicón",
+            image: siliconeCarShampoo,
+          },
+        ],
       },
-      { label: "Shampoo para autos con silicón", image: siliconeCarShampoo },
-      { label: "Desengrasante para motores", image: engineDegreaser },
-      { label: "Abrillantador para llantas", image: tireShine },
-      { label: "Líquido para limpiaparabrisas", image: windshieldFluid },
+      {
+        title: "Motor, llantas y parabrisas",
+        items: [
+          { label: "Desengrasante para motores", image: engineDegreaser },
+          { label: "Abrillantador para llantas", image: tireShine },
+          { label: "Líquido para limpiaparabrisas", image: windshieldFluid },
+        ],
+      },
     ],
   },
   {
@@ -518,11 +554,11 @@ export const PRODUCTS: Product[] = [
     title: "Desinfectantes",
     summary: "Ácido peracético al 5, 10 y 15%",
     cover: peraceticAcid,
-    blurb: [],
-    items: [
-      { label: "Ácido peracético al 5%", image: peraceticAcid },
-      { label: "Ácido peracético al 10%", image: peraceticAcid },
-      { label: "Ácido peracético al 15%", image: peraceticAcid },
+    // One photo covers the three concentrations in the summary, so they share one item instead of repeating it.
+    groups: [
+      {
+        items: [{ label: "Ácido peracético", image: peraceticAcid }],
+      },
     ],
   },
 ];

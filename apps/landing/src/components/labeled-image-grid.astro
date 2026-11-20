@@ -6,14 +6,16 @@ import { gridColumns } from "../lib/grid-columns";
 
 interface Props {
   items: LabeledImage[];
+  // Inside a parent grid, tiles take the parent's columns so groups that share a row keep one tile size.
+  parentColumns?: number;
 }
 
-const { items } = Astro.props;
+const { items, parentColumns } = Astro.props;
 
-const { columns, className } = gridColumns(items.length);
+const { columns, className } = gridColumns(parentColumns ?? items.length);
 ---
 
-<ul class:list={["grid grid-cols-2 gap-3 sm:gap-5", className]}>
+<ul class:list={["grid gap-3 sm:gap-5", parentColumns ? "col-span-full grid-cols-subgrid" : ["grid-cols-2", className]]}>
   {
     items.map((item) => (
       <li>
@@ -25,7 +27,7 @@ const { columns, className } = gridColumns(items.length);
             sizes={`(min-width: 1152px) ${Math.round(1152 / columns)}px, (min-width: 1024px) ${Math.round(100 / columns)}vw, 50vw`}
             class="aspect-[3/2] w-full bg-slate-100 object-cover lg:aspect-[4/3]"
           />
-          <figcaption class="p-3 text-sm font-semibold text-slate-800 sm:p-4 sm:text-base">{item.label}</figcaption>
+          <figcaption class="p-3 text-[15px] font-semibold text-slate-800 sm:p-4 sm:text-base">{item.label}</figcaption>
         </figure>
       </li>
     ))

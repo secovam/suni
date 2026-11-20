@@ -28,7 +28,7 @@ const brands = variants.map((variant) => variant.brand);
 const intro =
   product.kind === "industrial"
     ? `${product.variants[0].type}. ${product.variants[0].description[0]}`
-    : (product.blurb[0] ?? "");
+    : [product.blurb, `${product.groups.flatMap((group) => group.items.map((item) => item.label)).join(", ")}.`].join(" ");
 
 const ctaHeading =
   product.kind === "industrial"
@@ -37,7 +37,7 @@ const ctaHeading =
 
 const title = brands.length > 0 ? `${brands.join(" y ")} · ${product.title}` : product.title;
 
-const fullDescription = `${product.summary}. ${intro}`.trim();
+const fullDescription = `${product.summary}. ${intro}`.replaceAll(/\s+/gu, " ");
 
 const description =
   fullDescription.length <= META_DESCRIPTION_LENGTH
