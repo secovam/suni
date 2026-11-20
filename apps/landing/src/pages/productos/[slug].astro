@@ -30,9 +30,10 @@ const intro =
     ? `${product.variants[0].type}. ${product.variants[0].description[0]}`
     : [product.blurb, `${product.groups.flatMap((group) => group.items.map((item) => item.label)).join(", ")}.`].join(" ");
 
+// A non-breaking hyphen keeps names like ESPALT-100 on one line.
 const ctaHeading =
   product.kind === "industrial"
-    ? `¿Le interesa ${new Intl.ListFormat("es", { type: "disjunction" }).format(brands)}?`
+    ? `¿Le interesa ${new Intl.ListFormat("es", { type: "disjunction" }).format(brands.map((brand) => brand.replaceAll("-", "\u2011")))}?`
     : `¿Busca ${product.title.toLocaleLowerCase("es-MX")}?`;
 
 const title = brands.length > 0 ? `${brands.join(" y ")} · ${product.title}` : product.title;
@@ -82,5 +83,5 @@ const description =
     </div>
   </section>
   {product.kind === "industrial" ? <IndustrialDetail product={product} /> : <LineDetail product={product} />}
-  <ContactCta heading={ctaHeading} />
+  <ContactCta heading={ctaHeading} body={audience?.contactPrompt} />
 </Base>
