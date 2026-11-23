@@ -14,25 +14,28 @@ const { items, parentColumns } = Astro.props;
 
 const { columns, className } = gridColumns(parentColumns ?? items.length);
 
-// Below desktop the grid has two columns, so an odd count widens its first tile instead of leaving a gap.
-const wideFirst = items.length % 2 === 1;
-
 const desktopSizes = `(min-width: 1152px) ${Math.round(1152 / columns)}px, (min-width: 1024px) ${Math.round(100 / columns)}vw`;
 ---
 
-<ul class:list={["grid gap-3 sm:gap-5", parentColumns ? "col-span-full grid-cols-subgrid" : ["grid-cols-2", className]]}>
+{/* Below desktop each item is a compact row with a thumbnail, so odd counts leave no oversized tile or empty slot. */}
+<ul
+  class:list={[
+    "grid gap-3 lg:gap-5",
+    parentColumns ? "col-span-full grid-cols-subgrid" : ["sm:grid-cols-2", className],
+  ]}
+>
   {
-    items.map((item, index) => (
-      <li class:list={[wideFirst && index === 0 && "col-span-2 lg:col-span-1"]}>
-        <figure class="h-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    items.map((item) => (
+      <li>
+        <figure class="flex h-full items-center gap-3 overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-sm lg:block lg:p-0">
           <Image
             src={item.image}
             alt=""
-            widths={[240, 480, 720]}
-            sizes={`${desktopSizes}, ${wideFirst && index === 0 ? "100vw" : "50vw"}`}
-            class="aspect-[3/2] w-full bg-slate-100 object-cover lg:aspect-[4/3]"
+            widths={[192, 480, 720]}
+            sizes={`${desktopSizes}, 80px`}
+            class="size-20 shrink-0 rounded-lg bg-slate-100 object-cover lg:aspect-[4/3] lg:size-auto lg:w-full lg:rounded-none"
           />
-          <figcaption class="p-3 text-[15px] font-semibold text-slate-800 sm:p-4 sm:text-base">{item.label}</figcaption>
+          <figcaption class="font-semibold text-slate-800 lg:p-4">{item.label}</figcaption>
         </figure>
       </li>
     ))

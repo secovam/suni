@@ -36,6 +36,11 @@ const ctaHeading =
     ? `¿Le interesa ${new Intl.ListFormat("es", { type: "disjunction" }).format(brands.map((brand) => brand.replaceAll("-", "\u2011")))}?`
     : `¿Necesita ${product.title.toLocaleLowerCase("es-MX")}?`;
 
+const ctaBody =
+  product.kind === "industrial"
+    ? "Cuéntenos qué equipos limpia en su planta y le indicamos qué producto usar."
+    : "Llámenos para consultar la disponibilidad de los productos de esta línea.";
+
 const title = brands.length > 0 ? `${brands.join(" y ")} · ${product.title}` : product.title;
 
 const fullDescription = `${product.summary}. ${intro}`.replaceAll(/\s+/gu, " ");
@@ -91,5 +96,5 @@ const description =
     </div>
   </section>
   {product.kind === "industrial" ? <IndustrialDetail product={product} /> : <LineDetail product={product} />}
-  <ContactCta heading={ctaHeading} body={audience?.contactPrompt} />
+  <ContactCta heading={ctaHeading} body={ctaBody} />
 </Base>

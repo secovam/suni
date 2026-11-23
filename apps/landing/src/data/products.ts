@@ -101,7 +101,6 @@ export const AUDIENCES: {
   cover: ImageMetadata;
   // Completes "Ver las N …" on the home page when it lists only some of the audience's products.
   linesLabel: string;
-  contactPrompt: string;
 }[] = [
   {
     id: "industria",
@@ -114,8 +113,6 @@ export const AUDIENCES: {
       "Nuestros desengrasantes de alta espuma se aplican con espumador y evitan el desarmado de los equipos, lo que favorece la productividad y reduce los costos por paros de limpieza.",
     cover: foodIndustry,
     linesLabel: "líneas industriales",
-    contactPrompt:
-      "Cuéntenos qué equipos limpia en su planta y le indicamos qué producto usar.",
   },
   {
     id: "hogar-negocio",
@@ -125,8 +122,6 @@ export const AUDIENCES: {
     tagline: "Limpieza para su casa, su auto y su negocio",
     cover: dishSoap,
     linesLabel: "líneas para hogar y negocio",
-    contactPrompt:
-      "Llámenos para consultar la disponibilidad de nuestros productos para su casa, su auto o su negocio.",
   },
 ];
 
