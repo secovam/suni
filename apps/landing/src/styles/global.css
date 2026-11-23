@@ -28,6 +28,12 @@
     @apply text-brand-dark text-balance;
   }
 
+  /* Slightly tight, so large extrabold headings stay compact without letters touching. */
+  h1,
+  h2 {
+    letter-spacing: -0.01em;
+  }
+
   :focus-visible {
     outline: 3px solid var(--focus-ring, var(--color-accent));
     outline-offset: 3px;

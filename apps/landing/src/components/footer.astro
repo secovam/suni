@@ -25,7 +25,7 @@ const year = new Date().getFullYear();
                 <span class="block">{line}</span>
               ))}
             </address>
-            <ul class="mt-4 grid text-sm">
+            <ul class="mt-4 grid text-[15px]">
               {COMPANY.phones.map((phone) => (
                 <li>
                   <a href={`tel:${phone.tel}`} class="inline-flex min-h-11 items-center gap-2 hover:text-white">
@@ -38,7 +38,7 @@ const year = new Date().getFullYear();
           </>
         )
       }
-      <a href={COMPANY.facebookUrl} target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white hover:underline">
+      <a href={COMPANY.facebookUrl} target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-white hover:underline">
         Facebook
         <Icon name="external" class="size-4" />
         <span class="sr-only">(se abre en una pestaña nueva)</span>
@@ -48,7 +48,7 @@ const year = new Date().getFullYear();
       AUDIENCES.map((audience) => (
         <div>
           <h2 class="font-bold text-white">{audience.title}</h2>
-          <ul class="mt-2 grid text-sm">
+          <ul class="mt-2 grid text-[15px]">
             {productsFor(audience.id).map((product) => (
               <li>
                 <a href={productHref(product)} class="inline-flex min-h-11 items-center hover:text-white hover:underline">
