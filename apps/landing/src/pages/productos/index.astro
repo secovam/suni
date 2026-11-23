@@ -17,13 +17,13 @@ import Base from "../../layouts/base.astro";
         Detergentes para plantas de bebidas y alimentos, y productos de limpieza para su hogar y su negocio.
       </p>
       <nav aria-label="Secciones del catálogo" class="mt-5 sm:mt-6">
-        <ul class="grid grid-cols-2 gap-2 sm:inline-grid sm:gap-3">
+        <ul class="flex flex-wrap gap-2 sm:gap-3">
           {
             AUDIENCES.map((audience) => (
               <li>
-                <a href={`#${audience.id}`} class="btn-outline h-full w-full justify-between px-3 text-left leading-snug sm:px-5">
-                  Ver {audience.linesLabel}
-                  <Icon name="chevronDown" class="size-4 shrink-0" />
+                <a href={`#${audience.id}`} class="btn-outline">
+                  {audience.title}
+                  <Icon name="arrowDown" class="size-4 shrink-0" />
                 </a>
               </li>
             ))
