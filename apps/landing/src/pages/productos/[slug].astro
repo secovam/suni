@@ -64,21 +64,24 @@ const description =
         variants.length > 1 && (
           <ul
             aria-label="Comparación de los productos de esta página"
-            class="mt-6 max-w-5xl divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+            class="mt-6 max-w-3xl divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
           >
             {variants.map((variant) => (
               <li>
                 <a
                   href={`#${variant.brand.toLowerCase()}`}
-                  class="grid grid-cols-[1fr_auto] gap-x-6 gap-y-0.5 px-4 py-3 hover:bg-brand-50 sm:grid-cols-[8.5rem_1fr_1fr_auto] sm:items-center sm:px-5"
+                  class="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 px-4 py-3 hover:bg-brand-50 sm:grid-cols-[8.5rem_11rem_1fr_auto] sm:px-5"
                 >
                   <span class="text-lg font-extrabold text-brand">{variant.brand}</span>
-                  <span class="col-start-1 text-slate-700 sm:col-start-2">{variant.type}</span>
-                  {variant.use && <span class="col-start-1 font-semibold text-slate-800 sm:col-start-3">{variant.use}</span>}
-                  <Icon
-                    name="chevronDown"
-                    class="col-start-2 row-span-3 row-start-1 size-5 self-center text-brand sm:col-start-4 sm:row-span-1"
-                  />
+                  {variant.comparison && (
+                    <>
+                      <span class="col-start-1 font-bold text-slate-900 sm:col-start-2">{variant.comparison.type}</span>
+                      <span class="col-start-1 text-slate-700 sm:col-start-3">{variant.comparison.use}</span>
+                    </>
+                  )}
+                  <span class="col-start-2 row-span-3 row-start-1 grid size-9 place-items-center rounded-full bg-brand-50 text-brand sm:col-start-4 sm:row-span-1">
+                    <Icon name="arrowDown" class="size-4" />
+                  </span>
                 </a>
               </li>
             ))}

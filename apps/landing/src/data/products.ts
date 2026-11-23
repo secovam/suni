@@ -1,10 +1,7 @@
 import type { ImageMetadata } from "astro";
 
 import rustedSurface from "../assets/abrillantador-y-desincrustador-a-e/superficie-oxidada.jpg";
-import rustedPipe from "../assets/abrillantador-y-desincrustador-a-e/tubo-con-oxido.jpg";
 import glassBottles from "../assets/aditivo-para-lavadoras-de-botellas/botellas-de-vidrio.jpg";
-import bottleFilling from "../assets/aditivo-para-lavadoras-de-botellas/llenado-de-botellas.jpg";
-import rotaryFiller from "../assets/aditivo-para-lavadoras-de-botellas/llenadora-rotativa.jpg";
 import conveyorChains from "../assets/aplicaciones/cadenas-transportadoras.jpg";
 import carbocooler from "../assets/aplicaciones/carbocooler.jpg";
 import foodIndustry from "../assets/aplicaciones/industria-alimenticia.jpg";
@@ -13,19 +10,11 @@ import processPlants from "../assets/aplicaciones/instalaciones-y-equipo-de-proc
 import fillers from "../assets/aplicaciones/llenadoras.jpg";
 import steelTanksAndPipes from "../assets/aplicaciones/tanques-y-tuberias-de-acero.jpg";
 import tanks from "../assets/aplicaciones/tanques.jpg";
-import foamGun from "../assets/desengrasantes-alta-espuma/aplicacion-con-espumador.jpg";
 import foamOnTanks from "../assets/desengrasantes-alta-espuma/espuma-en-tanques.jpg";
 import tankWashing from "../assets/desengrasantes-alta-espuma/lavado-de-tanques.jpg";
-import stoveCleaning from "../assets/desengrasantes-alta-espuma/limpieza-de-estufa.jpg";
 import peraceticAcid from "../assets/desinfectantes/acido-peracetico.jpg";
 import industrialKitchen from "../assets/detergente-acido-de-alta-espuma/cocina-industrial.jpg";
-import steelSheets from "../assets/detergente-acido-de-alta-espuma/laminas-de-acero-inoxidable.jpg";
-import floorPolishing from "../assets/detergente-acido-de-alta-espuma/pulido-de-pisos.jpg";
-import cipUnit from "../assets/lavado-interior-de-tuberias-y-equip/equipo-cip.jpg";
-import processPlant from "../assets/lavado-interior-de-tuberias-y-equip/planta-de-proceso.jpg";
 import industrialPipes from "../assets/lavado-interior-de-tuberias-y-equip/tuberias-industriales.jpg";
-import conveyorAdjustment from "../assets/lubricante-para-cadenas-transportad/ajuste-de-transportador.jpg";
-import modularBelt from "../assets/lubricante-para-cadenas-transportad/banda-modular.jpg";
 import plasticChain from "../assets/lubricante-para-cadenas-transportad/cadena-plastica.jpg";
 import tireShine from "../assets/productos-automotrices/abrillantador-para-llantas.jpg";
 import engineDegreaser from "../assets/productos-automotrices/desengrasante-para-motores.jpg";
@@ -62,12 +51,11 @@ interface Variant {
   brand: string;
   // Shown under the brand, so the description opens with what the product does, not what it is.
   type: string;
-  // What it is for, in a few words; compares variants when a page has more than one.
-  use?: string;
+  // Compares variants when a page has more than one: what sets its type apart, then what it is for.
+  comparison?: { type: string; use: string };
   description: [string, ...string[]];
   features: string[];
-  // A main photo and up to two smaller ones.
-  photos: [Photo] | [Photo, Photo] | [Photo, Photo, Photo];
+  photo: Photo;
 }
 
 interface ProductBase {
@@ -186,20 +174,10 @@ export const PRODUCTS: Product[] = [
           "Remueve la suciedad",
           "Fácil enjuague",
         ],
-        photos: [
-          {
-            src: industrialPipes,
-            alt: "Red de tuberías industriales de acero",
-          },
-          {
-            src: cipUnit,
-            alt: "Equipo de lavado CIP con dos tanques de acero inoxidable",
-          },
-          {
-            src: processPlant,
-            alt: "Planta de proceso con tanques de acero inoxidable",
-          },
-        ],
+        photo: {
+          src: industrialPipes,
+          alt: "Red de tuberías industriales de acero",
+        },
       },
     ],
     applications: [
@@ -219,7 +197,10 @@ export const PRODUCTS: Product[] = [
       {
         brand: "ESPALT-100",
         type: "Detergente alcalino no iónico de alta espuma",
-        use: "Para cochambre, grasas pesadas y gomas",
+        comparison: {
+          type: "Alcalino no iónico",
+          use: "Para cochambre, grasas pesadas y gomas",
+        },
         description: [
           "Suspende, remueve y elimina cochambre, grasas pesadas y gomas adheridas a la superficie interior y exterior de los equipos.",
           "Se aplica con espumador.",
@@ -233,21 +214,18 @@ export const PRODUCTS: Product[] = [
           "Remueve la suciedad",
           "Fácil enjuague",
         ],
-        photos: [
-          {
-            src: foamOnTanks,
-            alt: "Operario aplica espuma desengrasante sobre tanques de acero inoxidable",
-          },
-          {
-            src: stoveCleaning,
-            alt: "Limpieza con guantes del frente de una estufa de acero",
-          },
-        ],
+        photo: {
+          src: foamOnTanks,
+          alt: "Operario aplica espuma desengrasante sobre tanques de acero inoxidable",
+        },
       },
       {
         brand: "ESPACLOR",
         type: "Detergente alcalino clorado de alta espuma",
-        use: "Para la industria alimentaria",
+        comparison: {
+          type: "Alcalino clorado",
+          use: "Para la industria alimentaria",
+        },
         description: [
           "Se utiliza en la industria alimentaria.",
           "Está formulado con ingredientes que le dan propiedades de humectación y una alta formación de espuma, lo cual le permite ser aplicado fácilmente con equipos espumadores.",
@@ -262,16 +240,10 @@ export const PRODUCTS: Product[] = [
           "Blanquea superficies",
           "Remueve la suciedad",
         ],
-        photos: [
-          {
-            src: tankWashing,
-            alt: "Operario con traje protector lava un tanque a presión",
-          },
-          {
-            src: foamGun,
-            alt: "Aplicación de espuma con espumador sobre un equipo",
-          },
-        ],
+        photo: {
+          src: tankWashing,
+          alt: "Operario con traje protector lava un tanque a presión",
+        },
       },
     ],
     advantages: [
@@ -310,17 +282,10 @@ export const PRODUCTS: Product[] = [
           "Limpia el acero dejándolo con un acabado tipo pulido",
           "Limpia los vidrios dejándolos brillantes",
         ],
-        photos: [
-          {
-            src: industrialKitchen,
-            alt: "Cocina industrial de acero inoxidable",
-          },
-          {
-            src: steelSheets,
-            alt: "Láminas de acero inoxidable con acabado brillante",
-          },
-          { src: floorPolishing, alt: "Máquina pulidora limpiando un piso" },
-        ],
+        photo: {
+          src: industrialKitchen,
+          alt: "Cocina industrial de acero inoxidable",
+        },
       },
     ],
     applications: PLANT_APPLICATIONS,
@@ -331,7 +296,7 @@ export const PRODUCTS: Product[] = [
     audience: "industria",
     title: "Abrillantador y desincrustador de alta espuma",
     summary: "Eliminación de óxidos en superficies de acero",
-    cover: rustedPipe,
+    cover: rustedSurface,
     variants: [
       {
         brand: "BRILOGEN",
@@ -349,17 +314,10 @@ export const PRODUCTS: Product[] = [
           "Fácil enjuague",
           "Limpia el acero, dejándolo brillante",
         ],
-        photos: [
-          { src: rustedPipe, alt: "Limpieza del óxido de un tubo de acero" },
-          {
-            src: rustedSurface,
-            alt: "Superficie oxidada tallada con una esponja",
-          },
-          {
-            src: tankWashing,
-            alt: "Operario con traje protector lava un tanque a presión",
-          },
-        ],
+        photo: {
+          src: rustedSurface,
+          alt: "Superficie oxidada tallada con una esponja",
+        },
       },
     ],
     advantages: [
@@ -401,14 +359,10 @@ export const PRODUCTS: Product[] = [
           "Disminuye la agresividad de la sosa en los logotipos de las botellas de vidrio",
           "Mejora el enjuague de las botellas de vidrio lavadas",
         ],
-        photos: [
-          {
-            src: glassBottles,
-            alt: "Botellas de vidrio verde en una línea de lavado",
-          },
-          { src: bottleFilling, alt: "Llenado de botellas de vidrio ámbar" },
-          { src: rotaryFiller, alt: "Llenadora rotativa de acero inoxidable" },
-        ],
+        photo: {
+          src: glassBottles,
+          alt: "Botellas de vidrio verde en una línea de lavado",
+        },
       },
     ],
     applications: [
@@ -441,17 +395,10 @@ export const PRODUCTS: Product[] = [
           "Remueve la suciedad",
           "Fácil enjuague",
         ],
-        photos: [
-          { src: juiceFilling, alt: "Línea de llenado de jugo en botellas" },
-          {
-            src: foamOnTanks,
-            alt: "Operario aplica espuma sobre tanques de acero inoxidable",
-          },
-          {
-            src: foamGun,
-            alt: "Aplicación de espuma con espumador sobre un equipo",
-          },
-        ],
+        photo: {
+          src: juiceFilling,
+          alt: "Línea de llenado de jugo en botellas",
+        },
       },
     ],
     applications: PLANT_APPLICATIONS,
@@ -478,17 +425,10 @@ export const PRODUCTS: Product[] = [
           "Contribuye a la vida del equipo",
           "Fácil enjuague",
         ],
-        photos: [
-          {
-            src: plasticChain,
-            alt: "Tramo de cadena plástica para transportador",
-          },
-          { src: modularBelt, alt: "Mantenimiento de una banda modular" },
-          {
-            src: conveyorAdjustment,
-            alt: "Ajuste manual de un transportador de acero",
-          },
-        ],
+        photo: {
+          src: plasticChain,
+          alt: "Tramo de cadena plástica para transportador",
+        },
       },
     ],
     applications: [
