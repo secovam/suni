@@ -110,6 +110,22 @@ function PurchaseFormActions({
   );
 }
 
+function EmptyPurchaseItems() {
+  return (
+    <div className="text-muted-foreground flex flex-col items-center gap-2 px-4 py-12 text-center">
+      <span className="bg-muted mb-1 rounded-full p-3">
+        <ClipboardList aria-hidden className="size-6" />
+      </span>
+      <p className="text-foreground text-sm font-medium">
+        No hay ingredientes agregados
+      </p>
+      <p className="text-sm">
+        Abre el catálogo para agregar la primera partida.
+      </p>
+    </div>
+  );
+}
+
 function preparePurchaseDraft(draft?: Purchase) {
   const snapshots = new Map(
     draft?.orders.flatMap((order) =>
@@ -186,6 +202,10 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
   });
 
   function submit(status: SaveStatus) {
+    if (saving) {
+      return;
+    }
+
     form.setFieldValue("status", status);
     form.handleSubmit();
   }
@@ -289,17 +309,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                 </Sheet>
               </div>
               {items.length === 0 ? (
-                <div className="text-muted-foreground flex flex-col items-center gap-2 px-4 py-12 text-center">
-                  <span className="bg-muted mb-1 rounded-full p-3">
-                    <ClipboardList aria-hidden className="size-6" />
-                  </span>
-                  <p className="text-foreground text-sm font-medium">
-                    No hay ingredientes agregados
-                  </p>
-                  <p className="text-sm">
-                    Abre el catálogo para agregar la primera partida.
-                  </p>
-                </div>
+                <EmptyPurchaseItems />
               ) : (
                 <Table
                   aria-label="Partidas de la orden"
@@ -350,6 +360,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                             <form.AppField name={`items[${index}].quantity`}>
                               {(field) => (
                                 <field.TextField
+                                  disabled={saving}
                                   inputMode="decimal"
                                   label={`Cantidad de ${name}`}
                                   required
@@ -361,6 +372,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                             <form.AppField name={`items[${index}].unitPrice`}>
                               {(field) => (
                                 <field.TextField
+                                  disabled={saving}
                                   inputMode="decimal"
                                   label={`Precio unitario de ${name} (MXN)`}
                                   required
@@ -421,7 +433,9 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
         }}
       </form.Field>
       <form.AppField name="notes">
-        {(field) => <field.TextField label="Notas" maxLength={2000} />}
+        {(field) => (
+          <field.TextField disabled={saving} label="Notas" maxLength={2000} />
+        )}
       </form.AppField>
       <form.Subscribe selector={(state) => state.values.items.length}>
         {(count) => (
@@ -434,10 +448,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
       </form.Subscribe>
       <PurchaseLeaveDialog
         canSave={() => form.state.values.items.length > 0}
-        hasChanges={() =>
-          form.state.isDirty &&
-          (Boolean(draft) || form.state.values.items.length > 0)
-        }
+        hasChanges={() => !form.state.isDefaultValue}
         onSave={saveAndLeave}
         saving={saving}
       />

@@ -33,6 +33,8 @@ export function PurchaseLeaveDialog({
     return null;
   }
 
+  const canSaveDraft = canSave();
+
   return (
     <AlertDialog
       open
@@ -50,8 +52,9 @@ export function PurchaseLeaveDialog({
           <AlertDialogHeader>
             <AlertDialogTitle>¿Salir de la orden de compra?</AlertDialogTitle>
             <AlertDialogDescription>
-              Tienes cambios sin guardar. Puedes guardar un borrador para
-              continuar después.
+              {canSaveDraft
+                ? "Tienes cambios sin guardar. Puedes guardar un borrador para continuar después."
+                : "Tienes cambios sin guardar. Agrega al menos una partida para guardar un borrador."}
             </AlertDialogDescription>
           </AlertDialogHeader>
         </div>
@@ -73,7 +76,7 @@ export function PurchaseLeaveDialog({
             Salir sin guardar
           </Button>
           <Button
-            disabled={saving || !canSave()}
+            disabled={saving || !canSaveDraft}
             onClick={() => onSave(blocker.proceed, blocker.reset)}
             type="button"
           >
