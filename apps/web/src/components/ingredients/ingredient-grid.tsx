@@ -32,7 +32,12 @@ export function IngredientGrid({ ingredients, ...grid }: IngredientGridProps) {
   const archive = useSetIngredientArchived();
   const isAdmin = useIsAdmin();
   const suppliers = useListSuppliers({ status: "active" });
+
   const activeSupplierIds = new Set(suppliers.data?.map(({ id }) => id));
+  const suppliersReady = suppliers.data !== undefined;
+
+  const suppliersFailed =
+    isAdmin && suppliers.isError && suppliers.data === undefined;
 
   function show(kind: "edit" | "status", ingredient: Ingredient) {
     setAction({ kind, ingredient });
@@ -41,6 +46,28 @@ export function IngredientGrid({ ingredients, ...grid }: IngredientGridProps) {
 
   return (
     <div ref={focus} tabIndex={-1}>
+      {suppliersFailed ? (
+        <div
+          className="border-destructive/50 bg-destructive/10 mb-4 flex items-center justify-between gap-3 rounded-md border px-4 py-3 text-sm"
+          role="alert"
+        >
+          <span>
+            No se pudieron cargar los proveedores. Las acciones de edición y
+            archivo permanecen desactivadas hasta que se carguen.
+          </span>
+          <button
+            className="font-medium underline underline-offset-4 disabled:opacity-50"
+            disabled={suppliers.isFetching}
+            onClick={() => {
+              suppliers.refetch();
+            }}
+            type="button"
+          >
+            {suppliers.isFetching ? "Reintentando…" : "Reintentar"}
+          </button>
+        </div>
+      ) : null}
+
       <EntityGrid
         {...grid}
         icon={FlaskConical}
@@ -48,7 +75,9 @@ export function IngredientGrid({ ingredients, ...grid }: IngredientGridProps) {
       >
         {ingredients.map((ingredient) => {
           const manageable =
-            isAdmin && activeSupplierIds.has(ingredient.supplierId);
+            isAdmin &&
+            suppliersReady &&
+            activeSupplierIds.has(ingredient.supplierId);
 
           return (
             <IngredientCard
