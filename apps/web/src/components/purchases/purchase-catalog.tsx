@@ -1,4 +1,5 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
+import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import { Input } from "@suni/ui/components/input";
@@ -9,23 +10,25 @@ import { useState } from "react";
 import { matchingName } from "@/components/customers/shared/filters";
 import { formatIngredientPrice } from "@/components/ingredients/format-ingredient-price";
 
-type Ingredient = AppRouterOutputs["ingredients"]["list"][number];
+type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];
 
 const PLACEHOLDER_IMAGE = "/placeholder.webp";
 
-interface PurchaseIngredientCardProps {
-  ingredient: Ingredient;
+interface PurchaseOfferCardProps {
+  offer: Offer;
   selected: boolean;
   disabled: boolean;
   onAdd: () => void;
 }
 
-function PurchaseIngredientCard({
-  ingredient,
+function PurchaseOfferCard({
+  offer,
   selected,
   disabled,
   onAdd,
-}: PurchaseIngredientCardProps) {
+}: PurchaseOfferCardProps) {
+  const { ingredient, supplier } = offer;
+
   return (
     <article className="bg-card hover:border-primary/30 flex h-full flex-col overflow-hidden rounded-xl border transition-colors">
       <div className="bg-muted h-28 overflow-hidden">
@@ -48,20 +51,23 @@ function PurchaseIngredientCard({
             {ingredient.name}
           </h3>
           <p className="text-muted-foreground text-sm break-words">
-            {ingredient.supplier.name}
+            {supplier.name}
           </p>
         </div>
         <div className="mt-auto flex flex-wrap items-center gap-2">
           <span className="text-sm font-semibold tabular-nums">
-            {formatIngredientPrice(ingredient)}
+            {formatIngredientPrice({
+              price: offer.price,
+              unit: ingredient.unit,
+            })}
           </span>
-          <Badge variant="secondary">{ingredient.unit}</Badge>
+          <Badge variant="secondary">{DISPLAY_UNITS[ingredient.unit]}</Badge>
         </div>
         <Button
           aria-label={
             selected
-              ? `${ingredient.name} en la orden`
-              : `Agregar ${ingredient.name} a la orden`
+              ? `${ingredient.name} de ${supplier.name} en la orden`
+              : `Agregar ${ingredient.name} de ${supplier.name} a la orden`
           }
           disabled={selected || disabled}
           onClick={onAdd}
@@ -78,15 +84,15 @@ function PurchaseIngredientCard({
 }
 
 interface PurchaseCatalogProps {
-  ingredients: Ingredient[];
+  offers: Offer[];
   selected: ReadonlySet<string>;
   disabled: boolean;
   query: { isPending: boolean; isError: boolean; refetch: () => void };
-  onAdd: (ingredient: Ingredient) => void;
+  onAdd: (offer: Offer) => void;
 }
 
 export function PurchaseCatalog({
-  ingredients,
+  offers,
   selected,
   disabled,
   query,
@@ -96,14 +102,13 @@ export function PurchaseCatalog({
   const [supplierId, setSupplierId] = useState("");
 
   const suppliers = [
-    ...new Map(
-      ingredients.map(({ supplier }) => [supplier.id, supplier])
-    ).values(),
+    ...new Map(offers.map(({ supplier }) => [supplier.id, supplier])).values(),
   ].toSorted((left, right) => left.name.localeCompare(right.name, "es-MX"));
 
-  const filtered = matchingName(ingredients, name).filter(
-    ({ supplier }) => supplierId === "" || supplier.id === supplierId
-  );
+  const filtered = matchingName(
+    offers.map((offer) => ({ ...offer, name: offer.ingredient.name })),
+    name
+  ).filter((offer) => supplierId === "" || offer.supplierId === supplierId);
 
   return (
     <section
@@ -162,19 +167,19 @@ export function PurchaseCatalog({
       ) : null}
       {!query.isPending && !query.isError && filtered.length === 0 ? (
         <p className="text-muted-foreground rounded-xl border border-dashed p-5 text-sm">
-          {ingredients.length === 0
-            ? "No hay ingredientes activos."
+          {offers.length === 0
+            ? "No hay ingredientes con proveedores activos."
             : "No se encontraron ingredientes con estos filtros."}
         </p>
       ) : null}
       <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
-        {filtered.map((ingredient) => (
-          <PurchaseIngredientCard
+        {filtered.map((offer) => (
+          <PurchaseOfferCard
             disabled={disabled}
-            ingredient={ingredient}
-            key={ingredient.id}
-            onAdd={() => onAdd(ingredient)}
-            selected={selected.has(ingredient.id)}
+            key={offer.id}
+            offer={offer}
+            onAdd={() => onAdd(offer)}
+            selected={selected.has(offer.id)}
           />
         ))}
       </div>

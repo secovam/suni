@@ -1,4 +1,5 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
+import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import {
@@ -15,9 +16,17 @@ import { ChevronRight, MoreVertical, Pencil } from "lucide-react";
 import { ArchiveMenuItem } from "@/components/customers/shared/archive-menu-item";
 import { ArchivedFooter } from "@/components/customers/shared/archived-footer";
 
-import { formatIngredientPrice } from "./format-ingredient-price";
+import { formatIngredientPrice, lowestPrice } from "./format-ingredient-price";
 
 const PLACEHOLDER_IMAGE = "/placeholder.webp";
+
+function supplierCount(count: number) {
+  if (count === 0) {
+    return "Sin proveedores";
+  }
+
+  return count === 1 ? "1 proveedor" : `${count} proveedores`;
+}
 
 interface IngredientCardProps {
   ingredient: AppRouterOutputs["ingredients"]["list"][number];
@@ -31,6 +40,7 @@ export function IngredientCard({
   onChangeStatus,
 }: IngredientCardProps) {
   const params = { ingredientId: ingredient.id };
+  const lowest = lowestPrice(ingredient.offers);
 
   return (
     <article className="group bg-card hover:border-primary/30 flex h-full flex-col overflow-hidden rounded-xl border transition-colors">
@@ -86,13 +96,18 @@ export function IngredientCard({
           ) : null}
         </div>
         <p className="text-muted-foreground text-sm">
-          {ingredient.supplier.name}
+          {supplierCount(ingredient.offers.length)}
         </p>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <p className="text-sm font-semibold tabular-nums">
-            {formatIngredientPrice(ingredient)}
-          </p>
-          <Badge variant="secondary">{ingredient.unit}</Badge>
+          {lowest ? (
+            <p className="text-sm font-semibold tabular-nums">
+              Desde{" "}
+              {formatIngredientPrice({ price: lowest, unit: ingredient.unit })}
+            </p>
+          ) : (
+            <p className="text-muted-foreground text-sm">Sin precio</p>
+          )}
+          <Badge variant="secondary">{DISPLAY_UNITS[ingredient.unit]}</Badge>
         </div>
       </div>
       {ingredient.archived ? (

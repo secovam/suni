@@ -1,7 +1,5 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
-import { Link } from "@tanstack/react-router";
-
-import { formatIngredientPrice } from "./format-ingredient-price";
+import { INGREDIENT_UNIT_LABELS } from "@suni/db/schema/ingredient-enums";
 
 interface IngredientDataProps {
   ingredient: AppRouterOutputs["ingredients"]["get"];
@@ -16,31 +14,9 @@ export function IngredientData({ ingredient }: IngredientDataProps) {
       <dl className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-1">
           <dt className="text-muted-foreground text-xs font-medium">
-            Proveedor
-          </dt>
-          <dd className="text-sm">
-            <Link
-              className="text-primary hover:underline"
-              params={{ supplierId: ingredient.supplierId }}
-              to="/suppliers/$supplierId"
-            >
-              {ingredient.supplier.name}
-            </Link>
-          </dd>
-        </div>
-        <div className="space-y-1">
-          <dt className="text-muted-foreground text-xs font-medium">
             Unidad de medida
           </dt>
-          <dd className="text-sm">{ingredient.unit}</dd>
-        </div>
-        <div className="space-y-1">
-          <dt className="text-muted-foreground text-xs font-medium">
-            Precio por unidad
-          </dt>
-          <dd className="text-sm tabular-nums">
-            {formatIngredientPrice(ingredient)}
-          </dd>
+          <dd className="text-sm">{INGREDIENT_UNIT_LABELS[ingredient.unit]}</dd>
         </div>
       </dl>
       {ingredient.imageUrl ? (

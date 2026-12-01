@@ -7,7 +7,6 @@ import { ChangeStatusDialog } from "@/components/customers/shared/change-status-
 import { EntityGrid } from "@/components/customers/shared/entity-grid";
 import { useSetIngredientArchived } from "@/hooks/use-ingredients";
 import { useIsAdmin } from "@/hooks/use-is-admin";
-import { useListSuppliers } from "@/hooks/use-suppliers";
 
 import { IngredientCard } from "./ingredient-card";
 import { IngredientEditDialog } from "./ingredient-edit-dialog";
@@ -31,13 +30,6 @@ export function IngredientGrid({ ingredients, ...grid }: IngredientGridProps) {
   const focus = useRef<HTMLDivElement>(null);
   const archive = useSetIngredientArchived();
   const isAdmin = useIsAdmin();
-  const suppliers = useListSuppliers({ status: "active" });
-
-  const activeSupplierIds = new Set(suppliers.data?.map(({ id }) => id));
-  const suppliersReady = suppliers.data !== undefined;
-
-  const suppliersFailed =
-    isAdmin && suppliers.isError && suppliers.data === undefined;
 
   function show(kind: "edit" | "status", ingredient: Ingredient) {
     setAction({ kind, ingredient });
@@ -46,54 +38,25 @@ export function IngredientGrid({ ingredients, ...grid }: IngredientGridProps) {
 
   return (
     <div ref={focus} tabIndex={-1}>
-      {suppliersFailed ? (
-        <div
-          className="border-destructive/50 bg-destructive/10 mb-4 flex items-center justify-between gap-3 rounded-md border px-4 py-3 text-sm"
-          role="alert"
-        >
-          <span>
-            No se pudieron cargar los proveedores. Las acciones de edición y
-            archivo permanecen desactivadas hasta que se carguen.
-          </span>
-          <button
-            className="font-medium underline underline-offset-4 disabled:opacity-50"
-            disabled={suppliers.isFetching}
-            onClick={() => {
-              suppliers.refetch();
-            }}
-            type="button"
-          >
-            {suppliers.isFetching ? "Reintentando…" : "Reintentar"}
-          </button>
-        </div>
-      ) : null}
-
       <EntityGrid
         {...grid}
         icon={FlaskConical}
         isEmpty={ingredients.length === 0}
       >
-        {ingredients.map((ingredient) => {
-          const manageable =
-            isAdmin &&
-            suppliersReady &&
-            activeSupplierIds.has(ingredient.supplierId);
-
-          return (
-            <IngredientCard
-              ingredient={ingredient}
-              key={ingredient.id}
-              onChangeStatus={
-                manageable ? () => show("status", ingredient) : undefined
-              }
-              onEdit={
-                manageable && !ingredient.archived
-                  ? () => show("edit", ingredient)
-                  : undefined
-              }
-            />
-          );
-        })}
+        {ingredients.map((ingredient) => (
+          <IngredientCard
+            ingredient={ingredient}
+            key={ingredient.id}
+            onChangeStatus={
+              isAdmin ? () => show("status", ingredient) : undefined
+            }
+            onEdit={
+              isAdmin && !ingredient.archived
+                ? () => show("edit", ingredient)
+                : undefined
+            }
+          />
+        ))}
       </EntityGrid>
       {action?.kind === "edit" ? (
         <IngredientEditDialog

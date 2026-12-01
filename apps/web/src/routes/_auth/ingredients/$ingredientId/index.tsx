@@ -1,3 +1,4 @@
+import { INGREDIENT_UNIT_LABELS } from "@suni/db/schema/ingredient-enums";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -6,6 +7,7 @@ import { useRef, useState } from "react";
 
 import { ChangeStatusDialog } from "@/components/customers/shared/change-status-dialog";
 import { IngredientData } from "@/components/ingredients/ingredient-data";
+import { IngredientOffers } from "@/components/ingredients/ingredient-offers";
 import { PageHeader } from "@/components/page-header";
 import {
   ingredientQueryOptions,
@@ -13,16 +15,10 @@ import {
   useSetIngredientArchived,
 } from "@/hooks/use-ingredients";
 import { useIsAdmin } from "@/hooks/use-is-admin";
-import { supplierQueryOptions, useGetSupplier } from "@/hooks/use-suppliers";
 
 export const Route = createFileRoute("/_auth/ingredients/$ingredientId/")({
-  loader: async ({ context: { queryClient }, params: { ingredientId } }) => {
-    const ingredient = await queryClient.query(
-      ingredientQueryOptions(ingredientId)
-    );
-
-    await queryClient.query(supplierQueryOptions(ingredient.supplierId));
-  },
+  loader: ({ context: { queryClient }, params: { ingredientId } }) =>
+    queryClient.query(ingredientQueryOptions(ingredientId)),
   component: RouteComponent,
   errorComponent: () => (
     <p className="text-destructive text-sm" role="alert">
@@ -34,8 +30,7 @@ export const Route = createFileRoute("/_auth/ingredients/$ingredientId/")({
 function RouteComponent() {
   const { ingredientId } = Route.useParams();
   const { data: ingredient } = useGetIngredient(ingredientId);
-  const { data: supplier } = useGetSupplier(ingredient.supplierId);
-  const canManage = useIsAdmin() && !supplier.archived;
+  const canManage = useIsAdmin();
   const [dialogOpen, setDialogOpen] = useState(false);
   const statusButton = useRef<HTMLButtonElement>(null);
   const archive = useSetIngredientArchived();
@@ -78,10 +73,7 @@ function RouteComponent() {
         }
         description={
           <div className="flex items-center gap-2">
-            <span>{ingredient.unit}</span>
-            {supplier.archived ? (
-              <Badge variant="secondary">Proveedor archivado</Badge>
-            ) : null}
+            <span>{INGREDIENT_UNIT_LABELS[ingredient.unit]}</span>
             {isArchived ? <Badge variant="secondary">Archivado</Badge> : null}
           </div>
         }
@@ -89,6 +81,10 @@ function RouteComponent() {
         title={ingredient.name}
       />
       <IngredientData ingredient={ingredient} />
+      <IngredientOffers
+        canManage={canManage && !isArchived}
+        ingredient={ingredient}
+      />
       {canManage ? (
         <ChangeStatusDialog
           entity={ingredient}

@@ -35,10 +35,7 @@ export function PurchaseFilters() {
     suppliers.data?.map(({ id, name }) => ({ value: id, label: name })) ?? [];
 
   const ingredientOptions =
-    ingredients.data?.map(({ id, name, supplier }) => ({
-      value: id,
-      label: `${name} · ${supplier.name}`,
-    })) ?? [];
+    ingredients.data?.map(({ id, name }) => ({ value: id, label: name })) ?? [];
 
   function change(filters: Filters) {
     navigate({

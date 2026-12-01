@@ -10,7 +10,13 @@ import {
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Truck } from "lucide-react";
 
-import { purchaseAmount, purchaseItemCount } from "./purchase-display";
+import { formatIngredientQuantity } from "@/components/ingredients/format-ingredient-price";
+
+import {
+  purchaseAmount,
+  purchaseItemCount,
+  purchaseUnitPrice,
+} from "./purchase-display";
 import { PurchaseStatus } from "./purchase-status";
 
 type Entry = AppRouterOutputs["purchases"]["get"];
@@ -45,12 +51,12 @@ function OrderItems({ items }: Pick<SupplierOrder, "items">) {
             </TableCell>
             <TableCell>
               <span className="whitespace-nowrap tabular-nums">
-                {item.quantity} {item.unit}
+                {formatIngredientQuantity(item.quantity, item.unit)}
               </span>
             </TableCell>
             <TableCell className="text-right">
               <span className="tabular-nums">
-                {purchaseAmount(item.unitPrice)}
+                {purchaseUnitPrice(item.unitPrice, item.unit)}
               </span>
             </TableCell>
           </TableRow>

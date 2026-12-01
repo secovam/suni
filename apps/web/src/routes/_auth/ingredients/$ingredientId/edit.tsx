@@ -7,7 +7,6 @@ import {
   ingredientQueryOptions,
   useGetIngredient,
 } from "@/hooks/use-ingredients";
-import { supplierQueryOptions } from "@/hooks/use-suppliers";
 
 export const Route = createFileRoute("/_auth/ingredients/$ingredientId/edit")({
   beforeLoad: ({ context, params: { ingredientId } }) => {
@@ -23,11 +22,7 @@ export const Route = createFileRoute("/_auth/ingredients/$ingredientId/edit")({
       ingredientQueryOptions(ingredientId)
     );
 
-    const supplier = await queryClient.query(
-      supplierQueryOptions(ingredient.supplierId)
-    );
-
-    if (ingredient.archived || supplier.archived) {
+    if (ingredient.archived) {
       throw redirect({
         to: "/ingredients/$ingredientId",
         params: { ingredientId },

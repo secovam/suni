@@ -1,3 +1,7 @@
+import type { AppRouterOutputs } from "@suni/api/routers/index";
+import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
+import { fromBasePrice } from "@suni/db/validation/units";
+
 const mxn = new Intl.NumberFormat("es-MX", {
   style: "currency",
   currency: "MXN",
@@ -14,6 +18,16 @@ export function purchaseAmount(value: string | null) {
     .formatToParts(BigInt(whole))
     .map((part) => (part.type === "fraction" ? cents : part.value))
     .join("");
+}
+
+// Items store the price per g or ml; people read it per kg or L.
+export function purchaseUnitPrice(
+  unitPrice: string | null,
+  unit: AppRouterOutputs["ingredients"]["get"]["unit"]
+) {
+  return unitPrice === null
+    ? purchaseAmount(null)
+    : `${purchaseAmount(fromBasePrice(unitPrice))} / ${DISPLAY_UNITS[unit]}`;
 }
 
 export function purchaseItemCount(count: number) {

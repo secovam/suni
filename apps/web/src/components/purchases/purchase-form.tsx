@@ -2,10 +2,16 @@ import type {
   AppRouterInputs,
   AppRouterOutputs,
 } from "@suni/api/routers/index";
+import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 import {
   purchaseCreateSchema,
   purchaseOrderItemSchema,
 } from "@suni/db/validation/purchase-orders";
+import {
+  fromBasePrice,
+  fromBaseQuantity,
+  lineCents,
+} from "@suni/db/validation/units";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import {
@@ -31,7 +37,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ClipboardList, Plus, Trash2, X } from "lucide-react";
 
 import { useAppForm } from "@/components/form/use-app-form";
-import { useListIngredients } from "@/hooks/use-ingredients";
+import { useListIngredientSuppliers } from "@/hooks/use-ingredient-suppliers";
 import { useCreatePurchase, useUpdatePurchase } from "@/hooks/use-purchases";
 
 import { PurchaseCatalog } from "./purchase-catalog";
@@ -46,12 +52,6 @@ type Purchase = Extract<
 >;
 
 const INITIAL_VALUES: PurchaseInput = { notes: "", items: [], status: "draft" };
-
-function decimalUnits(value: string, scale: number) {
-  const [whole = "0", fractional = ""] = value.split(".");
-
-  return BigInt(whole + fractional.padEnd(scale, "0"));
-}
 
 function estimateTotal(items: PurchaseInput["items"]) {
   let cents = 0n;
@@ -69,8 +69,7 @@ function estimateTotal(items: PurchaseInput["items"]) {
       return null;
     }
 
-    cents +=
-      (decimalUnits(quantity, 3) * decimalUnits(unitPrice, 2) + 500n) / 1000n;
+    cents += lineCents(quantity, unitPrice);
   }
 
   return `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
@@ -132,7 +131,7 @@ function preparePurchaseDraft(draft?: Purchase) {
       order.items.map(
         (item) =>
           [
-            item.ingredientId,
+            item.offerId,
             {
               name: item.ingredientName,
               unit: item.unit,
@@ -143,15 +142,16 @@ function preparePurchaseDraft(draft?: Purchase) {
     )
   );
 
+  // The draft stores g/ml and prices per g/ml; the form works in kg/L.
   const defaultValues: PurchaseInput = draft
     ? {
         status: "draft",
         notes: draft.notes,
         items: draft.orders.flatMap((order) =>
-          order.items.map(({ ingredientId, quantity, unitPrice }) => ({
-            ingredientId,
-            quantity,
-            unitPrice: unitPrice ?? "",
+          order.items.map(({ offerId, quantity, unitPrice }) => ({
+            offerId,
+            quantity: fromBaseQuantity(quantity),
+            unitPrice: unitPrice === null ? "" : fromBasePrice(unitPrice),
           }))
         ),
       }
@@ -165,11 +165,14 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
   const create = useCreatePurchase();
   const update = useUpdatePurchase();
   const saving = create.isPending || update.isPending;
-  const catalog = useListIngredients({ status: "active" });
-  const ingredients = catalog.data ?? [];
+  const catalog = useListIngredientSuppliers({ status: "active" });
+  const offers = catalog.data ?? [];
 
   const byId = new Map(
-    ingredients.map((ingredient) => [ingredient.id, ingredient])
+    offers.map(({ id, ingredient, supplier }) => [
+      id,
+      { name: ingredient.name, unit: ingredient.unit, supplier },
+    ])
   );
 
   const { snapshots, defaultValues } = preparePurchaseDraft(draft);
@@ -182,8 +185,9 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
     });
   }
 
+  // The API converts kg/L to g/ml, so it must receive the raw form values.
   function persist(
-    payload: ReturnType<typeof purchaseCreateSchema.parse>,
+    payload: PurchaseInput,
     onSaved: (data: { id: string }) => void
   ) {
     if (draft) {
@@ -197,8 +201,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
     defaultValues,
     validationLogic: revalidateLogic(),
     validators: { onDynamic: purchaseCreateSchema },
-    onSubmit: ({ value }) =>
-      persist(purchaseCreateSchema.parse(value), onSuccess),
+    onSubmit: ({ value }) => persist(value, onSuccess),
   });
 
   function submit(status: SaveStatus) {
@@ -211,19 +214,16 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
   }
 
   function saveAndLeave(proceed: () => void, reset: () => void) {
-    const result = purchaseCreateSchema.safeParse({
-      ...form.state.values,
-      status: "draft",
-    });
+    const values: PurchaseInput = { ...form.state.values, status: "draft" };
 
-    if (!result.success) {
+    if (!purchaseCreateSchema.safeParse(values).success) {
       reset();
       submit("draft");
 
       return;
     }
 
-    persist(result.data, proceed);
+    persist(values, proceed);
   }
 
   return (
@@ -238,9 +238,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
         {(lines) => {
           const items = lines.state.value;
 
-          const selected = new Set(
-            items.map(({ ingredientId }) => ingredientId)
-          );
+          const selected = new Set(items.map(({ offerId }) => offerId));
 
           return (
             <section
@@ -292,15 +290,18 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                     </div>
                     <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
                       <PurchaseCatalog
-                        ingredients={ingredients}
+                        offers={offers}
                         query={catalog}
                         selected={selected}
                         disabled={items.length >= 500 || saving}
-                        onAdd={(ingredient) =>
+                        onAdd={(offer) =>
                           lines.pushValue({
-                            ingredientId: ingredient.id,
+                            offerId: offer.id,
                             quantity: "1",
-                            unitPrice: ingredient.price ?? "",
+                            unitPrice:
+                              offer.price === null
+                                ? ""
+                                : fromBasePrice(offer.price),
                           })
                         }
                       />
@@ -334,20 +335,24 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {items.map(({ ingredientId }, index) => {
+                    {items.map(({ offerId }, index) => {
                       const ingredient =
-                        byId.get(ingredientId) ?? snapshots.get(ingredientId);
+                        byId.get(offerId) ?? snapshots.get(offerId);
 
                       const name =
                         ingredient?.name ?? "Ingrediente no disponible";
 
+                      const unit = ingredient
+                        ? DISPLAY_UNITS[ingredient.unit]
+                        : "";
+
                       return (
-                        <TableRow key={ingredientId}>
+                        <TableRow key={offerId}>
                           <TableCell>
                             <span className="font-medium">{name}</span>
                             {ingredient ? (
                               <span className="text-muted-foreground block text-xs">
-                                {ingredient.unit}
+                                {unit}
                               </span>
                             ) : null}
                           </TableCell>
@@ -362,7 +367,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                                 <field.TextField
                                   disabled={saving}
                                   inputMode="decimal"
-                                  label={`Cantidad de ${name}`}
+                                  label={`Cantidad de ${name} (${unit})`}
                                   required
                                 />
                               )}
@@ -374,7 +379,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                                 <field.TextField
                                   disabled={saving}
                                   inputMode="decimal"
-                                  label={`Precio unitario de ${name} (MXN)`}
+                                  label={`Precio de ${name} por ${unit} (MXN)`}
                                   required
                                 />
                               )}
