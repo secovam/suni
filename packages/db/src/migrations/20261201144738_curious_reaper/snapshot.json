@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "64048769-b6a7-4f87-a611-e5940dece9ba",
+  "id": "85f24840-91d6-455c-879c-c85e34fce125",
   "prevIds": [
     "27ebb40b-8e3f-45d8-a710-2f5ac12ed091"
   ],
@@ -22,9 +22,7 @@
     },
     {
       "values": [
-        "kg",
-        "gm",
-        "lt",
+        "g",
         "ml"
       ],
       "name": "ingredient_unit",
@@ -82,6 +80,12 @@
     {
       "isRlsEnabled": false,
       "name": "customer",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "ingredient_supplier",
       "entityType": "tables",
       "schema": "public"
     },
@@ -1244,6 +1248,110 @@
       "name": "id",
       "entityType": "columns",
       "schema": "public",
+      "table": "ingredient_supplier"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "ingredient_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "ingredient_supplier"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "supplier_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "ingredient_supplier"
+    },
+    {
+      "type": "numeric(14,6)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "price",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "ingredient_supplier"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "modified_by",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "ingredient_supplier"
+    },
+    {
+      "type": "timestamp",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "ingredient_supplier"
+    },
+    {
+      "type": "timestamp",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "ingredient_supplier"
+    },
+    {
+      "type": "timestamp",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "archived",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "ingredient_supplier"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
       "table": "ingredient"
     },
     {
@@ -1260,19 +1368,6 @@
       "table": "ingredient"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "supplier_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ingredient"
-    },
-    {
       "type": "ingredient_unit",
       "typeSchema": "public",
       "notNull": true,
@@ -1281,19 +1376,6 @@
       "generated": null,
       "identity": null,
       "name": "unit",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "ingredient"
-    },
-    {
-      "type": "numeric(12,2)",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "price",
       "entityType": "columns",
       "schema": "public",
       "table": "ingredient"
@@ -1663,7 +1745,7 @@
       "table": "purchase_order_item"
     },
     {
-      "type": "numeric(12,2)",
+      "type": "numeric(14,6)",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
@@ -1962,7 +2044,28 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "ingredient_supplier_id_idx",
+      "name": "ingredient_supplier_supplier_id_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "ingredient_supplier"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "lower(\"name\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "ingredient_name_unique",
       "entityType": "indexes",
       "schema": "public",
       "table": "ingredient"
@@ -2203,6 +2306,23 @@
     {
       "nameExplicit": false,
       "columns": [
+        "ingredient_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "ingredient",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "ingredient_supplier_ingredient_id_ingredient_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "ingredient_supplier"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
         "supplier_id"
       ],
       "schemaTo": "public",
@@ -2212,10 +2332,27 @@
       ],
       "onUpdate": "NO ACTION",
       "onDelete": "NO ACTION",
-      "name": "ingredient_supplier_id_supplier_id_fkey",
+      "name": "ingredient_supplier_supplier_id_supplier_id_fkey",
       "entityType": "fks",
       "schema": "public",
-      "table": "ingredient"
+      "table": "ingredient_supplier"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "modified_by"
+      ],
+      "schemaTo": "public",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "ingredient_supplier_modified_by_user_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "ingredient_supplier"
     },
     {
       "nameExplicit": false,
@@ -2428,6 +2565,16 @@
         "id"
       ],
       "nameExplicit": false,
+      "name": "ingredient_supplier_pkey",
+      "schema": "public",
+      "table": "ingredient_supplier",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
       "name": "ingredient_pkey",
       "schema": "public",
       "table": "ingredient",
@@ -2472,6 +2619,18 @@
       "schema": "public",
       "table": "supplier",
       "entityType": "pks"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "ingredient_id",
+        "supplier_id"
+      ],
+      "nullsNotDistinct": false,
+      "name": "ingredient_supplier_ingredient_supplier_unique",
+      "entityType": "uniques",
+      "schema": "public",
+      "table": "ingredient_supplier"
     },
     {
       "nameExplicit": true,
@@ -2531,10 +2690,10 @@
     },
     {
       "value": "\"price\" >= 0",
-      "name": "ingredient_price_nonnegative",
+      "name": "ingredient_supplier_price_nonnegative",
       "entityType": "checks",
       "schema": "public",
-      "table": "ingredient"
+      "table": "ingredient_supplier"
     },
     {
       "value": "\"quantity\" > 0",

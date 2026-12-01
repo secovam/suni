@@ -1,17 +1,27 @@
-CREATE TYPE "ingredient_unit" AS ENUM('kg', 'gm', 'lt', 'ml');--> statement-breakpoint
+CREATE TYPE "ingredient_unit" AS ENUM('g', 'ml');--> statement-breakpoint
 CREATE TYPE "purchase_order_status" AS ENUM('draft', 'generated', 'sent', 'confirmed', 'cancelled');--> statement-breakpoint
-CREATE TABLE "ingredient" (
+CREATE TABLE "ingredient_supplier" (
 	"id" text PRIMARY KEY,
-	"name" text NOT NULL,
+	"ingredient_id" text NOT NULL,
 	"supplier_id" text NOT NULL,
-	"unit" "ingredient_unit" NOT NULL,
-	"price" numeric(12,2),
-	"image_url" text DEFAULT '' NOT NULL,
+	"price" numeric(14,6),
 	"modified_by" text NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL,
 	"archived" timestamp,
-	CONSTRAINT "ingredient_price_nonnegative" CHECK ("price" >= 0)
+	CONSTRAINT "ingredient_supplier_ingredient_supplier_unique" UNIQUE("ingredient_id","supplier_id"),
+	CONSTRAINT "ingredient_supplier_price_nonnegative" CHECK ("price" >= 0)
+);
+--> statement-breakpoint
+CREATE TABLE "ingredient" (
+	"id" text PRIMARY KEY,
+	"name" text NOT NULL,
+	"unit" "ingredient_unit" NOT NULL,
+	"image_url" text DEFAULT '' NOT NULL,
+	"modified_by" text NOT NULL,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL,
+	"archived" timestamp
 );
 --> statement-breakpoint
 CREATE TABLE "purchase" (
@@ -45,16 +55,19 @@ CREATE TABLE "purchase_order_item" (
 	"ingredient_name" text NOT NULL,
 	"unit" "ingredient_unit" NOT NULL,
 	"quantity" numeric(14,3) NOT NULL,
-	"unit_price" numeric(12,2),
+	"unit_price" numeric(14,6),
 	CONSTRAINT "purchase_order_item_quantity_positive" CHECK ("quantity" > 0),
 	CONSTRAINT "purchase_order_item_price_nonnegative" CHECK ("unit_price" >= 0)
 );
 --> statement-breakpoint
-CREATE INDEX "ingredient_supplier_id_idx" ON "ingredient" ("supplier_id");--> statement-breakpoint
+CREATE INDEX "ingredient_supplier_supplier_id_idx" ON "ingredient_supplier" ("supplier_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "ingredient_name_unique" ON "ingredient" (lower("name"));--> statement-breakpoint
 CREATE INDEX "purchase_order_supplier_id_idx" ON "purchase_order" ("supplier_id");--> statement-breakpoint
 CREATE INDEX "purchase_order_item_order_id_idx" ON "purchase_order_item" ("purchase_order_id");--> statement-breakpoint
 CREATE INDEX "purchase_order_item_ingredient_id_idx" ON "purchase_order_item" ("ingredient_id");--> statement-breakpoint
-ALTER TABLE "ingredient" ADD CONSTRAINT "ingredient_supplier_id_supplier_id_fkey" FOREIGN KEY ("supplier_id") REFERENCES "supplier"("id");--> statement-breakpoint
+ALTER TABLE "ingredient_supplier" ADD CONSTRAINT "ingredient_supplier_ingredient_id_ingredient_id_fkey" FOREIGN KEY ("ingredient_id") REFERENCES "ingredient"("id");--> statement-breakpoint
+ALTER TABLE "ingredient_supplier" ADD CONSTRAINT "ingredient_supplier_supplier_id_supplier_id_fkey" FOREIGN KEY ("supplier_id") REFERENCES "supplier"("id");--> statement-breakpoint
+ALTER TABLE "ingredient_supplier" ADD CONSTRAINT "ingredient_supplier_modified_by_user_id_fkey" FOREIGN KEY ("modified_by") REFERENCES "user"("id");--> statement-breakpoint
 ALTER TABLE "ingredient" ADD CONSTRAINT "ingredient_modified_by_user_id_fkey" FOREIGN KEY ("modified_by") REFERENCES "user"("id");--> statement-breakpoint
 ALTER TABLE "purchase" ADD CONSTRAINT "purchase_created_by_user_id_fkey" FOREIGN KEY ("created_by") REFERENCES "user"("id");--> statement-breakpoint
 ALTER TABLE "purchase" ADD CONSTRAINT "purchase_modified_by_user_id_fkey" FOREIGN KEY ("modified_by") REFERENCES "user"("id");--> statement-breakpoint
