@@ -2,6 +2,7 @@ import { ingredientIdSchema } from "@suni/db/validation/ingredients";
 
 import { protectedProcedure } from "../../index";
 import { withActiveOffers } from "./offers";
+import { unitLockedSql } from "./unit-lock";
 
 export const get = protectedProcedure
   .route({ method: "GET", path: "/{id}" })
@@ -10,6 +11,7 @@ export const get = protectedProcedure
     const found = await context.db.query.ingredient.findFirst({
       where: { id: input.id },
       with: withActiveOffers,
+      extras: { unitLocked: (table) => unitLockedSql(table.id) },
     });
 
     if (!found) {

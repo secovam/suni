@@ -101,8 +101,14 @@ export function IngredientForm({
         <form.AppField name="unit">
           {(field) => (
             <field.SelectField
+              hint={
+                ingredient?.unitLocked
+                  ? "No se puede cambiar porque ya tiene proveedores o compras"
+                  : null
+              }
               label="Unidad de medida"
               options={UNIT_OPTIONS}
+              readOnly={ingredient?.unitLocked}
               required
             />
           )}

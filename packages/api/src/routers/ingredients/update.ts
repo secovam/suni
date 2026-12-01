@@ -1,10 +1,12 @@
+import { ORPCError } from "@orpc/server";
 import { ingredient } from "@suni/db/schema/ingredients";
 import { ingredientUpdateSchema } from "@suni/db/validation/ingredients";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, not, or } from "drizzle-orm";
 
 import { adminProcedure } from "../../index";
 import { isUniqueViolation } from "../../util/db-errors";
 import { duplicateIngredientName } from "./errors";
+import { unitLockedSql } from "./unit-lock";
 
 export const update = adminProcedure
   .route({ method: "PATCH", path: "/{id}" })
@@ -16,7 +18,16 @@ export const update = adminProcedure
       const [updated] = await context.db
         .update(ingredient)
         .set({ ...fields, modifiedBy: context.userId })
-        .where(and(eq(ingredient.id, id), isNull(ingredient.archived)))
+        .where(
+          and(
+            eq(ingredient.id, id),
+            isNull(ingredient.archived),
+            or(
+              eq(ingredient.unit, fields.unit),
+              not(unitLockedSql(ingredient.id))
+            )
+          )
+        )
         .returning({ id: ingredient.id });
 
       if (updated) {
@@ -28,6 +39,19 @@ export const update = adminProcedure
       }
 
       throw error;
+    }
+
+    // Read only to pick the message; the UPDATE above already enforced the rule.
+    const current = await context.db.query.ingredient.findFirst({
+      where: { id, archived: { isNull: true } },
+      columns: { unit: true },
+    });
+
+    if (current && current.unit !== fields.unit) {
+      throw new ORPCError("CONFLICT", {
+        message:
+          "No se puede cambiar la unidad: el ingrediente ya tiene proveedores o compras",
+      });
     }
 
     throw errors.NOT_FOUND({

@@ -3,6 +3,7 @@ import { ingredientListSchema } from "@suni/db/validation/ingredients";
 import { protectedProcedure } from "../../index";
 import { statusWhere } from "../../util/status";
 import { withActiveOffers } from "./offers";
+import { unitLockedSql } from "./unit-lock";
 
 export const list = protectedProcedure
   .route({ method: "GET", path: "/" })
@@ -11,5 +12,7 @@ export const list = protectedProcedure
     context.db.query.ingredient.findMany({
       where: statusWhere("ingredient", input.status),
       with: withActiveOffers,
+      // The grid opens the same edit form as the detail page.
+      extras: { unitLocked: (table) => unitLockedSql(table.id) },
     })
   );
