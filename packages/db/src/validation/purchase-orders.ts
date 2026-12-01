@@ -2,28 +2,19 @@ import { z } from "zod";
 
 import { PURCHASE_ORDER_STATUSES } from "../schema/purchase-order-enums";
 import { ID_LENGTH } from "./ids";
-import { ingredientIdSchema, ingredientSchema } from "./ingredients";
+import { ingredientSupplierIdSchema } from "./ingredient-suppliers";
+import { ingredientIdSchema } from "./ingredients";
 import { supplierIdSchema } from "./suppliers";
+import { pricePerUnitField, quantityField } from "./units";
 
 export const purchaseIdSchema = z.object({
   id: z.string().length(ID_LENGTH, "Identificador de compra inválido"),
 });
 
 export const purchaseOrderItemSchema = z.object({
-  ingredientId: ingredientIdSchema.shape.id,
-  quantity: z
-    .string()
-    .trim()
-    .regex(
-      /^\d{1,11}(?:[.,]\d{1,3})?$/u,
-      "Ingresa una cantidad con hasta 11 dígitos enteros y 3 decimales"
-    )
-    .transform((value) => value.replace(",", "."))
-    .refine(
-      (value) => Number(value) > 0,
-      "La cantidad debe ser mayor que cero"
-    ),
-  unitPrice: ingredientSchema.shape.price,
+  offerId: ingredientSupplierIdSchema.shape.id,
+  quantity: quantityField,
+  unitPrice: pricePerUnitField,
 });
 
 export const purchaseCreateSchema = z
