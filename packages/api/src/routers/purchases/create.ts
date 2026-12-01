@@ -1,4 +1,5 @@
 import { ORPCError } from "@orpc/server";
+import { ingredientSupplier } from "@suni/db/schema/ingredient-suppliers";
 import { ingredient } from "@suni/db/schema/ingredients";
 import {
   purchase,
@@ -53,24 +54,25 @@ export function savePurchase(
 
     const purchaseId = saved.id;
 
-    const ingredientIds = [
-      ...new Set(items.map(({ ingredientId }) => ingredientId)),
-    ];
+    const offerIds = [...new Set(items.map(({ offerId }) => offerId))];
 
     const catalog = await tx
       .select({
-        id: ingredient.id,
+        id: ingredientSupplier.id,
+        ingredientId: ingredient.id,
         name: ingredient.name,
         unit: ingredient.unit,
         supplierId: supplier.id,
         supplierName: supplier.name,
         supplierRfc: supplier.rfc,
       })
-      .from(ingredient)
-      .innerJoin(supplier, eq(ingredient.supplierId, supplier.id))
+      .from(ingredientSupplier)
+      .innerJoin(ingredient, eq(ingredientSupplier.ingredientId, ingredient.id))
+      .innerJoin(supplier, eq(ingredientSupplier.supplierId, supplier.id))
       .where(
         and(
-          inArray(ingredient.id, ingredientIds),
+          inArray(ingredientSupplier.id, offerIds),
+          isNull(ingredientSupplier.archived),
           isNull(ingredient.archived),
           isNull(supplier.archived)
         )
@@ -79,10 +81,10 @@ export function savePurchase(
 
     const byId = new Map(catalog.map((entry) => [entry.id, entry]));
 
-    if (byId.size !== ingredientIds.length) {
+    if (byId.size !== offerIds.length) {
       throw new ORPCError("BAD_REQUEST", {
         message:
-          "Uno o más ingredientes o proveedores no existen o están archivados",
+          "Una o más ofertas, ingredientes o proveedores no existen o están archivados",
       });
     }
 
@@ -136,8 +138,8 @@ export function savePurchase(
     );
 
     await tx.insert(purchaseOrderItem).values(
-      items.map(({ ingredientId, quantity, unitPrice }) => {
-        const entry = byId.get(ingredientId);
+      items.map(({ offerId, quantity, unitPrice }) => {
+        const entry = byId.get(offerId);
         const orderId = entry && orderIds.get(entry.supplierId);
 
         if (!entry || !orderId) {
@@ -148,7 +150,7 @@ export function savePurchase(
 
         return {
           purchaseOrderId: orderId,
-          ingredientId,
+          ingredientId: entry.ingredientId,
           ingredientName: entry.name,
           unit: entry.unit,
           quantity,

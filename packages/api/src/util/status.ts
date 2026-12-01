@@ -1,7 +1,7 @@
 import { branch } from "@suni/db/schema/branches";
 import { customer } from "@suni/db/schema/customers";
+import { ingredient } from "@suni/db/schema/ingredients";
 import { supplier } from "@suni/db/schema/suppliers";
-import type { SQL } from "drizzle-orm";
 import { and, eq, isNull as isNullSql, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
@@ -14,7 +14,12 @@ const isNotNull = { isNotNull: true } as const;
 const visible = {
   customer: { archived: isNull },
   supplier: { archived: isNull },
-  ingredient: { archived: isNull, supplier: { archived: isNull } },
+  ingredient: { archived: isNull },
+  ingredientSupplier: {
+    archived: isNull,
+    ingredient: { archived: isNull },
+    supplier: { archived: isNull },
+  },
   branch: { archived: isNull, customer: { archived: isNull } },
   contact: {
     archived: isNull,
@@ -26,8 +31,13 @@ const visible = {
 const archived = {
   customer: { archived: isNotNull },
   supplier: { archived: isNotNull },
-  ingredient: {
-    OR: [{ archived: isNotNull }, { supplier: { archived: isNotNull } }],
+  ingredient: { archived: isNotNull },
+  ingredientSupplier: {
+    OR: [
+      { archived: isNotNull },
+      { ingredient: { archived: isNotNull } },
+      { supplier: { archived: isNotNull } },
+    ],
   },
   branch: {
     OR: [{ archived: isNotNull }, { customer: { archived: isNotNull } }],
@@ -39,6 +49,12 @@ const archived = {
       { customer: { archived: isNotNull } },
     ],
   },
+} as const;
+
+// An ingredient's own offers: the ingredient is the parent, so only the offer and its supplier count.
+export const activeOffers = {
+  archived: isNull,
+  supplier: { archived: isNull },
 } as const;
 
 type Entity = keyof typeof visible;
@@ -74,11 +90,18 @@ export function activeBranchIdsSql(db: Context["db"]) {
     .where(and(isNullSql(branch.archived), isNullSql(customer.archived)));
 }
 
-export function activeSupplierIdsSql(db: Context["db"], condition?: SQL) {
+export function activeSupplierIdsSql(db: Context["db"]) {
   return db
     .select({ id: supplier.id })
     .from(supplier)
-    .where(and(isNullSql(supplier.archived), condition));
+    .where(isNullSql(supplier.archived));
+}
+
+export function activeIngredientIdsSql(db: Context["db"]) {
+  return db
+    .select({ id: ingredient.id })
+    .from(ingredient)
+    .where(isNullSql(ingredient.archived));
 }
 
 // Set the target state instead of toggling, so a repeated request is a no-op.

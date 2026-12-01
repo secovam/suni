@@ -1,9 +1,9 @@
 import { ingredient } from "@suni/db/schema/ingredients";
 import { ingredientArchiveSchema } from "@suni/db/validation/ingredients";
-import { and, eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { adminProcedure } from "../../index";
-import { activeSupplierIdsSql, archivedValue } from "../../util/status";
+import { archivedValue } from "../../util/status";
 
 export const setArchived = adminProcedure
   .route({ method: "POST", path: "/{id}/archived" })
@@ -15,18 +15,11 @@ export const setArchived = adminProcedure
         archived: archivedValue(ingredient.archived, input.archived),
         modifiedBy: context.userId,
       })
-      .where(
-        and(
-          eq(ingredient.id, input.id),
-          inArray(ingredient.supplierId, activeSupplierIdsSql(context.db))
-        )
-      )
+      .where(eq(ingredient.id, input.id))
       .returning({ id: ingredient.id });
 
     if (!updated) {
-      throw errors.NOT_FOUND({
-        message: "El ingrediente no existe o su proveedor está archivado",
-      });
+      throw errors.NOT_FOUND({ message: "El ingrediente no existe" });
     }
 
     return updated;

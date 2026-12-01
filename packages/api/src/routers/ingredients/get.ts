@@ -1,6 +1,7 @@
 import { ingredientIdSchema } from "@suni/db/validation/ingredients";
 
 import { protectedProcedure } from "../../index";
+import { withActiveOffers } from "./offers";
 
 export const get = protectedProcedure
   .route({ method: "GET", path: "/{id}" })
@@ -8,7 +9,7 @@ export const get = protectedProcedure
   .handler(async ({ input, context, errors }) => {
     const found = await context.db.query.ingredient.findFirst({
       where: { id: input.id },
-      with: { supplier: { columns: { id: true, name: true } } },
+      with: withActiveOffers,
     });
 
     if (!found) {

@@ -2,6 +2,7 @@ import { ingredientListSchema } from "@suni/db/validation/ingredients";
 
 import { protectedProcedure } from "../../index";
 import { statusWhere } from "../../util/status";
+import { withActiveOffers } from "./offers";
 
 export const list = protectedProcedure
   .route({ method: "GET", path: "/" })
@@ -9,6 +10,6 @@ export const list = protectedProcedure
   .handler(({ input, context }) =>
     context.db.query.ingredient.findMany({
       where: statusWhere("ingredient", input.status),
-      with: { supplier: { columns: { id: true, name: true } } },
+      with: withActiveOffers,
     })
   );

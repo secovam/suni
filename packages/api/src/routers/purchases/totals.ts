@@ -1,4 +1,5 @@
 import type { PURCHASE_ORDER_STATUSES } from "@suni/db/schema/purchase-order-enums";
+import { lineCents } from "@suni/db/validation/units";
 
 interface PricedItem {
   quantity: string;
@@ -8,12 +9,6 @@ interface PricedItem {
 interface PurchaseOrderSummary {
   status: (typeof PURCHASE_ORDER_STATUSES)[number];
   items: PricedItem[];
-}
-
-function scaledInteger(value: string, scale: number) {
-  const [whole, fraction = ""] = value.split(".");
-
-  return BigInt(whole + fraction.padEnd(scale, "0"));
 }
 
 function formatCents(value: bigint) {
@@ -28,8 +23,7 @@ function orderCents(items: PricedItem[]) {
       return null;
     }
 
-    total +=
-      (scaledInteger(quantity, 3) * scaledInteger(unitPrice, 2) + 500n) / 1000n;
+    total += lineCents(quantity, unitPrice);
   }
 
   return total;
