@@ -15,20 +15,33 @@ export const update = adminProcedure
     const { id, ...fields } = input;
 
     try {
-      const [updated] = await context.db
-        .update(ingredient)
-        .set({ ...fields, modifiedBy: context.userId })
-        .where(
-          and(
-            eq(ingredient.id, id),
-            isNull(ingredient.archived),
-            or(
-              eq(ingredient.unit, fields.unit),
-              not(unitLockedSql(ingredient.id))
+      const updated = await context.db.transaction(async (tx) => {
+        // Offer and purchase creation hold FOR SHARE on the ingredient. Waiting
+        // here, in its own statement, lets the guarded UPDATE below take a fresh
+        // snapshot that sees rows they committed meanwhile.
+        await tx
+          .select({ id: ingredient.id })
+          .from(ingredient)
+          .where(eq(ingredient.id, id))
+          .for("update");
+
+        const [row] = await tx
+          .update(ingredient)
+          .set({ ...fields, modifiedBy: context.userId })
+          .where(
+            and(
+              eq(ingredient.id, id),
+              isNull(ingredient.archived),
+              or(
+                eq(ingredient.unit, fields.unit),
+                not(unitLockedSql(ingredient.id))
+              )
             )
           )
-        )
-        .returning({ id: ingredient.id });
+          .returning({ id: ingredient.id });
+
+        return row;
+      });
 
       if (updated) {
         return updated;
