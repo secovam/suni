@@ -1,9 +1,32 @@
 import { cn } from "@suni/ui/lib/utils";
+import { createContext, use } from "react";
 import type { AriaAttributes, Ref } from "react";
-import Select from "react-select";
+import Select, { components } from "react-select";
 import CreatableSelect from "react-select/creatable";
 import type { CreatableProps } from "react-select/creatable";
-import type { ClassNamesConfig, GroupBase, Props, SelectInstance } from "react-select";
+import type {
+  ClassNamesConfig,
+  GroupBase,
+  InputProps,
+  Props,
+  SelectInstance,
+} from "react-select";
+
+// react-select sets its own aria-describedby on the input. selectProps can't carry ours
+// typed: augmenting "react-select/base" fails with TS2664 under bundler resolution.
+const DescribedByContext = createContext<string | undefined>(undefined);
+
+function DescribedInput<Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
+  props: InputProps<Option, IsMulti, Group>
+) {
+  const fieldIds = use(DescribedByContext);
+  const describedBy =
+    [props["aria-describedby"], fieldIds]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
+  return <components.Input {...props} aria-describedby={describedBy} />;
+}
 
 function isInvalid(value: AriaAttributes["aria-invalid"]) {
   return value !== undefined && value !== false && value !== "false";
@@ -68,6 +91,7 @@ function withSharedProps<
   Group extends GroupBase<Option>,
 >({
   classNames,
+  components: overrides,
   id,
   inputId,
   "aria-describedby": describedBy,
@@ -78,6 +102,7 @@ function withSharedProps<
       ...(selectClassNames as unknown as ClassNamesConfig<Option, IsMulti, Group>),
       ...classNames,
     },
+    components: { Input: DescribedInput<Option, IsMulti, Group>, ...overrides },
     // FormControl passes id/aria-describedby; react-select needs them on the inner input so labels and errors link up.
     "aria-errormessage": props["aria-invalid"] ? describedBy : undefined,
     inputId: inputId ?? id,
@@ -93,7 +118,9 @@ export function ReactSelect<
 >(props: ReactSelectProps<Option, IsMulti, Group>) {
   return (
     <div className="notranslate" translate="no">
-      <Select<Option, IsMulti, Group> {...withSharedProps(props)} />
+      <DescribedByContext value={props["aria-describedby"]}>
+        <Select<Option, IsMulti, Group> {...withSharedProps(props)} />
+      </DescribedByContext>
     </div>
   );
 }
@@ -105,7 +132,9 @@ export function ReactCreatableSelect<
 >(props: ReactCreatableSelectProps<Option, IsMulti, Group>) {
   return (
     <div className="notranslate" translate="no">
-      <CreatableSelect<Option, IsMulti, Group> {...withSharedProps(props)} />
+      <DescribedByContext value={props["aria-describedby"]}>
+        <CreatableSelect<Option, IsMulti, Group> {...withSharedProps(props)} />
+      </DescribedByContext>
     </div>
   );
 }
