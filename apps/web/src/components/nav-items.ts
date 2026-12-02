@@ -34,34 +34,34 @@ export const HOME_LINK: NavLink = {
   icon: Home,
 };
 
-/** The modules, listed below Inicio in the sidebar. */
+/** The modules, listed below Inicio in the sidebar in alphabetical order. */
 export const NAV_ENTRIES: NavEntry[] = [
-  { to: "/users", label: "Usuarios", icon: Users, adminOnly: true },
+  {
+    label: "Administración",
+    icon: BriefcaseBusiness,
+    items: [
+      {
+        to: "/ingredients",
+        label: "Ingredientes",
+        icon: FlaskConical,
+      },
+      { to: "/suppliers", label: "Proveedores", icon: Truck },
+    ],
+  },
   {
     to: "/purchases",
     label: "Órdenes de compra",
     icon: ClipboardList,
     adminOnly: true,
   },
+  { to: "/users", label: "Usuarios", icon: Users, adminOnly: true },
   {
     label: "Ventas",
     icon: DollarSign,
     items: [
       { to: "/customers", label: "Clientes", icon: ContactRound },
-      { to: "/branches", label: "Sucursales", icon: Building2 },
       { to: "/contacts", label: "Contactos", icon: Contact },
-    ],
-  },
-  {
-    label: "Administración",
-    icon: BriefcaseBusiness,
-    items: [
-      { to: "/suppliers", label: "Proveedores", icon: Truck },
-      {
-        to: "/ingredients",
-        label: "Ingredientes",
-        icon: FlaskConical,
-      },
+      { to: "/branches", label: "Sucursales", icon: Building2 },
     ],
   },
 ];
