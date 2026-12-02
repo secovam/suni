@@ -2,15 +2,23 @@ import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@suni/ui/components/table";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@suni/ui/components/dropdown-menu";
+import { cn } from "@suni/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
-import { Archive, ArchiveRestore, Pencil, Plus, Truck } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  MoreVertical,
+  Pencil,
+  Plus,
+  Truck,
+} from "lucide-react";
 import { useRef, useState } from "react";
 
 import { ChangeStatusDialog } from "@/components/customers/shared/change-status-dialog";
@@ -19,7 +27,7 @@ import {
   useSetIngredientSupplierArchived,
 } from "@/hooks/use-ingredient-suppliers";
 
-import { formatIngredientPrice } from "./format-ingredient-price";
+import { formatIngredientPrice, lowestPrice } from "./format-ingredient-price";
 import { IngredientOfferDialog } from "./ingredient-offer-dialog";
 
 type Ingredient = AppRouterOutputs["ingredients"]["get"];
@@ -37,16 +45,20 @@ interface IngredientOffersProps {
   canManage: boolean;
 }
 
-function OfferStatus({ offer }: { offer: Offer }) {
+function isLive(offer: Offer) {
+  return !offer.archived && !offer.supplier.archived;
+}
+
+function OfferStatus({ offer, isBest }: { offer: Offer; isBest: boolean }) {
   if (offer.supplier.archived) {
     return <Badge variant="secondary">Proveedor archivado</Badge>;
   }
 
-  return offer.archived ? (
-    <Badge variant="secondary">Archivada</Badge>
-  ) : (
-    <Badge variant="outline">Activa</Badge>
-  );
+  if (offer.archived) {
+    return <Badge variant="secondary">Archivada</Badge>;
+  }
+
+  return isBest ? <Badge>Mejor precio</Badge> : null;
 }
 
 function OfferActions({
@@ -58,37 +70,59 @@ function OfferActions({
   onEdit: () => void;
   onChangeStatus: () => void;
 }) {
-  if (offer.supplier.archived) {
-    return (
-      <span className="text-muted-foreground text-xs">
-        Desarchiva primero el proveedor
-      </span>
-    );
-  }
-
   return (
-    <div className="flex justify-end gap-1">
-      {offer.archived ? null : (
-        <Button onClick={onEdit} size="sm" type="button" variant="ghost">
-          <Pencil aria-hidden />
-          Editar precio
-          <span className="sr-only"> de {offer.supplier.name}</span>
-        </Button>
-      )}
-      <Button onClick={onChangeStatus} size="sm" type="button" variant="ghost">
-        {offer.archived ? (
-          <ArchiveRestore aria-hidden />
-        ) : (
-          <Archive aria-hidden />
-        )}
-        {offer.archived ? "Desarchivar" : "Archivar"}
-        <span className="sr-only"> oferta de {offer.supplier.name}</span>
-      </Button>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={<Button className="shrink-0" size="icon-sm" variant="ghost" />}
+      >
+        <span className="sr-only">Acciones de {offer.supplier.name}</span>
+        <MoreVertical aria-hidden className="size-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+          {offer.supplier.archived ? (
+            <DropdownMenuItem disabled>
+              Desarchiva primero el proveedor
+            </DropdownMenuItem>
+          ) : (
+            <>
+              {offer.archived ? null : (
+                <DropdownMenuItem onClick={onEdit}>
+                  <Pencil aria-hidden className="mr-2 size-4" />
+                  Editar precio
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={onChangeStatus}>
+                {offer.archived ? (
+                  <ArchiveRestore aria-hidden className="mr-2 size-4" />
+                ) : (
+                  <Archive aria-hidden className="mr-2 size-4" />
+                )}
+                {offer.archived ? "Desarchivar" : "Archivar"}
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-function OffersTable({
+// Live offers first, cheapest first; offers without a price go last in their group.
+function byLiveThenPrice(a: Offer, b: Offer) {
+  if (isLive(a) !== isLive(b)) {
+    return isLive(a) ? -1 : 1;
+  }
+
+  if (a.price === null || b.price === null) {
+    return Number(a.price === null) - Number(b.price === null);
+  }
+
+  return Number(a.price) - Number(b.price);
+}
+
+function OffersList({
   offers,
   unit,
   canManage,
@@ -101,53 +135,59 @@ function OffersTable({
   onEdit: (offer: Offer) => void;
   onChangeStatus: (offer: Offer) => void;
 }) {
+  const best = lowestPrice(offers.filter(isLive));
+
   return (
-    <Table aria-label="Proveedores del ingrediente" className="min-w-[32rem]">
-      <TableHeader>
-        <TableRow>
-          <TableHead scope="col">Proveedor</TableHead>
-          <TableHead scope="col">Precio</TableHead>
-          <TableHead scope="col">Estado</TableHead>
+    <ul
+      aria-label="Proveedores del ingrediente"
+      className="-mx-5 -mb-5 divide-y border-t"
+    >
+      {offers.toSorted(byLiveThenPrice).map((offer) => (
+        <li
+          className={cn(
+            "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-5 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]",
+            !isLive(offer) && "text-muted-foreground"
+          )}
+          key={offer.id}
+        >
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <Link
+              className={cn(
+                "min-w-0 truncate font-medium hover:underline",
+                isLive(offer) && "text-primary"
+              )}
+              params={{ supplierId: offer.supplierId }}
+              to="/suppliers/$supplierId"
+            >
+              {offer.supplier.name}
+            </Link>
+            <OfferStatus
+              isBest={
+                isLive(offer) && offer.price !== null && offer.price === best
+              }
+              offer={offer}
+            />
+          </div>
+          <span
+            className={cn(
+              "row-start-2 text-sm tabular-nums sm:col-start-2 sm:row-start-1 sm:text-right",
+              isLive(offer) && "text-foreground font-medium"
+            )}
+          >
+            {formatIngredientPrice({ price: offer.price, unit })}
+          </span>
           {canManage ? (
-            <TableHead scope="col">
-              <span className="sr-only">Acciones</span>
-            </TableHead>
+            <div className="col-start-2 row-span-2 row-start-1 sm:col-start-3 sm:row-span-1">
+              <OfferActions
+                offer={offer}
+                onChangeStatus={() => onChangeStatus(offer)}
+                onEdit={() => onEdit(offer)}
+              />
+            </div>
           ) : null}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {offers.map((offer) => (
-          <TableRow key={offer.id}>
-            <TableCell>
-              <Link
-                className="text-primary font-medium hover:underline"
-                params={{ supplierId: offer.supplierId }}
-                to="/suppliers/$supplierId"
-              >
-                {offer.supplier.name}
-              </Link>
-            </TableCell>
-            <TableCell>
-              <span className="tabular-nums">
-                {formatIngredientPrice({ price: offer.price, unit })}
-              </span>
-            </TableCell>
-            <TableCell>
-              <OfferStatus offer={offer} />
-            </TableCell>
-            {canManage ? (
-              <TableCell>
-                <OfferActions
-                  offer={offer}
-                  onChangeStatus={() => onChangeStatus(offer)}
-                  onEdit={() => onEdit(offer)}
-                />
-              </TableCell>
-            ) : null}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -180,9 +220,17 @@ export function IngredientOffers({
       tabIndex={-1}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold" id="ingredient-offers-heading">
-          Proveedores
-        </h2>
+        <div>
+          <h2
+            className="text-base font-semibold"
+            id="ingredient-offers-heading"
+          >
+            Proveedores
+          </h2>
+          <p className="text-muted-foreground text-sm">
+            Quién vende este ingrediente y a qué precio
+          </p>
+        </div>
         {canManage && query.isSuccess ? (
           <Button
             onClick={() => show({ kind: "form" })}
@@ -227,7 +275,7 @@ export function IngredientOffers({
         </div>
       ) : null}
       {offers.length > 0 ? (
-        <OffersTable
+        <OffersList
           canManage={canManage}
           offers={offers}
           onChangeStatus={(offer) => show({ kind: "status", offer })}

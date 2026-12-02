@@ -1,13 +1,14 @@
-import { INGREDIENT_UNIT_LABELS } from "@suni/db/schema/ingredient-enums";
+import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { Archive, ArchiveRestore, Pencil, FlaskConical } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { ChangeStatusDialog } from "@/components/customers/shared/change-status-dialog";
-import { IngredientData } from "@/components/ingredients/ingredient-data";
+import { IngredientFormDialog } from "@/components/ingredients/ingredient-form-dialog";
 import { IngredientOffers } from "@/components/ingredients/ingredient-offers";
+import { IngredientSummary } from "@/components/ingredients/ingredient-summary";
 import { PageHeader } from "@/components/page-header";
 import {
   ingredientQueryOptions,
@@ -17,13 +18,27 @@ import {
 import { useIsAdmin } from "@/hooks/use-is-admin";
 
 export const Route = createFileRoute("/_auth/ingredients/$ingredientId/")({
-  loader: ({ context: { queryClient }, params: { ingredientId } }) =>
-    queryClient.query(ingredientQueryOptions(ingredientId)),
+  loader: async ({ context: { queryClient }, params: { ingredientId } }) => {
+    const ingredient = await queryClient.query(
+      ingredientQueryOptions(ingredientId)
+    );
+
+    return { breadcrumbLabel: ingredient.name };
+  },
   component: RouteComponent,
   errorComponent: () => (
-    <p className="text-destructive text-sm" role="alert">
-      No se pudo cargar el ingrediente.
-    </p>
+    <div className="flex flex-col items-center gap-3 p-8 text-center">
+      <p className="text-destructive text-sm" role="alert">
+        No se pudo cargar el ingrediente. Puede que ya no exista.
+      </p>
+      <Button
+        nativeButton={false}
+        render={<Link to="/ingredients" />}
+        variant="outline"
+      >
+        Volver al catálogo
+      </Button>
+    </div>
   ),
 });
 
@@ -31,7 +46,8 @@ function RouteComponent() {
   const { ingredientId } = Route.useParams();
   const { data: ingredient } = useGetIngredient(ingredientId);
   const canManage = useIsAdmin();
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const router = useRouter();
+  const [dialog, setDialog] = useState<"edit" | "status">();
   const statusButton = useRef<HTMLButtonElement>(null);
   const archive = useSetIngredientArchived();
   const isArchived = !!ingredient.archived;
@@ -43,21 +59,13 @@ function RouteComponent() {
           canManage ? (
             <>
               {isArchived ? null : (
-                <Button
-                  nativeButton={false}
-                  render={
-                    <Link
-                      params={{ ingredientId }}
-                      to="/ingredients/$ingredientId/edit"
-                    />
-                  }
-                >
+                <Button onClick={() => setDialog("edit")}>
                   <Pencil aria-hidden />
                   Editar
                 </Button>
               )}
               <Button
-                onClick={() => setDialogOpen(true)}
+                onClick={() => setDialog("status")}
                 ref={statusButton}
                 variant="outline"
               >
@@ -72,28 +80,38 @@ function RouteComponent() {
           ) : undefined
         }
         description={
-          <div className="flex items-center gap-2">
-            <span>{INGREDIENT_UNIT_LABELS[ingredient.unit]}</span>
-            {isArchived ? <Badge variant="secondary">Archivado</Badge> : null}
-          </div>
+          isArchived ? (
+            <Badge variant="secondary">Archivado</Badge>
+          ) : (
+            `Se compra por ${DISPLAY_UNITS[ingredient.unit]}`
+          )
         }
         icon={FlaskConical}
         title={ingredient.name}
       />
-      <IngredientData ingredient={ingredient} />
+      <IngredientSummary ingredient={ingredient} />
       <IngredientOffers
         canManage={canManage && !isArchived}
         ingredient={ingredient}
       />
       {canManage ? (
-        <ChangeStatusDialog
-          entity={ingredient}
-          finalFocus={statusButton}
-          mutation={archive}
-          noun="al ingrediente"
-          onOpenChange={setDialogOpen}
-          open={dialogOpen}
-        />
+        <>
+          <IngredientFormDialog
+            ingredient={ingredient}
+            onOpenChange={(open) => setDialog(open ? "edit" : undefined)}
+            // The breadcrumb reads the name from the loader, which mutations do not refresh.
+            onSuccess={() => router.invalidate()}
+            open={dialog === "edit"}
+          />
+          <ChangeStatusDialog
+            entity={ingredient}
+            finalFocus={statusButton}
+            mutation={archive}
+            noun="al ingrediente"
+            onOpenChange={(open) => setDialog(open ? "status" : undefined)}
+            open={dialog === "status"}
+          />
+        </>
       ) : null}
     </div>
   );

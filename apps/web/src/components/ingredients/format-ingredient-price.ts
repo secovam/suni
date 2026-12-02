@@ -46,3 +46,11 @@ export function lowestPrice(offers: readonly { price: string | null }[]) {
 
   return lowest;
 }
+
+export function supplierCount(count: number) {
+  if (count === 0) {
+    return "Sin proveedores";
+  }
+
+  return count === 1 ? "1 proveedor" : `${count} proveedores`;
+}

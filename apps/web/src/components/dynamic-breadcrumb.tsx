@@ -51,7 +51,8 @@ function getCrumbs(
   template: string,
   routes: { fullPath: NonNullable<LinkProps["to"]> }[],
   params: Record<string, string>,
-  parentId?: string
+  parentId?: string,
+  currentLabel?: string
 ): Crumb[] {
   const segments = template.split("/").filter(Boolean);
 
@@ -72,7 +73,11 @@ function getCrumbs(
       ? SEGMENT_LABELS[segment]
       : undefined;
 
-    const label = segment.startsWith("$") ? params[param] : staticLabel;
+    const isLast = index === segments.length - 1;
+
+    const paramLabel = isLast && currentLabel ? currentLabel : params[param];
+
+    const label = segment.startsWith("$") ? paramLabel : staticLabel;
 
     if (!label || segment === "dashboard") {
       continue;
@@ -84,7 +89,7 @@ function getCrumbs(
       ({ fullPath }) => fullPath.replace(/\/$/u, "") === prefix
     )?.fullPath;
 
-    if (parentId && segment.startsWith("$") && index === segments.length - 1) {
+    if (parentId && segment.startsWith("$") && isLast) {
       crumbs.push({
         path,
         label: parentId,
@@ -128,11 +133,15 @@ export function DynamicBreadcrumb() {
   const parentId =
     data && "breadcrumbParentId" in data ? data.breadcrumbParentId : undefined;
 
+  const currentLabel =
+    data && "breadcrumbLabel" in data ? data.breadcrumbLabel : undefined;
+
   const crumbs = getCrumbs(
     match?.fullPath ?? "",
     Object.values(router.routesByPath),
     match?.params ?? {},
-    parentId
+    parentId,
+    currentLabel
   );
 
   return (
