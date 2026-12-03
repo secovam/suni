@@ -1,37 +1,29 @@
-import { purchaseListSchema } from "@suni/db/validation/purchase-orders";
+import type { purchase } from "@suni/db/schema/purchase-orders";
+import { purchaseSearchSchema } from "@suni/db/validation/purchase-orders";
+import { gte, lte, sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { adminProcedure } from "../../index";
-import { orderTotal, summarizePurchase } from "./totals";
+import { summarizePurchase } from "./summary";
 
-function startOfPurchaseDay(date: string) {
-  return new Date(`${date}T00:00:00-06:00`);
+// created_at holds UTC; staff pick dates on Mexico City's calendar.
+function purchaseDay(createdAt: AnyPgColumn) {
+  return sql`(${createdAt} at time zone 'UTC' at time zone 'America/Mexico_City')::date`;
+}
+
+// A function, not plain SQL: the relational query aliases the purchase table.
+function createdFrom(date: string) {
+  return (table: typeof purchase) => gte(purchaseDay(table.createdAt), date);
+}
+
+function createdUntil(date: string) {
+  return (table: typeof purchase) => lte(purchaseDay(table.createdAt), date);
 }
 
 export const list = adminProcedure
   .route({ method: "GET", path: "/" })
-  .input(purchaseListSchema)
+  .input(purchaseSearchSchema)
   .handler(async ({ input, context }) => {
-    const { scope, status } = input;
-
-    if (scope === "supplierOrder") {
-      const orders = await context.db.query.purchaseOrder.findMany({
-        where: { supplierId: input.supplierId, status },
-        with: {
-          purchase: {
-            columns: { folio: true, createdAt: true },
-          },
-          items: { columns: { quantity: true, unitPrice: true } },
-        },
-      });
-
-      return orders.map(({ items, ...order }) => ({
-        scope,
-        ...order,
-        itemCount: items.length,
-        total: orderTotal(items),
-      }));
-    }
-
     const {
       supplierId,
       ingredientId,
@@ -41,37 +33,27 @@ export const list = adminProcedure
       sortOrder = "desc",
     } = input;
 
-    const end = dateTo ? startOfPurchaseDay(dateTo) : undefined;
-
-    if (end) {
-      end.setUTCDate(end.getUTCDate() + 1);
-    }
-
     const purchases = await context.db.query.purchase.findMany({
       where: {
-        status,
         folio: folio
           ? { ilike: `%${folio.replaceAll(/[\\%_]/gu, "\\$&")}%` }
           : undefined,
-        createdAt:
-          dateFrom || end
-            ? {
-                gte: dateFrom ? startOfPurchaseDay(dateFrom) : undefined,
-                lt: end,
-              }
-            : undefined,
+        AND: [
+          dateFrom ? { RAW: createdFrom(dateFrom) } : {},
+          dateTo ? { RAW: createdUntil(dateTo) } : {},
+        ],
         orders:
           supplierId || ingredientId
             ? {
                 supplierId,
-                items: ingredientId ? { ingredientId } : undefined,
+                items: ingredientId ? { offer: { ingredientId } } : undefined,
               }
             : undefined,
       },
       orderBy: { createdAt: sortOrder, id: sortOrder },
       with: {
         orders: {
-          columns: { status: true, supplierName: true },
+          columns: { supplierName: true, cancelledAt: true },
           orderBy: { supplierName: "asc" },
           with: { items: { columns: { quantity: true, unitPrice: true } } },
         },
@@ -79,7 +61,6 @@ export const list = adminProcedure
     });
 
     return purchases.map(({ orders, ...entry }) => ({
-      scope,
       ...entry,
       supplierNames: orders.map(({ supplierName }) => supplierName),
       itemCount: orders.reduce((count, { items }) => count + items.length, 0),
