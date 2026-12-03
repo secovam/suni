@@ -69,6 +69,13 @@
       "source": "better-auth/skills",
       "sourceType": "autoskills-registry"
     },
+    "file-pr": {
+      "commit": "11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+      "computedHash": "9f4f1174623e51b7d4582d53c387459af71032aa0cba70470bd0bb2a85820443",
+      "skillPath": "skills/file-pr/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github"
+    },
     "frontend-design": {
       "computedHash": "",
       "source": "anthropics/skills",
