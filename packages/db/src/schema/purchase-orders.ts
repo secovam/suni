@@ -5,6 +5,7 @@ import {
   index,
   numeric,
   pgEnum,
+  pgSequence,
   pgTable,
   text,
   timestamp,
@@ -12,43 +13,74 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
-import { ingredient, ingredientUnit } from "./ingredients";
-import { PURCHASE_ORDER_STATUSES } from "./purchase-order-enums";
+import { ingredientSupplier } from "./ingredient-suppliers";
+import { ingredientUnit } from "./ingredients";
+import { PURCHASE_STATUSES } from "./purchase-enums";
 import { supplier } from "./suppliers";
 
-export const purchaseOrderStatus = pgEnum(
-  "purchase_order_status",
-  PURCHASE_ORDER_STATUSES
+export const purchaseOrderStatus = pgEnum("purchase_status", PURCHASE_STATUSES);
+
+// Folios have six digits, so the sequence stops instead of wrapping into a duplicate.
+const FOLIO_SEQUENCE = { maxValue: 999_999 } as const;
+
+export const purchaseFolio = pgSequence("purchase_folio_seq", FOLIO_SEQUENCE);
+
+export const purchaseOrderFolio = pgSequence(
+  "purchase_order_folio_seq",
+  FOLIO_SEQUENCE
 );
 
-export const purchase = pgTable("purchase", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => createId()),
-  folio: text("folio").notNull().unique(),
-  status: purchaseOrderStatus("status").notNull().default("generated"),
-  notes: text("notes").notNull().default(""),
-  createdBy: text("created_by")
-    .notNull()
-    .references(() => user.id),
-  modifiedBy: text("modified_by")
-    .notNull()
-    .references(() => user.id),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
-    .$onUpdate(() => new Date())
-    .notNull(),
-  cancelledAt: timestamp("cancelled_at"),
-});
+// Raw because a column default cannot hold bind parameters.
+function folioDefault(prefix: string, sequence: typeof purchaseFolio) {
+  return sql.raw(
+    `'${prefix}' || lpad(nextval('${sequence.seqName}')::text, 6, '0')`
+  );
+}
 
+export const purchase = pgTable(
+  "purchase",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => createId()),
+    folio: text("folio")
+      .notNull()
+      .unique()
+      .default(folioDefault("CG-", purchaseFolio)),
+    status: purchaseOrderStatus("status").notNull(),
+    notes: text("notes").notNull().default(""),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => user.id),
+    modifiedBy: text("modified_by")
+      .notNull()
+      .references(() => user.id),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+    cancelledAt: timestamp("cancelled_at"),
+  },
+  (table) => [
+    check(
+      "purchase_cancelled_at_matches_status",
+      sql`(${table.status} = 'cancelled') = (${table.cancelledAt} is not null)`
+    ),
+  ]
+);
+
+// An order follows its purchase's status unless it was cancelled on its own.
 export const purchaseOrder = pgTable(
   "purchase_order",
   {
     id: text("id")
       .primaryKey()
       .$defaultFn(() => createId()),
-    folio: text("folio").notNull().unique(),
+    folio: text("folio")
+      .notNull()
+      .unique()
+      .default(folioDefault("OC-", purchaseOrderFolio)),
     purchaseId: text("purchase_id")
       .notNull()
       .references(() => purchase.id),
@@ -57,7 +89,6 @@ export const purchaseOrder = pgTable(
       .references(() => supplier.id),
     supplierName: text("supplier_name").notNull(),
     supplierRfc: text("supplier_rfc").notNull(),
-    status: purchaseOrderStatus("status").notNull().default("generated"),
     cancelledAt: timestamp("cancelled_at"),
   },
   (table) => [
@@ -78,17 +109,20 @@ export const purchaseOrderItem = pgTable(
     purchaseOrderId: text("purchase_order_id")
       .notNull()
       .references(() => purchaseOrder.id),
-    ingredientId: text("ingredient_id")
+    offerId: text("offer_id")
       .notNull()
-      .references(() => ingredient.id),
+      .references(() => ingredientSupplier.id),
     ingredientName: text("ingredient_name").notNull(),
     unit: ingredientUnit("unit").notNull(),
     quantity: numeric("quantity", { precision: 14, scale: 3 }).notNull(),
     unitPrice: numeric("unit_price", { precision: 14, scale: 6 }),
   },
   (table) => [
-    index("purchase_order_item_order_id_idx").on(table.purchaseOrderId),
-    index("purchase_order_item_ingredient_id_idx").on(table.ingredientId),
+    unique("purchase_order_item_order_offer_unique").on(
+      table.purchaseOrderId,
+      table.offerId
+    ),
+    index("purchase_order_item_offer_id_idx").on(table.offerId),
     check("purchase_order_item_quantity_positive", sql`${table.quantity} > 0`),
     check(
       "purchase_order_item_price_nonnegative",

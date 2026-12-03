@@ -56,8 +56,7 @@ export function fromBasePrice(base: string) {
   return formatScaled(cents, DISPLAY_PRICE_SCALE);
 }
 
-// Base quantity (scale 3) times base price (scale 6) has scale 9; cents need 2.
-export function lineCents(quantity: string, unitPrice: string) {
+function lineCents(quantity: string, unitPrice: string) {
   const product =
     scaledInteger(quantity, QUANTITY_SCALE) *
     scaledInteger(unitPrice, PRICE_SCALE);
@@ -65,6 +64,30 @@ export function lineCents(quantity: string, unitPrice: string) {
   const divisor = 10n ** BigInt(QUANTITY_SCALE + PRICE_SCALE - 2);
 
   return (product + divisor / 2n) / divisor;
+}
+
+export interface PricedLine {
+  quantity: string;
+  unitPrice: string | null;
+}
+
+// Null when a line has no price yet, so a partial sum never passes as a total.
+export function linesCents(lines: readonly PricedLine[]) {
+  let total = 0n;
+
+  for (const { quantity, unitPrice } of lines) {
+    if (unitPrice === null) {
+      return null;
+    }
+
+    total += lineCents(quantity, unitPrice);
+  }
+
+  return total;
+}
+
+export function formatCents(cents: bigint | null) {
+  return cents === null ? null : formatScaled(cents, DISPLAY_PRICE_SCALE);
 }
 
 // Forms enter kg/L and the schema outputs g/ml. Parsing is not idempotent:

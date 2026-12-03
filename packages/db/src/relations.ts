@@ -99,7 +99,14 @@ const ingredientRelations = defineRelationsPart(
 );
 
 const purchaseRelations = defineRelationsPart(
-  { ingredient, purchase, purchaseOrder, purchaseOrderItem, supplier, user },
+  {
+    ingredientSupplier,
+    purchase,
+    purchaseOrder,
+    purchaseOrderItem,
+    supplier,
+    user,
+  },
   (r) => ({
     purchase: {
       createdByUser: r.one.user({
@@ -139,9 +146,9 @@ const purchaseRelations = defineRelationsPart(
         to: r.purchaseOrder.id,
         optional: false,
       }),
-      ingredient: r.one.ingredient({
-        from: r.purchaseOrderItem.ingredientId,
-        to: r.ingredient.id,
+      offer: r.one.ingredientSupplier({
+        from: r.purchaseOrderItem.offerId,
+        to: r.ingredientSupplier.id,
         optional: false,
       }),
     },
