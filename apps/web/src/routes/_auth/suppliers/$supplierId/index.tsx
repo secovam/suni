@@ -10,9 +10,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Archive, ArchiveRestore, Pencil, Truck } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { ChangeStatusDialog } from "@/components/customers/shared/change-status-dialog";
 import { PageHeader } from "@/components/page-header";
-import { PurchaseList } from "@/components/purchases/purchase-list";
+import { SupplierOrderList } from "@/components/purchases/supplier-order-list";
+import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { SupplierData } from "@/components/suppliers/supplier-data";
 import { SupplierIngredients } from "@/components/suppliers/supplier-ingredients";
 import { useIsAdmin } from "@/hooks/use-is-admin";
@@ -119,7 +119,7 @@ function RouteComponent() {
         </TabsContent>
         {isAdmin ? (
           <TabsContent value="orders">
-            <PurchaseList input={{ scope: "supplierOrder", supplierId }} />
+            <SupplierOrderList supplierId={supplierId} />
           </TabsContent>
         ) : null}
       </Tabs>

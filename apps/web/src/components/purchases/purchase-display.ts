@@ -1,46 +1,19 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
-import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
-import { fromBasePrice } from "@suni/db/validation/units";
+import { nextPurchaseStep } from "@suni/db/validation/purchase-orders";
 
-const mxn = new Intl.NumberFormat("es-MX", {
-  style: "currency",
-  currency: "MXN",
-});
+import { formatMxn } from "@/utils/format-money";
 
 export function purchaseAmount(value: string | null) {
-  if (value === null) {
-    return "Pendiente";
-  }
-
-  const [whole = "0", cents = "00"] = value.split(".");
-
-  return mxn
-    .formatToParts(BigInt(whole))
-    .map((part) => (part.type === "fraction" ? cents : part.value))
-    .join("");
-}
-
-// Items store the price per g or ml; people read it per kg or L.
-export function purchaseUnitPrice(
-  unitPrice: string | null,
-  unit: AppRouterOutputs["ingredients"]["get"]["unit"]
-) {
-  return unitPrice === null
-    ? purchaseAmount(null)
-    : `${purchaseAmount(fromBasePrice(unitPrice))} / ${DISPLAY_UNITS[unit]}`;
+  return value === null ? "Pendiente" : formatMxn(value);
 }
 
 export function purchaseItemCount(count: number) {
   return count === 1 ? "1 partida" : `${count} partidas`;
 }
 
-export const PURCHASE_STATUS_LABEL = {
-  draft: "Borrador",
-  generated: "Generada",
-  sent: "Enviada",
-  confirmed: "Confirmada",
-  cancelled: "Cancelada",
-};
+type Status = AppRouterOutputs["purchases"]["get"]["status"];
+
+export type BadgeStatus = Status | "partial";
 
 export const PURCHASE_STATUS_COLOR = {
   draft: "bg-muted text-muted-foreground",
@@ -50,4 +23,9 @@ export const PURCHASE_STATUS_COLOR = {
     "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
   cancelled: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
   partial: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300",
-};
+} satisfies Record<BadgeStatus, string>;
+
+/** The one thing staff can do next: edit a draft, or move it a step forward. */
+export function purchaseAction(status: Status) {
+  return status === "draft" ? "edit" : nextPurchaseStep(status);
+}

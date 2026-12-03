@@ -5,11 +5,11 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { Archive, ArchiveRestore, Pencil, FlaskConical } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { ChangeStatusDialog } from "@/components/customers/shared/change-status-dialog";
 import { IngredientFormDialog } from "@/components/ingredients/ingredient-form-dialog";
 import { IngredientOffers } from "@/components/ingredients/ingredient-offers";
 import { IngredientSummary } from "@/components/ingredients/ingredient-summary";
 import { PageHeader } from "@/components/page-header";
+import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import {
   ingredientQueryOptions,
   useGetIngredient,

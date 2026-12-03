@@ -11,14 +11,11 @@ import {
   X,
 } from "lucide-react";
 
-import { FilterBar } from "@/components/customers/shared/filter-bar";
+import { FilterBar } from "@/components/shared/filter-bar";
 import { useListIngredients } from "@/hooks/use-ingredients";
 import { useListSuppliers } from "@/hooks/use-suppliers";
 
-type Filters = Omit<
-  Extract<AppRouterInputs["purchases"]["list"], { scope: "purchase" }>,
-  "scope" | "status"
->;
+type Filters = AppRouterInputs["purchases"]["list"];
 
 const routeApi = getRouteApi("/_auth/purchases/");
 

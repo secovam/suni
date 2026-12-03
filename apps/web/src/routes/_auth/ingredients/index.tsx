@@ -5,12 +5,12 @@ import { Plus, FlaskConical } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
-import { matchingName } from "@/components/customers/shared/filters";
-import { StatusTabs } from "@/components/customers/shared/status-tabs";
 import { IngredientFilters } from "@/components/ingredients/ingredient-filters";
 import { IngredientFormDialog } from "@/components/ingredients/ingredient-form-dialog";
 import { IngredientTable } from "@/components/ingredients/ingredient-table";
 import { PageHeader } from "@/components/page-header";
+import { matchingName } from "@/components/shared/filters";
+import { StatusTabs } from "@/components/shared/status-tabs";
 import { useListIngredients } from "@/hooks/use-ingredients";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 

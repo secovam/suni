@@ -7,31 +7,25 @@ import {
   TableHeader,
   TableRow,
 } from "@suni/ui/components/table";
-import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Truck } from "lucide-react";
-
-import { formatIngredientQuantity } from "@/components/ingredients/format-ingredient-price";
+import { Truck } from "lucide-react";
+import type { ReactNode } from "react";
 
 import {
-  purchaseAmount,
-  purchaseItemCount,
-  purchaseUnitPrice,
-} from "./purchase-display";
+  formatIngredientPrice,
+  formatIngredientQuantity,
+} from "@/components/ingredients/format-ingredient-price";
+
+import { purchaseAmount, purchaseItemCount } from "./purchase-display";
 import { PurchaseStatus } from "./purchase-status";
 
-type Entry = AppRouterOutputs["purchases"]["get"];
+type Purchase = AppRouterOutputs["purchases"]["get"];
 
-type SupplierOrder = Extract<Entry, { scope: "supplierOrder" }>;
+type Order = Pick<
+  Purchase["orders"][number],
+  "folio" | "supplierName" | "supplierRfc" | "items" | "total" | "status"
+>;
 
-function OrderItems({ items }: Pick<SupplierOrder, "items">) {
-  if (items.length === 0) {
-    return (
-      <p className="text-muted-foreground p-4 text-sm">
-        Esta orden no tiene partidas.
-      </p>
-    );
-  }
-
+function OrderLines({ items }: Pick<Order, "items">) {
   return (
     <Table aria-label="Partidas de la orden" className="min-w-[24rem]">
       <TableHeader>
@@ -39,7 +33,7 @@ function OrderItems({ items }: Pick<SupplierOrder, "items">) {
           <TableHead scope="col">Ingrediente</TableHead>
           <TableHead scope="col">Cantidad</TableHead>
           <TableHead className="text-right" scope="col">
-            Precio unitario (MXN)
+            Precio unitario
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -56,7 +50,10 @@ function OrderItems({ items }: Pick<SupplierOrder, "items">) {
             </TableCell>
             <TableCell className="text-right">
               <span className="tabular-nums">
-                {purchaseUnitPrice(item.unitPrice, item.unit)}
+                {formatIngredientPrice({
+                  price: item.unitPrice,
+                  unit: item.unit,
+                })}
               </span>
             </TableCell>
           </TableRow>
@@ -66,12 +63,12 @@ function OrderItems({ items }: Pick<SupplierOrder, "items">) {
   );
 }
 
-function SupplierOrderDetails({
+export function OrderCard({
   order,
-  link,
+  children,
 }: {
-  order: Omit<SupplierOrder, "scope">;
-  link: boolean;
+  order: Order;
+  children?: ReactNode;
 }) {
   return (
     <section className="bg-card min-w-0 overflow-hidden rounded-xl border">
@@ -84,7 +81,7 @@ function SupplierOrderDetails({
             <h2 className="text-sm font-semibold wrap-break-word">
               {order.supplierName}
             </h2>
-            <p className="text-muted-foreground text-xs break-all">
+            <p className="text-muted-foreground text-xs">
               Folio {order.folio} · RFC {order.supplierRfc}
             </p>
             <p className="text-muted-foreground text-xs">
@@ -99,57 +96,34 @@ function SupplierOrderDetails({
           <PurchaseStatus status={order.status} />
         </div>
       </div>
-      <OrderItems items={order.items} />
-      {link ? (
-        <div className="flex justify-end border-t px-4 py-2">
-          <Link
-            className="text-primary inline-flex items-center gap-1 text-xs font-medium hover:underline"
-            params={{ purchaseId: order.id }}
-            to="/purchases/$purchaseId"
-          >
-            Ver orden individual <ArrowUpRight aria-hidden className="size-3" />
-          </Link>
-        </div>
-      ) : null}
+      <OrderLines items={order.items} />
+      {children}
     </section>
   );
 }
 
-export function PurchaseDetails({ entry }: { entry: Entry }) {
-  if (entry.scope === "supplierOrder") {
-    return <SupplierOrderDetails link={false} order={entry} />;
-  }
-
-  const multiple = entry.orders.length > 1;
-
+export function PurchaseSummary({ purchase }: { purchase: Purchase }) {
   return (
-    <div className="space-y-4">
-      {multiple ? (
+    <>
+      {purchase.supplierCount > 1 ? (
         <div className="bg-muted/50 flex flex-wrap gap-x-5 gap-y-2 rounded-xl border px-4 py-3 text-sm">
           <p>
             Proveedores vigentes{" "}
             <strong>
-              {entry.activeSupplierCount} de {entry.supplierCount}
+              {purchase.activeSupplierCount} de {purchase.supplierCount}
             </strong>
           </p>
           <p>
-            Total vigente <strong>{purchaseAmount(entry.activeTotal)}</strong>
+            Total vigente{" "}
+            <strong>{purchaseAmount(purchase.activeTotal)}</strong>
           </p>
         </div>
       ) : null}
-      {entry.notes ? (
+      {purchase.notes ? (
         <p className="text-muted-foreground text-sm whitespace-pre-wrap">
-          {entry.notes}
+          {purchase.notes}
         </p>
       ) : null}
-      {entry.orders.length === 0 ? (
-        <p className="text-muted-foreground text-sm">
-          Esta compra no tiene órdenes.
-        </p>
-      ) : null}
-      {entry.orders.map((order) => (
-        <SupplierOrderDetails key={order.id} link order={order} />
-      ))}
-    </div>
+    </>
   );
 }

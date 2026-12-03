@@ -8,7 +8,8 @@ import { PurchaseFilters } from "@/components/purchases/purchase-filters";
 import { PurchaseList } from "@/components/purchases/purchase-list";
 
 export const Route = createFileRoute("/_auth/purchases/")({
-  validateSearch: (search) => purchaseSearchSchema.parse(search),
+  // A hand-edited URL drops its filters instead of breaking the page.
+  validateSearch: (search) => purchaseSearchSchema.safeParse(search).data ?? {},
   component: RouteComponent,
 });
 
@@ -29,7 +30,7 @@ function RouteComponent() {
         title="Órdenes de compra"
       />
       <PurchaseFilters />
-      <PurchaseList input={{ ...filters, scope: "purchase" }} />
+      <PurchaseList filters={filters} />
     </div>
   );
 }

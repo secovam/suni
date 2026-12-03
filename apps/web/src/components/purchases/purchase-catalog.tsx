@@ -4,15 +4,25 @@ import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import { Input } from "@suni/ui/components/input";
 import { Label } from "@suni/ui/components/label";
-import { Check, Plus } from "lucide-react";
+import { ReactSelect } from "@suni/ui/components/react-select";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@suni/ui/components/sheet";
+import type { UseQueryResult } from "@tanstack/react-query";
+import { Check, Plus, X } from "lucide-react";
 import { useState } from "react";
 
-import { matchingName } from "@/components/customers/shared/filters";
 import { formatIngredientPrice } from "@/components/ingredients/format-ingredient-price";
+import { IngredientImage } from "@/components/ingredients/ingredient-image";
+import { matchingName } from "@/components/shared/filters";
 
 type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];
-
-const PLACEHOLDER_IMAGE = "/placeholder.webp";
 
 interface PurchaseOfferCardProps {
   offer: Offer;
@@ -31,20 +41,11 @@ function PurchaseOfferCard({
 
   return (
     <article className="bg-card hover:border-primary/30 flex h-full flex-col overflow-hidden rounded-xl border transition-colors">
-      <div className="bg-muted h-28 overflow-hidden">
-        <img
-          alt={ingredient.imageUrl ? ingredient.name : ""}
-          className="size-full object-cover"
-          loading="lazy"
-          onError={({ currentTarget }) => {
-            if (currentTarget.getAttribute("src") !== PLACEHOLDER_IMAGE) {
-              currentTarget.src = PLACEHOLDER_IMAGE;
-            }
-          }}
-          referrerPolicy="no-referrer"
-          src={ingredient.imageUrl || PLACEHOLDER_IMAGE}
-        />
-      </div>
+      <IngredientImage
+        alt=""
+        className="h-28 w-full rounded-none"
+        src={ingredient.imageUrl}
+      />
       <div className="flex grow flex-col gap-2 p-3">
         <div>
           <h3 className="text-primary line-clamp-2 font-semibold wrap-break-word">
@@ -84,26 +85,30 @@ function PurchaseOfferCard({
 }
 
 interface PurchaseCatalogProps {
-  offers: Offer[];
+  query: UseQueryResult<Offer[], unknown>;
   selected: ReadonlySet<string>;
   disabled: boolean;
-  query: { isPending: boolean; isError: boolean; refetch: () => void };
   onAdd: (offer: Offer) => void;
 }
 
-export function PurchaseCatalog({
-  offers,
+function PurchaseCatalog({
+  query,
   selected,
   disabled,
-  query,
   onAdd,
 }: PurchaseCatalogProps) {
+  const offers = query.data ?? [];
   const [name, setName] = useState("");
   const [supplierId, setSupplierId] = useState("");
 
-  const suppliers = [
-    ...new Map(offers.map(({ supplier }) => [supplier.id, supplier])).values(),
-  ].toSorted((left, right) => left.name.localeCompare(right.name, "es-MX"));
+  const supplierOptions = [
+    ...new Map(
+      offers.map(({ supplier }) => [
+        supplier.id,
+        { value: supplier.id, label: supplier.name },
+      ])
+    ).values(),
+  ].toSorted((left, right) => left.label.localeCompare(right.label, "es"));
 
   const filtered = matchingName(
     offers.map((offer) => ({ ...offer, name: offer.ingredient.name })),
@@ -131,19 +136,17 @@ export function PurchaseCatalog({
         </div>
         <div className="space-y-2">
           <Label htmlFor="purchase-catalog-supplier">Proveedor</Label>
-          <select
-            className="border-input bg-background h-8 w-full rounded-md border px-2 text-sm"
-            id="purchase-catalog-supplier"
-            onChange={(event) => setSupplierId(event.target.value)}
-            value={supplierId}
-          >
-            <option value="">Todos los proveedores</option>
-            {suppliers.map((supplier) => (
-              <option key={supplier.id} value={supplier.id}>
-                {supplier.name}
-              </option>
-            ))}
-          </select>
+          <ReactSelect
+            inputId="purchase-catalog-supplier"
+            isClearable
+            noOptionsMessage={() => "No se encontraron proveedores"}
+            onChange={(option) => setSupplierId(option?.value ?? "")}
+            options={supplierOptions}
+            placeholder="Todos los proveedores"
+            value={
+              supplierOptions.find(({ value }) => value === supplierId) ?? null
+            }
+          />
         </div>
       </div>
       {query.isPending ? (
@@ -184,5 +187,49 @@ export function PurchaseCatalog({
         ))}
       </div>
     </section>
+  );
+}
+
+export function PurchaseCatalogSheet({
+  saving,
+  ...catalog
+}: PurchaseCatalogProps & { saving: boolean }) {
+  return (
+    <Sheet>
+      <SheetTrigger
+        render={<Button disabled={saving} size="sm" type="button" />}
+      >
+        <Plus aria-hidden /> Agregar ingredientes
+      </SheetTrigger>
+      <SheetContent
+        className="data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
+        showCloseButton={false}
+      >
+        <div className="border-b">
+          <SheetHeader>
+            <SheetTitle>Agregar ingredientes</SheetTitle>
+            <SheetDescription>
+              Busca ingredientes y selecciónalos para la orden.
+            </SheetDescription>
+            <SheetClose
+              render={
+                <Button
+                  aria-label="Cerrar catálogo"
+                  className="absolute top-3 right-3"
+                  size="icon-sm"
+                  type="button"
+                  variant="ghost"
+                />
+              }
+            >
+              <X aria-hidden />
+            </SheetClose>
+          </SheetHeader>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          <PurchaseCatalog {...catalog} />
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }

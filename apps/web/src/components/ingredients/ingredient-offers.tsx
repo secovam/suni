@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { ChangeStatusDialog } from "@/components/customers/shared/change-status-dialog";
+import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import {
   useListIngredientSuppliers,
   useSetIngredientSupplierArchived,

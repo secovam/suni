@@ -2,16 +2,15 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { ClipboardList } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
+import { purchaseAction } from "@/components/purchases/purchase-display";
 import { PurchaseForm } from "@/components/purchases/purchase-form";
 import { purchaseQueryOptions } from "@/hooks/use-purchases";
 
 export const Route = createFileRoute("/_auth/purchases/$purchaseId/edit")({
   loader: async ({ context: { queryClient }, params: { purchaseId } }) => {
-    const purchase = await queryClient.query(
-      purchaseQueryOptions({ id: purchaseId })
-    );
+    const purchase = await queryClient.query(purchaseQueryOptions(purchaseId));
 
-    if (purchase.scope !== "purchase" || purchase.status !== "draft") {
+    if (purchaseAction(purchase.status) !== "edit") {
       throw redirect({
         to: "/purchases/$purchaseId",
         params: { purchaseId },
@@ -19,18 +18,13 @@ export const Route = createFileRoute("/_auth/purchases/$purchaseId/edit")({
       });
     }
 
-    return purchase;
+    return { draft: purchase };
   },
   component: RouteComponent,
-  errorComponent: () => (
-    <p className="text-destructive text-sm" role="alert">
-      No se pudo cargar el borrador.
-    </p>
-  ),
 });
 
 function RouteComponent() {
-  const draft = Route.useLoaderData();
+  const { draft } = Route.useLoaderData();
 
   return (
     <div className="flex flex-col gap-6">

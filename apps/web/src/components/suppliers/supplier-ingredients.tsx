@@ -4,9 +4,9 @@ import { Badge } from "@suni/ui/components/badge";
 import { Link } from "@tanstack/react-router";
 import { FlaskConical } from "lucide-react";
 
-import { EntityGrid } from "@/components/customers/shared/entity-grid";
-import { byName } from "@/components/customers/shared/filters";
 import { formatIngredientPrice } from "@/components/ingredients/format-ingredient-price";
+import { EntityGrid } from "@/components/shared/entity-grid";
+import { byName } from "@/components/shared/filters";
 import { useListIngredientSuppliers } from "@/hooks/use-ingredient-suppliers";
 
 type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];

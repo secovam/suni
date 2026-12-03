@@ -2,12 +2,9 @@ import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 import { fromBasePrice, fromBaseQuantity } from "@suni/db/validation/units";
 
-type Unit = AppRouterOutputs["ingredients"]["get"]["unit"];
+import { formatMxn } from "@/utils/format-money";
 
-const currency = new Intl.NumberFormat("es-MX", {
-  currency: "MXN",
-  style: "currency",
-});
+type Unit = AppRouterOutputs["ingredients"]["get"]["unit"];
 
 const quantityFormat = new Intl.NumberFormat("es-MX", {
   maximumFractionDigits: 3,
@@ -23,7 +20,7 @@ export function formatIngredientPrice({
 }) {
   return price === null
     ? "Sin precio"
-    : `${currency.format(Number(fromBasePrice(price)))} MXN / ${DISPLAY_UNITS[unit]}`;
+    : `${formatMxn(fromBasePrice(price))} MXN / ${DISPLAY_UNITS[unit]}`;
 }
 
 export function formatIngredientQuantity(quantity: string, unit: Unit) {

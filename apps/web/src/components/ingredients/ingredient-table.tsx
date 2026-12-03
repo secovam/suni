@@ -24,9 +24,9 @@ import { FlaskConical, MoreVertical, Pencil } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
-import { ArchiveMenuItem } from "@/components/customers/shared/archive-menu-item";
-import { ChangeStatusDialog } from "@/components/customers/shared/change-status-dialog";
-import { EntityStatus } from "@/components/customers/shared/entity-grid";
+import { ArchiveMenuItem } from "@/components/shared/archive-menu-item";
+import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
+import { EntityStatus } from "@/components/shared/entity-grid";
 import { useSetIngredientArchived } from "@/hooks/use-ingredients";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 

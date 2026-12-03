@@ -4,25 +4,19 @@ import type {
 } from "@suni/api/routers/index";
 import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 import {
-  purchaseCreateSchema,
+  PURCHASE_MAX_ITEMS,
+  PURCHASE_NOTES_MAX_LENGTH,
   purchaseOrderItemSchema,
+  purchaseSaveSchema,
 } from "@suni/db/validation/purchase-orders";
 import {
+  formatCents,
   fromBasePrice,
   fromBaseQuantity,
-  lineCents,
+  linesCents,
 } from "@suni/db/validation/units";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@suni/ui/components/sheet";
 import {
   Table,
   TableBody,
@@ -34,45 +28,26 @@ import {
 } from "@suni/ui/components/table";
 import { revalidateLogic } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
-import { ClipboardList, Plus, Trash2, X } from "lucide-react";
+import { ClipboardList, Trash2 } from "lucide-react";
 
 import { useAppForm } from "@/components/form/use-app-form";
 import { useListIngredientSuppliers } from "@/hooks/use-ingredient-suppliers";
 import { useCreatePurchase, useUpdatePurchase } from "@/hooks/use-purchases";
 
-import { PurchaseCatalog } from "./purchase-catalog";
+import { PurchaseCatalogSheet } from "./purchase-catalog";
 import { purchaseAmount } from "./purchase-display";
 import { PurchaseLeaveDialog } from "./purchase-leave-dialog";
 
 type PurchaseInput = AppRouterInputs["purchases"]["create"];
 
-type Purchase = Extract<
-  AppRouterOutputs["purchases"]["get"],
-  { scope: "purchase" }
->;
+type Purchase = AppRouterOutputs["purchases"]["get"];
 
 const INITIAL_VALUES: PurchaseInput = { notes: "", items: [], status: "draft" };
 
 function estimateTotal(items: PurchaseInput["items"]) {
-  let cents = 0n;
+  const parsed = purchaseOrderItemSchema.array().safeParse(items);
 
-  for (const item of items) {
-    const result = purchaseOrderItemSchema.safeParse(item);
-
-    if (!result.success) {
-      return null;
-    }
-
-    const { quantity, unitPrice } = result.data;
-
-    if (unitPrice === null) {
-      return null;
-    }
-
-    cents += lineCents(quantity, unitPrice);
-  }
-
-  return `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
+  return parsed.success ? formatCents(linesCents(parsed.data)) : null;
 }
 
 type SaveStatus = "draft" | "generated";
@@ -166,10 +141,9 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
   const update = useUpdatePurchase();
   const saving = create.isPending || update.isPending;
   const catalog = useListIngredientSuppliers({ status: "active" });
-  const offers = catalog.data ?? [];
 
   const byId = new Map(
-    offers.map(({ id, ingredient, supplier }) => [
+    (catalog.data ?? []).map(({ id, ingredient, supplier }) => [
       id,
       { name: ingredient.name, unit: ingredient.unit, supplier },
     ])
@@ -200,7 +174,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
   const form = useAppForm({
     defaultValues,
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: purchaseCreateSchema },
+    validators: { onDynamic: purchaseSaveSchema },
     onSubmit: ({ value }) => persist(value, onSuccess),
   });
 
@@ -216,7 +190,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
   function saveAndLeave(proceed: () => void, reset: () => void) {
     const values: PurchaseInput = { ...form.state.values, status: "draft" };
 
-    if (!purchaseCreateSchema.safeParse(values).success) {
+    if (!purchaseSaveSchema.safeParse(values).success) {
       reset();
       submit("draft");
 
@@ -255,59 +229,20 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                   </h2>
                   <Badge variant="secondary">{items.length}</Badge>
                 </div>
-                <Sheet>
-                  <SheetTrigger
-                    render={
-                      <Button disabled={saving} size="sm" type="button" />
-                    }
-                  >
-                    <Plus aria-hidden /> Agregar ingredientes
-                  </SheetTrigger>
-                  <SheetContent
-                    className="data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
-                    showCloseButton={false}
-                  >
-                    <div className="border-b">
-                      <SheetHeader>
-                        <SheetTitle>Agregar ingredientes</SheetTitle>
-                        <SheetDescription>
-                          Busca ingredientes y selecciónalos para la orden.
-                        </SheetDescription>
-                        <SheetClose
-                          render={
-                            <Button
-                              aria-label="Cerrar catálogo"
-                              className="absolute top-3 right-3"
-                              size="icon-sm"
-                              type="button"
-                              variant="ghost"
-                            />
-                          }
-                        >
-                          <X aria-hidden />
-                        </SheetClose>
-                      </SheetHeader>
-                    </div>
-                    <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-                      <PurchaseCatalog
-                        offers={offers}
-                        query={catalog}
-                        selected={selected}
-                        disabled={items.length >= 500 || saving}
-                        onAdd={(offer) =>
-                          lines.pushValue({
-                            offerId: offer.id,
-                            quantity: "1",
-                            unitPrice:
-                              offer.price === null
-                                ? ""
-                                : fromBasePrice(offer.price),
-                          })
-                        }
-                      />
-                    </div>
-                  </SheetContent>
-                </Sheet>
+                <PurchaseCatalogSheet
+                  disabled={items.length >= PURCHASE_MAX_ITEMS || saving}
+                  saving={saving}
+                  onAdd={(offer) =>
+                    lines.pushValue({
+                      offerId: offer.id,
+                      quantity: "1",
+                      unitPrice:
+                        offer.price === null ? "" : fromBasePrice(offer.price),
+                    })
+                  }
+                  query={catalog}
+                  selected={selected}
+                />
               </div>
               {items.length === 0 ? (
                 <EmptyPurchaseItems />
@@ -439,7 +374,11 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
       </form.Field>
       <form.AppField name="notes">
         {(field) => (
-          <field.TextField disabled={saving} label="Notas" maxLength={2000} />
+          <field.TextField
+            disabled={saving}
+            label="Notas"
+            maxLength={PURCHASE_NOTES_MAX_LENGTH}
+          />
         )}
       </form.AppField>
       <form.Subscribe selector={(state) => state.values.items.length}>

@@ -1,28 +1,36 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
+import { PURCHASE_STATUS_LABELS } from "@suni/db/schema/purchase-enums";
 import { cn } from "@suni/ui/lib/utils";
 
-import {
-  PURCHASE_STATUS_COLOR,
-  PURCHASE_STATUS_LABEL,
-} from "./purchase-display";
+import type { BadgeStatus } from "./purchase-display";
+import { PURCHASE_STATUS_COLOR } from "./purchase-display";
 
-type Status = AppRouterOutputs["purchases"]["list"][number]["status"];
+type Status = AppRouterOutputs["purchases"]["get"]["status"];
+
+const LABELS = {
+  ...PURCHASE_STATUS_LABELS,
+  partial: "Cancelación parcial",
+} satisfies Record<BadgeStatus, string>;
+
+interface PurchaseStatusProps {
+  status: Status;
+  partiallyCancelled?: boolean;
+}
 
 export function PurchaseStatus({
   status,
-  partial = false,
-}: {
-  status: Status;
-  partial?: boolean;
-}) {
+  partiallyCancelled = false,
+}: PurchaseStatusProps) {
+  const shown = partiallyCancelled ? "partial" : status;
+
   return (
     <span
       className={cn(
         "inline-flex rounded-full px-2 py-0.5 text-xs font-medium",
-        PURCHASE_STATUS_COLOR[partial ? "partial" : status]
+        PURCHASE_STATUS_COLOR[shown]
       )}
     >
-      {partial ? "Cancelación parcial" : PURCHASE_STATUS_LABEL[status]}
+      {LABELS[shown]}
     </span>
   );
 }
