@@ -140,6 +140,7 @@ const CREATE_HINT = {
 export function SelectField({
   label,
   required,
+  hint,
   options,
   placeholder,
   creatable = false,
@@ -161,7 +162,7 @@ export function SelectField({
   };
 
   return (
-    <FieldFrame label={label} required={required}>
+    <FieldFrame hint={hint} label={label} required={required}>
       {({ id, name: _name, "aria-required": _required, ...control }) =>
         creatable ? (
           <ReactCreatableSelect

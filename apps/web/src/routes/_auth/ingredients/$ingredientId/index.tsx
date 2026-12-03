@@ -1,0 +1,118 @@
+import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
+import { Badge } from "@suni/ui/components/badge";
+import { Button } from "@suni/ui/components/button";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { Archive, ArchiveRestore, Pencil, FlaskConical } from "lucide-react";
+import { useRef, useState } from "react";
+
+import { IngredientFormDialog } from "@/components/ingredients/ingredient-form-dialog";
+import { IngredientOffers } from "@/components/ingredients/ingredient-offers";
+import { IngredientSummary } from "@/components/ingredients/ingredient-summary";
+import { PageHeader } from "@/components/page-header";
+import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
+import {
+  ingredientQueryOptions,
+  useGetIngredient,
+  useSetIngredientArchived,
+} from "@/hooks/use-ingredients";
+import { useIsAdmin } from "@/hooks/use-is-admin";
+
+export const Route = createFileRoute("/_auth/ingredients/$ingredientId/")({
+  loader: async ({ context: { queryClient }, params: { ingredientId } }) => {
+    const ingredient = await queryClient.query(
+      ingredientQueryOptions(ingredientId)
+    );
+
+    return { breadcrumbLabel: ingredient.name };
+  },
+  component: RouteComponent,
+  errorComponent: () => (
+    <div className="flex flex-col items-center gap-3 p-8 text-center">
+      <p className="text-destructive text-sm" role="alert">
+        No se pudo cargar el ingrediente. Puede que ya no exista.
+      </p>
+      <Button
+        nativeButton={false}
+        render={<Link to="/ingredients" />}
+        variant="outline"
+      >
+        Volver al catálogo
+      </Button>
+    </div>
+  ),
+});
+
+function RouteComponent() {
+  const { ingredientId } = Route.useParams();
+  const { data: ingredient } = useGetIngredient(ingredientId);
+  const canManage = useIsAdmin();
+  const router = useRouter();
+  const [dialog, setDialog] = useState<"edit" | "status">();
+  const statusButton = useRef<HTMLButtonElement>(null);
+  const archive = useSetIngredientArchived();
+  const isArchived = !!ingredient.archived;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        actions={
+          canManage ? (
+            <>
+              {isArchived ? null : (
+                <Button onClick={() => setDialog("edit")}>
+                  <Pencil aria-hidden />
+                  Editar
+                </Button>
+              )}
+              <Button
+                onClick={() => setDialog("status")}
+                ref={statusButton}
+                variant="outline"
+              >
+                {isArchived ? (
+                  <ArchiveRestore aria-hidden />
+                ) : (
+                  <Archive aria-hidden />
+                )}
+                {isArchived ? "Desarchivar" : "Archivar"}
+              </Button>
+            </>
+          ) : undefined
+        }
+        description={
+          isArchived ? (
+            <Badge variant="secondary">Archivado</Badge>
+          ) : (
+            `Se compra por ${DISPLAY_UNITS[ingredient.unit]}`
+          )
+        }
+        icon={FlaskConical}
+        title={ingredient.name}
+      />
+      <IngredientSummary ingredient={ingredient} />
+      <IngredientOffers
+        canManage={canManage && !isArchived}
+        ingredient={ingredient}
+      />
+      {canManage ? (
+        <>
+          <IngredientFormDialog
+            ingredient={ingredient}
+            onOpenChange={(open) => setDialog(open ? "edit" : undefined)}
+            // The breadcrumb reads the name from the loader, which mutations do not refresh.
+            onSuccess={() => router.invalidate()}
+            open={dialog === "edit"}
+          />
+          <ChangeStatusDialog
+            entity={ingredient}
+            finalFocus={statusButton}
+            mutation={archive}
+            noun="al ingrediente"
+            onOpenChange={(open) => setDialog(open ? "status" : undefined)}
+            open={dialog === "status"}
+          />
+        </>
+      ) : null}
+    </div>
+  );
+}

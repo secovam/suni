@@ -1,0 +1,38 @@
+import { ingredientSupplierListSchema } from "@suni/db/validation/ingredient-suppliers";
+
+import { protectedProcedure } from "../../index";
+import { statusWhere } from "../../util/status";
+
+export const list = protectedProcedure
+  .route({ method: "GET", path: "/" })
+  .input(ingredientSupplierListSchema)
+  .handler(({ input, context }) =>
+    context.db.query.ingredientSupplier.findMany({
+      where: {
+        AND: [
+          statusWhere("ingredientSupplier", input.status),
+          { ingredientId: input.ingredientId, supplierId: input.supplierId },
+        ],
+      },
+      columns: {
+        id: true,
+        ingredientId: true,
+        supplierId: true,
+        price: true,
+        archived: true,
+      },
+      with: {
+        ingredient: {
+          columns: {
+            id: true,
+            name: true,
+            unit: true,
+            imageUrl: true,
+            archived: true,
+          },
+        },
+        supplier: { columns: { id: true, name: true, archived: true } },
+      },
+      orderBy: { createdAt: "asc", id: "asc" },
+    })
+  );

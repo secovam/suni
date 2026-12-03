@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { FilterBar } from "@/components/customers/shared/filter-bar";
-import type { ContactFilters } from "@/components/customers/shared/filters";
+import type { ContactFilters } from "@/components/customers/filters";
+import { FilterBar } from "@/components/shared/filter-bar";
 
 interface ContactsFiltersProps {
   action?: ReactNode;

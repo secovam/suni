@@ -1,6 +1,6 @@
 import { getRouteApi } from "@tanstack/react-router";
 
-import { FilterBar } from "@/components/customers/shared/filter-bar";
+import { FilterBar } from "@/components/shared/filter-bar";
 
 const routeApi = getRouteApi("/_auth/customers/");
 

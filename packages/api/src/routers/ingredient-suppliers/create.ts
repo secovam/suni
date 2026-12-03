@@ -1,0 +1,63 @@
+import { ORPCError } from "@orpc/server";
+import { ingredientSupplier } from "@suni/db/schema/ingredient-suppliers";
+import { ingredient } from "@suni/db/schema/ingredients";
+import { supplier } from "@suni/db/schema/suppliers";
+import { ingredientSupplierSchema } from "@suni/db/validation/ingredient-suppliers";
+import { and, eq, isNull } from "drizzle-orm";
+
+import { adminProcedure } from "../../index";
+
+// A repeated pair is a conflict instead of an automatic unarchive: restoring
+// an offer is a deliberate action and must not silently overwrite its price.
+export const create = adminProcedure
+  .route({ method: "POST", path: "/" })
+  .input(ingredientSupplierSchema)
+  .handler(({ input, context, errors }) =>
+    context.db.transaction(async (tx) => {
+      const [parentIngredient] = await tx
+        .select({ id: ingredient.id })
+        .from(ingredient)
+        .where(
+          and(
+            eq(ingredient.id, input.ingredientId),
+            isNull(ingredient.archived)
+          )
+        )
+        .for("share");
+
+      if (!parentIngredient) {
+        throw errors.NOT_FOUND({
+          message: "El ingrediente no existe o está archivado",
+        });
+      }
+
+      const [parentSupplier] = await tx
+        .select({ id: supplier.id })
+        .from(supplier)
+        .where(
+          and(eq(supplier.id, input.supplierId), isNull(supplier.archived))
+        )
+        .for("share");
+
+      if (!parentSupplier) {
+        throw errors.NOT_FOUND({
+          message: "El proveedor no existe o está archivado",
+        });
+      }
+
+      const [created] = await tx
+        .insert(ingredientSupplier)
+        .values({ ...input, modifiedBy: context.userId })
+        .onConflictDoNothing()
+        .returning({ id: ingredientSupplier.id });
+
+      if (!created) {
+        throw new ORPCError("CONFLICT", {
+          message:
+            "Este proveedor ya ofrece el ingrediente. Si está archivado, desarchívalo",
+        });
+      }
+
+      return created;
+    })
+  );

@@ -7,7 +7,7 @@ import {
   BreadcrumbSeparator,
 } from "@suni/ui/components/breadcrumb";
 import type { LinkProps } from "@tanstack/react-router";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { Fragment } from "react";
 
 import { NAV_ENTRIES, isSection } from "@/components/nav-items";
@@ -21,12 +21,9 @@ const SEGMENT_LABELS = {
   branches: "Sucursales",
   contacts: "Contactos",
   suppliers: "Proveedores",
+  ingredients: "Catálogo de ingredientes",
+  purchases: "Órdenes de compra",
 } satisfies Record<string, string>;
-
-type KnownSegment = keyof typeof SEGMENT_LABELS;
-
-// Only these segments name a page when nested; others (like a customer's branches) have no route of their own.
-const NESTED_SEGMENTS = new Set<string>(["new", "edit"]);
 
 const SECTION_BY_PATH = new Map<string, string>();
 
@@ -38,21 +35,52 @@ for (const entry of NAV_ENTRIES) {
   }
 }
 
-function isKnownSegment(segment: string): segment is KnownSegment {
+// Nested static segments that name a page; others (like a purchase's orders) have no route of their own.
+const NESTED_SEGMENTS = new Set<string>(["new", "edit"]);
+
+function isKnownSegment(
+  segment: string
+): segment is keyof typeof SEGMENT_LABELS {
   return Object.hasOwn(SEGMENT_LABELS, segment);
+}
+
+function staticLabel(segment: string, index: number) {
+  const named =
+    index === 0 ? segment !== "dashboard" : NESTED_SEGMENTS.has(segment);
+
+  return named && isKnownSegment(segment) ? SEGMENT_LABELS[segment] : undefined;
+}
+
+function withoutTrailingSlash(path: string) {
+  return path.replace(/\/$/u, "");
 }
 
 interface Crumb {
   // A section like "Ventas" groups pages in the sidebar but has no page itself.
   path?: LinkProps["to"];
   label: string;
+  params?: Record<string, string>;
+  current?: boolean;
 }
 
-function getCrumbs(pathname: string): Crumb[] {
-  const segments = pathname.split("/").filter(Boolean);
+/**
+ * A `$param` segment shows up only when the route at that path returns a
+ * `breadcrumbLabel` from its loader; `labels` maps those paths to their labels.
+ */
+function getCrumbs(
+  template: string,
+  params: Record<string, string>,
+  routes: { fullPath: NonNullable<LinkProps["to"]> }[],
+  labels: ReadonlyMap<string, string>
+): Crumb[] {
+  const segments = template.split("/").filter(Boolean);
 
   const crumbs: Crumb[] = [
-    { path: "/dashboard", label: SEGMENT_LABELS.dashboard },
+    {
+      path: "/dashboard",
+      label: SEGMENT_LABELS.dashboard,
+      current: withoutTrailingSlash(template) === "/dashboard",
+    },
   ];
 
   const section = SECTION_BY_PATH.get(`/${segments[0]}`);
@@ -62,14 +90,20 @@ function getCrumbs(pathname: string): Crumb[] {
   }
 
   for (const [index, segment] of segments.entries()) {
-    const named =
-      index === 0 ? segment !== "dashboard" : NESTED_SEGMENTS.has(segment);
+    const prefix = `/${segments.slice(0, index + 1).join("/")}`;
 
-    if (named && isKnownSegment(segment)) {
+    const label = segment.startsWith("$")
+      ? labels.get(prefix)
+      : staticLabel(segment, index);
+
+    if (label) {
       crumbs.push({
-        // SAFETY: solo los segmentos listados en SEGMENT_LABELS llegan aquí
-        path: `/${segments.slice(0, index + 1).join("/")}` as LinkProps["to"],
-        label: SEGMENT_LABELS[segment],
+        path: routes.find(
+          ({ fullPath }) => withoutTrailingSlash(fullPath) === prefix
+        )?.fullPath,
+        label,
+        params,
+        current: prefix === withoutTrailingSlash(template),
       });
     }
   }
@@ -93,24 +127,45 @@ function CrumbLabel({
   }
 
   return (
-    <BreadcrumbLink render={<Link to={crumb.path} />}>
+    <BreadcrumbLink render={<Link params={crumb.params} to={crumb.path} />}>
       {crumb.label}
     </BreadcrumbLink>
   );
 }
 
 export function DynamicBreadcrumb() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const crumbs = getCrumbs(pathname);
+  const router = useRouter();
+  const matches = useRouterState({ select: (state) => state.matches });
+  const current = matches.at(-1);
+
+  const labels = new Map(
+    matches.flatMap(({ fullPath, loaderData }) =>
+      loaderData && "breadcrumbLabel" in loaderData
+        ? [
+            [
+              withoutTrailingSlash(fullPath),
+              loaderData.breadcrumbLabel,
+            ] as const,
+          ]
+        : []
+    )
+  );
+
+  const crumbs = getCrumbs(
+    current?.fullPath ?? "",
+    current?.params ?? {},
+    Object.values(router.routesByPath),
+    labels
+  );
 
   return (
     <Breadcrumb>
       <BreadcrumbList>
         {crumbs.map((crumb, index) => (
-          <Fragment key={crumb.path ?? crumb.label}>
+          <Fragment key={`${crumb.path ?? ""}:${crumb.label}`}>
             {index > 0 && <BreadcrumbSeparator />}
             <BreadcrumbItem>
-              <CrumbLabel crumb={crumb} isCurrent={crumb.path === pathname} />
+              <CrumbLabel crumb={crumb} isCurrent={crumb.current === true} />
             </BreadcrumbItem>
           </Fragment>
         ))}
