@@ -14,6 +14,10 @@ This is a TypeScript monorepo with a React/Vite web app, a Hono/oRPC server, and
 - Pull requests: write the body with the sections of [.github/pull_request_template.md](.github/pull_request_template.md), in Spanish. `gh pr create --body` does not apply the template on its own.
 - Dependencies: when a package already in `catalog:` of [pnpm-workspace.yaml](pnpm-workspace.yaml) is added to a workspace, use `catalog:` instead of a version.
 
+## New features
+
+When asked to build a new feature, you MUST first run a questioning session using the `grill-with-docs` skill before planning or writing code. Do not skip this session for new features. Code reviews and bug fixes do not require it.
+
 ## New domain module
 
 The customers module is the reference implementation. Before building a new module, read it and copy its structure:
