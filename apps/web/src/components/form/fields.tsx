@@ -79,7 +79,7 @@ export function TextField({
 }: FrameProps &
   Omit<ComponentProps<typeof Input>, "value" | "onChange" | "type"> & {
     transform?: (value: string) => string;
-    type?: "text" | "email";
+    type?: "text" | "email" | "number";
   }) {
   const field = useFieldContext<string>();
 

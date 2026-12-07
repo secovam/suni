@@ -381,9 +381,11 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                               {(field) => (
                                 <field.TextField
                                   disabled={saving}
-                                  inputMode="decimal"
                                   label={`Cantidad de ${name} (${unit})`}
+                                  min={presentationId ? 1 : 0.001}
                                   required
+                                  step={presentationId ? 1 : "any"}
+                                  type="number"
                                 />
                               )}
                             </form.AppField>
