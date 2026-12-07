@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 
 import { IngredientFormDialog } from "@/components/ingredients/ingredient-form-dialog";
 import { IngredientOffers } from "@/components/ingredients/ingredient-offers";
+import { IngredientPresentations } from "@/components/ingredients/ingredient-presentations";
 import { IngredientSummary } from "@/components/ingredients/ingredient-summary";
 import { PageHeader } from "@/components/page-header";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
@@ -90,6 +91,10 @@ function RouteComponent() {
         title={ingredient.name}
       />
       <IngredientSummary ingredient={ingredient} />
+      <IngredientPresentations
+        canManage={canManage && !isArchived}
+        ingredient={ingredient}
+      />
       <IngredientOffers
         canManage={canManage && !isArchived}
         ingredient={ingredient}

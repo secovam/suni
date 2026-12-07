@@ -1,4 +1,3 @@
-import type { AppRouterOutputs } from "@suni/api/routers/index";
 import {
   Dialog,
   DialogContent,
@@ -9,10 +8,11 @@ import {
 import type { RefObject } from "react";
 
 import { IngredientForm } from "./ingredient-form";
+import type { EditableIngredient } from "./ingredient-form";
 
 interface IngredientFormDialogProps {
   /** Absent to create a new ingredient. */
-  ingredient?: AppRouterOutputs["ingredients"]["get"];
+  ingredient?: EditableIngredient;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: (ingredientId: string) => void;

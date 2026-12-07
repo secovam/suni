@@ -40,8 +40,13 @@ const EMPTY_VALUES: AppRouterInputs["ingredients"]["create"] = {
   imageUrl: "",
 };
 
+export type EditableIngredient = Pick<
+  AppRouterOutputs["ingredients"]["get"],
+  "id" | "name" | "category" | "unit" | "unitLocked" | "imageUrl"
+>;
+
 interface IngredientFormProps {
-  ingredient?: AppRouterOutputs["ingredients"]["get"];
+  ingredient?: EditableIngredient;
   onCancel: () => void;
   onSuccess: (ingredientId: string) => void;
 }
@@ -109,7 +114,7 @@ export function IngredientForm({
               <field.SelectField
                 hint={
                   ingredient?.unitLocked
-                    ? "No se puede cambiar porque ya tiene proveedores o compras"
+                    ? "No se puede cambiar porque ya tiene proveedores, presentaciones o compras"
                     : `Los precios de sus proveedores se registrarán por ${DISPLAY_UNITS[unit]}`
                 }
                 label="Unidad de medida"
