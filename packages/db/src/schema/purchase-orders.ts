@@ -10,9 +10,11 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
+import { ingredientPresentation } from "./ingredient-presentations";
 import { ingredientSupplier } from "./ingredient-suppliers";
 import { ingredientUnit } from "./ingredients";
 import { PURCHASE_STATUSES } from "./purchase-enums";
@@ -112,16 +114,25 @@ export const purchaseOrderItem = pgTable(
     offerId: text("offer_id")
       .notNull()
       .references(() => ingredientSupplier.id),
+    presentationId: text("presentation_id").references(
+      () => ingredientPresentation.id
+    ),
+    presentationLabel: text("presentation_label").notNull().default(""),
     ingredientName: text("ingredient_name").notNull(),
     unit: ingredientUnit("unit").notNull(),
     quantity: numeric("quantity", { precision: 14, scale: 3 }).notNull(),
     unitPrice: numeric("unit_price", { precision: 16, scale: 6 }),
   },
   (table) => [
-    unique("purchase_order_item_order_offer_unique").on(
+    uniqueIndex("purchase_order_item_base_unique")
+      .on(table.purchaseOrderId, table.offerId)
+      .where(sql`${table.presentationId} is null`),
+    unique("purchase_order_item_presentation_unique").on(
       table.purchaseOrderId,
-      table.offerId
+      table.offerId,
+      table.presentationId
     ),
+    index("purchase_order_item_presentation_idx").on(table.presentationId),
     index("purchase_order_item_offer_id_idx").on(table.offerId),
     check("purchase_order_item_quantity_positive", sql`${table.quantity} > 0`),
     check(
