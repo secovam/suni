@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { INGREDIENT_UNITS } from "../schema/ingredient-enums";
+import {
+  INGREDIENT_CATEGORIES,
+  INGREDIENT_UNITS,
+} from "../schema/ingredient-enums";
 import { ID_LENGTH } from "./ids";
 
 export const ingredientSchema = z.object({
@@ -9,6 +12,7 @@ export const ingredientSchema = z.object({
     .trim()
     .min(1, "El nombre de la sustancia es requerido")
     .max(254, "Máximo 254 caracteres"),
+  category: z.enum(INGREDIENT_CATEGORIES, "Selecciona una categoría"),
   unit: z.enum(INGREDIENT_UNITS, "Unidad de medida inválida"),
   imageUrl: z
     .string()

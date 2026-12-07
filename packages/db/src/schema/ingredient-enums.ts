@@ -11,3 +11,17 @@ export const INGREDIENT_UNIT_LABELS = {
   g: "Masa (kg)",
   ml: "Volumen (L)",
 } as const satisfies Record<(typeof INGREDIENT_UNITS)[number], string>;
+
+export const INGREDIENT_CATEGORIES = [
+  "reagent",
+  "essence",
+  "colorant",
+  "jug",
+] as const;
+
+export const INGREDIENT_CATEGORY_LABELS = {
+  reagent: "Reactivo",
+  essence: "Esencias",
+  colorant: "Colorantes",
+  jug: "Porrones",
+} as const satisfies Record<(typeof INGREDIENT_CATEGORIES)[number], string>;
