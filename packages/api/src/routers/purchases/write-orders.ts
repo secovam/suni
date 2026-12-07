@@ -8,6 +8,7 @@ import {
 } from "@suni/db/schema/purchase-orders";
 import { supplier } from "@suni/db/schema/suppliers";
 import type { purchaseSaveSchema } from "@suni/db/validation/purchase-orders";
+import { toBasePrice, toBaseQuantity } from "@suni/db/validation/units";
 import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import type { z } from "zod";
 
@@ -130,8 +131,8 @@ export async function writeOrders(
       offerId: offer.id,
       ingredientName: offer.ingredientName,
       unit: offer.unit,
-      quantity,
-      unitPrice,
+      quantity: toBaseQuantity(quantity, offer.unit),
+      unitPrice: toBasePrice(unitPrice, offer.unit),
     };
   });
 

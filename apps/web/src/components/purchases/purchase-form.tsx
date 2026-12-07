@@ -117,16 +117,15 @@ function preparePurchaseDraft(draft?: Purchase) {
     )
   );
 
-  // The draft stores g/ml and prices per g/ml; the form works in kg/L.
   const defaultValues: PurchaseInput = draft
     ? {
         status: "draft",
         notes: draft.notes,
         items: draft.orders.flatMap((order) =>
-          order.items.map(({ offerId, quantity, unitPrice }) => ({
+          order.items.map(({ offerId, quantity, unitPrice, unit }) => ({
             offerId,
-            quantity: fromBaseQuantity(quantity),
-            unitPrice: unitPrice === null ? "" : fromBasePrice(unitPrice),
+            quantity: fromBaseQuantity(quantity, unit),
+            unitPrice: unitPrice === null ? "" : fromBasePrice(unitPrice, unit),
           }))
         ),
       }
@@ -237,7 +236,9 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                       offerId: offer.id,
                       quantity: "1",
                       unitPrice:
-                        offer.price === null ? "" : fromBasePrice(offer.price),
+                        offer.price === null
+                          ? ""
+                          : fromBasePrice(offer.price, offer.ingredient.unit),
                     })
                   }
                   query={catalog}

@@ -115,7 +115,7 @@ export const purchaseOrderItem = pgTable(
     ingredientName: text("ingredient_name").notNull(),
     unit: ingredientUnit("unit").notNull(),
     quantity: numeric("quantity", { precision: 14, scale: 3 }).notNull(),
-    unitPrice: numeric("unit_price", { precision: 14, scale: 6 }),
+    unitPrice: numeric("unit_price", { precision: 16, scale: 6 }),
   },
   (table) => [
     unique("purchase_order_item_order_offer_unique").on(

@@ -106,14 +106,13 @@ export function IngredientOfferForm({
 
   const defaultValues: OfferFormValues = {
     supplierId: offer?.supplierId ?? "",
-    price: offer?.price ? fromBasePrice(offer.price) : "",
+    price: offer?.price ? fromBasePrice(offer.price, ingredient.unit) : "",
   };
 
   const form = useAppForm({
     defaultValues,
     validationLogic: revalidateLogic(),
     validators: { onDynamic: offerFormSchema },
-    // The API converts kg/L to g/ml, so it must receive the raw form values.
     onSubmit: ({ value }) => {
       if (offer) {
         update.mutate(

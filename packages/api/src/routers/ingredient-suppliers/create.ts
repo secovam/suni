@@ -3,6 +3,7 @@ import { ingredientSupplier } from "@suni/db/schema/ingredient-suppliers";
 import { ingredient } from "@suni/db/schema/ingredients";
 import { supplier } from "@suni/db/schema/suppliers";
 import { ingredientSupplierSchema } from "@suni/db/validation/ingredient-suppliers";
+import { toBasePrice } from "@suni/db/validation/units";
 import { and, eq, isNull } from "drizzle-orm";
 
 import { adminProcedure } from "../../index";
@@ -15,7 +16,7 @@ export const create = adminProcedure
   .handler(({ input, context, errors }) =>
     context.db.transaction(async (tx) => {
       const [parentIngredient] = await tx
-        .select({ id: ingredient.id })
+        .select({ unit: ingredient.unit })
         .from(ingredient)
         .where(
           and(
@@ -47,7 +48,11 @@ export const create = adminProcedure
 
       const [created] = await tx
         .insert(ingredientSupplier)
-        .values({ ...input, modifiedBy: context.userId })
+        .values({
+          ...input,
+          price: toBasePrice(input.price, parentIngredient.unit),
+          modifiedBy: context.userId,
+        })
         .onConflictDoNothing()
         .returning({ id: ingredientSupplier.id });
 

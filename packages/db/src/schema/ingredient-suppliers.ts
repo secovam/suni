@@ -27,7 +27,7 @@ export const ingredientSupplier = pgTable(
     supplierId: text("supplier_id")
       .notNull()
       .references(() => supplier.id),
-    price: numeric("price", { precision: 14, scale: 6 }),
+    price: numeric("price", { precision: 16, scale: 6 }),
     modifiedBy: text("modified_by")
       .notNull()
       .references(() => user.id),
