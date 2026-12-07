@@ -30,6 +30,13 @@ export const list = protectedProcedure
             imageUrl: true,
             archived: true,
           },
+          with: {
+            presentations: {
+              where: { archived: { isNull: true } },
+              columns: { id: true, name: true, content: true, price: true },
+              orderBy: { name: "asc" },
+            },
+          },
         },
         supplier: { columns: { id: true, name: true, archived: true } },
       },

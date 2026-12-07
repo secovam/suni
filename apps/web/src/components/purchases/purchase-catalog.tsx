@@ -1,5 +1,6 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
+import { purchaseLineKey } from "@suni/db/validation/purchase-orders";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import { Input } from "@suni/ui/components/input";
@@ -22,13 +23,15 @@ import { formatIngredientPrice } from "@/components/ingredients/format-ingredien
 import { IngredientImage } from "@/components/ingredients/ingredient-image";
 import { matchingName } from "@/components/shared/filters";
 
+import { PurchasePresentationSelect } from "./purchase-presentation-select";
+
 type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];
 
 interface PurchaseOfferCardProps {
   offer: Offer;
-  selected: boolean;
+  selected: ReadonlySet<string>;
   disabled: boolean;
-  onAdd: () => void;
+  onAdd: (presentationId: string | null) => void;
 }
 
 function PurchaseOfferCard({
@@ -38,6 +41,16 @@ function PurchaseOfferCard({
   onAdd,
 }: PurchaseOfferCardProps) {
   const { ingredient, supplier } = offer;
+  const [choice, setChoice] = useState("");
+
+  const presentation = ingredient.presentations.find(({ id }) => id === choice);
+  const presentationId = presentation?.id ?? null;
+
+  const alreadyAdded = selected.has(
+    purchaseLineKey({ offerId: offer.id, presentationId })
+  );
+
+  const unit = presentation ? "piece" : ingredient.unit;
 
   return (
     <article className="bg-card hover:border-primary/30 flex h-full flex-col overflow-hidden rounded-xl border transition-colors">
@@ -55,29 +68,38 @@ function PurchaseOfferCard({
             {supplier.name}
           </p>
         </div>
+        {ingredient.presentations.length > 0 ? (
+          <PurchasePresentationSelect
+            supply={offer}
+            value={presentationId ?? ""}
+            selected={selected}
+            disabled={disabled}
+            onChange={setChoice}
+          />
+        ) : null}
         <div className="mt-auto flex flex-wrap items-center gap-2">
           <span className="text-sm font-semibold tabular-nums">
             {formatIngredientPrice({
-              price: offer.price,
-              unit: ingredient.unit,
+              price: presentation?.price ?? offer.price,
+              unit,
             })}
           </span>
-          <Badge variant="secondary">{DISPLAY_UNITS[ingredient.unit]}</Badge>
+          <Badge variant="secondary">{DISPLAY_UNITS[unit]}</Badge>
         </div>
         <Button
           aria-label={
-            selected
+            alreadyAdded
               ? `${ingredient.name} de ${supplier.name} en la orden`
               : `Agregar ${ingredient.name} de ${supplier.name} a la orden`
           }
-          disabled={selected || disabled}
-          onClick={onAdd}
+          disabled={alreadyAdded || disabled}
+          onClick={() => onAdd(presentationId)}
           size="sm"
           type="button"
-          variant={selected ? "secondary" : "outline"}
+          variant={alreadyAdded ? "secondary" : "outline"}
         >
-          {selected ? <Check aria-hidden /> : <Plus aria-hidden />}
-          {selected ? "En la orden" : "Agregar a la orden"}
+          {alreadyAdded ? <Check aria-hidden /> : <Plus aria-hidden />}
+          {alreadyAdded ? "En la orden" : "Agregar a la orden"}
         </Button>
       </div>
     </article>
@@ -88,7 +110,7 @@ interface PurchaseCatalogProps {
   query: UseQueryResult<Offer[], unknown>;
   selected: ReadonlySet<string>;
   disabled: boolean;
-  onAdd: (offer: Offer) => void;
+  onAdd: (offer: Offer, presentationId: string | null) => void;
 }
 
 function PurchaseCatalog({
@@ -181,8 +203,8 @@ function PurchaseCatalog({
             disabled={disabled}
             key={offer.id}
             offer={offer}
-            onAdd={() => onAdd(offer)}
-            selected={selected.has(offer.id)}
+            onAdd={(presentationId) => onAdd(offer, presentationId)}
+            selected={selected}
           />
         ))}
       </div>

@@ -1,5 +1,6 @@
 import { ORPCError } from "@orpc/server";
 import { createId } from "@paralleldrive/cuid2";
+import { ingredientPresentation } from "@suni/db/schema/ingredient-presentations";
 import { ingredientSupplier } from "@suni/db/schema/ingredient-suppliers";
 import { ingredient } from "@suni/db/schema/ingredients";
 import {
@@ -7,8 +8,9 @@ import {
   purchaseOrderItem,
 } from "@suni/db/schema/purchase-orders";
 import { supplier } from "@suni/db/schema/suppliers";
+import { presentationLabel } from "@suni/db/validation/ingredient-presentations";
 import type { purchaseSaveSchema } from "@suni/db/validation/purchase-orders";
-import { toBasePrice, toBaseQuantity } from "@suni/db/validation/units";
+import { toBaseQuantity } from "@suni/db/validation/units";
 import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import type { z } from "zod";
 
@@ -22,7 +24,9 @@ function findActiveOffers(tx: Transaction, offerIds: string[]) {
   return tx
     .select({
       id: ingredientSupplier.id,
+      ingredientId: ingredient.id,
       ingredientName: ingredient.name,
+      price: ingredientSupplier.price,
       unit: ingredient.unit,
       supplierId: supplier.id,
       supplierName: supplier.name,
@@ -47,7 +51,8 @@ function findActiveOffers(tx: Transaction, offerIds: string[]) {
 export async function writeOrders(
   tx: Transaction,
   purchaseId: string,
-  items: Items
+  items: Items,
+  status: z.output<typeof purchaseSaveSchema>["status"]
 ) {
   const offers = await findActiveOffers(
     tx,
@@ -56,17 +61,67 @@ export async function writeOrders(
 
   const offerById = new Map(offers.map((offer) => [offer.id, offer]));
 
+  const presentationIds = items.flatMap(({ presentationId }) =>
+    presentationId ? [presentationId] : []
+  );
+
+  const presentations =
+    presentationIds.length === 0
+      ? []
+      : await tx
+          .select({
+            id: ingredientPresentation.id,
+            ingredientId: ingredientPresentation.ingredientId,
+            name: ingredientPresentation.name,
+            content: ingredientPresentation.content,
+            price: ingredientPresentation.price,
+          })
+          .from(ingredientPresentation)
+          .where(
+            and(
+              inArray(ingredientPresentation.id, presentationIds),
+              isNull(ingredientPresentation.archived)
+            )
+          )
+          .for("share");
+
+  const presentationById = new Map(
+    presentations.map((value) => [value.id, value])
+  );
+
   const lines = items.map((item) => {
     const offer = offerById.get(item.offerId);
 
     if (!offer) {
       throw new ORPCError("BAD_REQUEST", {
         message:
-          "Una o más ofertas, ingredientes o proveedores no existen o están archivados",
+          "Uno o más ingredientes o proveedores no existen o están archivados",
       });
     }
 
-    return { ...item, offer };
+    const presentation = item.presentationId
+      ? presentationById.get(item.presentationId)
+      : undefined;
+
+    if (
+      item.presentationId &&
+      presentation?.ingredientId !== offer.ingredientId
+    ) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "La presentación no está disponible para este ingrediente",
+      });
+    }
+
+    const unitPrice = presentation?.price ?? offer.price;
+
+    if (status === "generated" && unitPrice === null) {
+      throw new ORPCError("BAD_REQUEST", {
+        message:
+          "Asigna un precio al proveedor del ingrediente antes de generar la orden",
+      });
+    }
+
+    return { ...item, offer, presentation, unitPrice };
   });
 
   const supplierIds = [...new Set(offers.map(({ supplierId }) => supplierId))];
@@ -111,7 +166,7 @@ export async function writeOrders(
 
   const newOrders: (typeof purchaseOrder.$inferInsert)[] = [];
 
-  const rows = lines.map(({ offer, quantity, unitPrice }) => {
+  const rows = lines.map(({ offer, presentation, quantity, unitPrice }) => {
     let orderId = orderIds.get(offer.supplierId);
 
     if (orderId === undefined) {
@@ -126,13 +181,19 @@ export async function writeOrders(
       });
     }
 
+    const unit = presentation ? "piece" : offer.unit;
+
     return {
       purchaseOrderId: orderId,
       offerId: offer.id,
       ingredientName: offer.ingredientName,
-      unit: offer.unit,
-      quantity: toBaseQuantity(quantity, offer.unit),
-      unitPrice: toBasePrice(unitPrice, offer.unit),
+      presentationId: presentation?.id,
+      presentationLabel: presentation
+        ? presentationLabel(presentation, offer.unit)
+        : "",
+      unit,
+      quantity: toBaseQuantity(quantity, unit),
+      unitPrice,
     };
   });
 

@@ -23,7 +23,7 @@ export const update = adminProcedure
         });
       }
 
-      await writeOrders(tx, id, items);
+      await writeOrders(tx, id, items, fields.status);
 
       return updated;
     })

@@ -42,6 +42,11 @@ function OrderLines({ items }: Pick<Order, "items">) {
           <TableRow key={item.id}>
             <TableCell>
               <span className="font-medium">{item.ingredientName}</span>
+              {item.presentationLabel ? (
+                <span className="text-muted-foreground block text-xs">
+                  {item.presentationLabel}
+                </span>
+              ) : null}
             </TableCell>
             <TableCell>
               <span className="whitespace-nowrap tabular-nums">
