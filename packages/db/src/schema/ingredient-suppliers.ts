@@ -43,6 +43,11 @@ export const ingredientSupplier = pgTable(
       table.ingredientId,
       table.supplierId
     ),
+    // Target of the purchase item's composite key that pins its ingredient_id.
+    unique("ingredient_supplier_id_ingredient_unique").on(
+      table.id,
+      table.ingredientId
+    ),
     index("ingredient_supplier_supplier_id_idx").on(table.supplierId),
     check("ingredient_supplier_price_nonnegative", sql`${table.price} >= 0`),
   ]

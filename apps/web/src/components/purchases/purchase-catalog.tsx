@@ -93,7 +93,7 @@ function PurchaseOfferRow({
 interface PurchaseCatalogProps {
   query: UseQueryResult<Offer[], unknown>;
   selected: ReadonlySet<string>;
-  /** Ingredient names in the order, lowercased, mapped to their supplier. */
+  /** Ingredient ids in the order, mapped to the supplier of their line. */
   taken: ReadonlyMap<string, string>;
   disabled: boolean;
   onAdd: (offer: Offer) => void;
@@ -193,9 +193,7 @@ function PurchaseCatalog({
             onRemove={() => onRemove(offer)}
             selected={selected.has(offer.id)}
             takenFrom={
-              selected.has(offer.id)
-                ? undefined
-                : taken.get(offer.ingredient.name.toLowerCase())
+              selected.has(offer.id) ? undefined : taken.get(offer.ingredientId)
             }
           />
         ))}

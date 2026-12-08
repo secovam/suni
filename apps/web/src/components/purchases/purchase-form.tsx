@@ -58,6 +58,7 @@ function preparePurchaseDraft(draft?: Purchase) {
           [
             item.offerId,
             {
+              ingredientId: item.ingredientId,
               name: item.ingredientName,
               unit: item.unit,
               imageUrl: "",
@@ -98,6 +99,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
     (catalog.data ?? []).map(({ id, ingredient, supplier }) => [
       id,
       {
+        ingredientId: ingredient.id,
         name: ingredient.name,
         unit: ingredient.unit,
         imageUrl: ingredient.imageUrl,
@@ -176,13 +178,12 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
           const items = lines.state.value;
           const selected = new Set(items.map(({ offerId }) => offerId));
 
-          // Ingredient names are unique, and drafts only keep the name.
           const taken = new Map(
             items.flatMap(({ offerId }) => {
               const info = lookup(offerId);
 
               return info
-                ? [[info.name.toLowerCase(), info.supplier.name] as const]
+                ? [[info.ingredientId, info.supplier.name] as const]
                 : [];
             })
           );

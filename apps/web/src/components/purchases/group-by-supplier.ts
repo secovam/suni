@@ -3,6 +3,7 @@ import type { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 import type { PurchaseItem } from "./purchase-form-api";
 
 export interface LineInfo {
+  ingredientId: string;
   name: string;
   unit: keyof typeof DISPLAY_UNITS;
   imageUrl: string;

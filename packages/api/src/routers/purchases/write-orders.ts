@@ -21,6 +21,7 @@ function findActiveOffers(tx: Transaction, offerIds: string[]) {
   return tx
     .select({
       id: ingredientSupplier.id,
+      ingredientId: ingredient.id,
       ingredientName: ingredient.name,
       unit: ingredient.unit,
       supplierId: supplier.id,
@@ -67,6 +68,19 @@ export async function writeOrders(
 
     return { ...item, offer };
   });
+
+  const ingredientIds = new Set<string>();
+
+  // The unique index backs this up; checking first gives a readable error.
+  for (const { offer } of lines) {
+    if (ingredientIds.has(offer.ingredientId)) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: `Cada ingrediente solo puede ir una vez por compra: ${offer.ingredientName}`,
+      });
+    }
+
+    ingredientIds.add(offer.ingredientId);
+  }
 
   const supplierIds = [...new Set(offers.map(({ supplierId }) => supplierId))];
 
@@ -127,7 +141,9 @@ export async function writeOrders(
 
     return {
       purchaseOrderId: orderId,
+      purchaseId,
       offerId: offer.id,
+      ingredientId: offer.ingredientId,
       ingredientName: offer.ingredientName,
       unit: offer.unit,
       quantity,
