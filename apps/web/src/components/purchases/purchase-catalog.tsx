@@ -1,6 +1,4 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
-import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
-import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import { Input } from "@suni/ui/components/input";
 import { Label } from "@suni/ui/components/label";
@@ -10,6 +8,7 @@ import {
   SheetClose,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -22,65 +21,62 @@ import { formatIngredientPrice } from "@/components/ingredients/format-ingredien
 import { IngredientImage } from "@/components/ingredients/ingredient-image";
 import { matchingName } from "@/components/shared/filters";
 
+import { purchaseItemCount } from "./purchase-display";
+
 type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];
 
-interface PurchaseOfferCardProps {
+interface PurchaseOfferRowProps {
   offer: Offer;
   selected: boolean;
   disabled: boolean;
   onAdd: () => void;
+  onRemove: () => void;
 }
 
-function PurchaseOfferCard({
+function PurchaseOfferRow({
   offer,
   selected,
   disabled,
   onAdd,
-}: PurchaseOfferCardProps) {
+  onRemove,
+}: PurchaseOfferRowProps) {
   const { ingredient, supplier } = offer;
 
   return (
-    <article className="bg-card hover:border-primary/30 flex h-full flex-col overflow-hidden rounded-xl border transition-colors">
+    <li
+      className={`flex items-center gap-3 rounded-lg px-2 py-3 transition-colors ${selected ? "bg-primary/5" : ""}`}
+    >
       <IngredientImage
         alt=""
-        className="h-28 w-full rounded-none"
+        className="size-11 rounded-md"
         src={ingredient.imageUrl}
       />
-      <div className="flex grow flex-col gap-2 p-3">
-        <div>
-          <h3 className="text-primary line-clamp-2 font-semibold wrap-break-word">
-            {ingredient.name}
-          </h3>
-          <p className="text-muted-foreground text-sm break-words">
-            {supplier.name}
-          </p>
-        </div>
-        <div className="mt-auto flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold tabular-nums">
-            {formatIngredientPrice({
-              price: offer.price,
-              unit: ingredient.unit,
-            })}
-          </span>
-          <Badge variant="secondary">{DISPLAY_UNITS[ingredient.unit]}</Badge>
-        </div>
-        <Button
-          aria-label={
-            selected
-              ? `${ingredient.name} de ${supplier.name} en la orden`
-              : `Agregar ${ingredient.name} de ${supplier.name} a la orden`
-          }
-          disabled={selected || disabled}
-          onClick={onAdd}
-          size="sm"
-          type="button"
-          variant={selected ? "secondary" : "outline"}
-        >
-          {selected ? <Check aria-hidden /> : <Plus aria-hidden />}
-          {selected ? "En la orden" : "Agregar a la orden"}
-        </Button>
+      <div className="min-w-0 grow">
+        <p className="truncate text-sm font-medium">{ingredient.name}</p>
+        <p className="text-muted-foreground truncate text-sm">
+          {supplier.name}
+        </p>
+        <p className="mt-0.5 text-xs font-medium tabular-nums">
+          {formatIngredientPrice({
+            price: offer.price,
+            unit: ingredient.unit,
+          })}
+        </p>
       </div>
-    </article>
+      <Button
+        aria-label={`Agregar ${ingredient.name} de ${supplier.name} a la orden`}
+        aria-pressed={selected}
+        className="shrink-0"
+        disabled={!selected && disabled}
+        onClick={selected ? onRemove : onAdd}
+        size="sm"
+        type="button"
+        variant={selected ? "secondary" : "outline"}
+      >
+        {selected ? <Check aria-hidden /> : <Plus aria-hidden />}
+        {selected ? "Agregado" : "Agregar"}
+      </Button>
+    </li>
   );
 }
 
@@ -89,6 +85,7 @@ interface PurchaseCatalogProps {
   selected: ReadonlySet<string>;
   disabled: boolean;
   onAdd: (offer: Offer) => void;
+  onRemove: (offer: Offer) => void;
 }
 
 function PurchaseCatalog({
@@ -96,6 +93,7 @@ function PurchaseCatalog({
   selected,
   disabled,
   onAdd,
+  onRemove,
 }: PurchaseCatalogProps) {
   const offers = query.data ?? [];
   const [name, setName] = useState("");
@@ -117,15 +115,12 @@ function PurchaseCatalog({
 
   return (
     <section
-      aria-labelledby="purchase-catalog-heading"
-      className="min-w-0 space-y-3"
+      aria-label="Ingredientes disponibles"
+      className="min-w-0 space-y-3 pt-4"
     >
-      <h2 className="text-base font-semibold" id="purchase-catalog-heading">
-        Ingredientes disponibles
-      </h2>
-      <div className="bg-card grid gap-3 rounded-xl border p-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="purchase-catalog-name">Nombre de la sustancia</Label>
+          <Label htmlFor="purchase-catalog-name">Ingrediente</Label>
           <Input
             id="purchase-catalog-name"
             onChange={(event) => setName(event.target.value)}
@@ -175,29 +170,40 @@ function PurchaseCatalog({
             : "No se encontraron ingredientes con estos filtros."}
         </p>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+      <ul className="space-y-1">
         {filtered.map((offer) => (
-          <PurchaseOfferCard
+          <PurchaseOfferRow
             disabled={disabled}
             key={offer.id}
             offer={offer}
             onAdd={() => onAdd(offer)}
+            onRemove={() => onRemove(offer)}
             selected={selected.has(offer.id)}
           />
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
+interface PurchaseCatalogSheetProps extends PurchaseCatalogProps {
+  saving: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 export function PurchaseCatalogSheet({
   saving,
+  open,
+  onOpenChange,
   ...catalog
-}: PurchaseCatalogProps & { saving: boolean }) {
+}: PurchaseCatalogSheetProps) {
   return (
-    <Sheet>
+    <Sheet onOpenChange={onOpenChange} open={open}>
       <SheetTrigger
-        render={<Button disabled={saving} size="sm" type="button" />}
+        render={
+          <Button disabled={saving} size="sm" type="button" variant="outline" />
+        }
       >
         <Plus aria-hidden /> Agregar ingredientes
       </SheetTrigger>
@@ -228,6 +234,17 @@ export function PurchaseCatalogSheet({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
           <PurchaseCatalog {...catalog} />
+        </div>
+        <div className="border-t">
+          <SheetFooter className="flex-row items-center justify-between">
+            <output
+              aria-live="polite"
+              className="text-muted-foreground text-sm"
+            >
+              {purchaseItemCount(catalog.selected.size)} en la orden
+            </output>
+            <SheetClose render={<Button type="button" />}>Listo</SheetClose>
+          </SheetFooter>
         </div>
       </SheetContent>
     </Sheet>
