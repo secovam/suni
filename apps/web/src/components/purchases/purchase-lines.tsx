@@ -4,12 +4,13 @@ import { Store, Trash2 } from "lucide-react";
 
 import { IngredientImage } from "@/components/ingredients/ingredient-image";
 
+import type { Line, SupplierGroup } from "./group-by-supplier";
 import {
   estimatePurchaseTotal,
   purchaseAmount,
   purchaseItemCount,
 } from "./purchase-display";
-import type { Line, PurchaseFormApi, SupplierGroup } from "./purchase-form-api";
+import type { PurchaseFormApi } from "./purchase-form-api";
 
 // Shared by the column header and each line on wide screens.
 const LINE_GRID =

@@ -13,14 +13,15 @@ import { useState } from "react";
 import { useListIngredientSuppliers } from "@/hooks/use-ingredient-suppliers";
 import { useCreatePurchase, useUpdatePurchase } from "@/hooks/use-purchases";
 
+import type { LineInfo } from "./group-by-supplier";
+import { groupBySupplier } from "./group-by-supplier";
 import { PurchaseCatalogSheet } from "./purchase-catalog";
 import type {
-  LineInfo,
   PurchaseInput,
   PurchaseItem,
   SaveStatus,
 } from "./purchase-form-api";
-import { groupBySupplier, usePurchaseFormApi } from "./purchase-form-api";
+import { usePurchaseFormApi } from "./purchase-form-api";
 import { PurchaseLeaveDialog } from "./purchase-leave-dialog";
 import { PurchaseLineGroup, PurchaseLineHeader } from "./purchase-lines";
 import { PurchaseSummary } from "./purchase-summary";
