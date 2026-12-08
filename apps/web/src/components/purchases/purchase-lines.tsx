@@ -100,7 +100,7 @@ export function PurchaseLineGroup({
                 <form.AppField name={`items[${index}].quantity`}>
                   {(field) => (
                     <field.TextField
-                      aria-label={`Cantidad de ${name} (${unit})`}
+                      aria-label={`Cantidad de ${name} de ${group.name} (${unit})`}
                       disabled={saving}
                       inputMode="decimal"
                       label="Cantidad"
@@ -114,7 +114,7 @@ export function PurchaseLineGroup({
                 <form.AppField name={`items[${index}].unitPrice`}>
                   {(field) => (
                     <field.TextField
-                      aria-label={`Precio de ${name} por ${unit} (MXN)`}
+                      aria-label={`Precio de ${name} de ${group.name} por ${unit} (MXN)`}
                       disabled={saving}
                       inputMode="decimal"
                       label="Precio unitario"
@@ -136,7 +136,7 @@ export function PurchaseLineGroup({
               </p>
               <div className="col-start-3 row-start-1 flex items-center justify-end sm:col-auto sm:row-auto sm:min-h-9">
                 <Button
-                  aria-label={`Quitar ${name}`}
+                  aria-label={`Quitar ${name} de ${group.name}`}
                   disabled={saving}
                   onClick={() => onRemove(index)}
                   size="icon"
