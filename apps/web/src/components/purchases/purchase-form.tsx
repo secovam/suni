@@ -176,6 +176,17 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
           const items = lines.state.value;
           const selected = new Set(items.map(({ offerId }) => offerId));
 
+          // Ingredient names are unique, and drafts only keep the name.
+          const taken = new Map(
+            items.flatMap(({ offerId }) => {
+              const info = lookup(offerId);
+
+              return info
+                ? [[info.name.toLowerCase(), info.supplier.name] as const]
+                : [];
+            })
+          );
+
           return (
             <section
               aria-labelledby="purchase-order-heading"
@@ -211,6 +222,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                   }
                   query={catalog}
                   selected={selected}
+                  taken={taken}
                 />
               </div>
               {items.length === 0 ? (

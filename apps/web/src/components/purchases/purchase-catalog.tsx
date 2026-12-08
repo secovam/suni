@@ -28,6 +28,8 @@ type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];
 interface PurchaseOfferRowProps {
   offer: Offer;
   selected: boolean;
+  /** Supplier of another line that already orders this ingredient. */
+  takenFrom: string | undefined;
   disabled: boolean;
   onAdd: () => void;
   onRemove: () => void;
@@ -36,11 +38,13 @@ interface PurchaseOfferRowProps {
 function PurchaseOfferRow({
   offer,
   selected,
+  takenFrom,
   disabled,
   onAdd,
   onRemove,
 }: PurchaseOfferRowProps) {
   const { ingredient, supplier } = offer;
+  const takenId = `purchase-offer-taken-${offer.id}`;
 
   return (
     <li
@@ -62,12 +66,18 @@ function PurchaseOfferRow({
             unit: ingredient.unit,
           })}
         </p>
+        {takenFrom === undefined ? null : (
+          <p className="text-muted-foreground mt-1 text-xs" id={takenId}>
+            En la orden con {takenFrom}
+          </p>
+        )}
       </div>
       <Button
         aria-label={`Agregar ${ingredient.name} de ${supplier.name} a la orden`}
+        aria-describedby={takenFrom === undefined ? undefined : takenId}
         aria-pressed={selected}
         className="shrink-0"
-        disabled={!selected && disabled}
+        disabled={!selected && (disabled || takenFrom !== undefined)}
         onClick={selected ? onRemove : onAdd}
         size="sm"
         type="button"
@@ -83,6 +93,8 @@ function PurchaseOfferRow({
 interface PurchaseCatalogProps {
   query: UseQueryResult<Offer[], unknown>;
   selected: ReadonlySet<string>;
+  /** Ingredient names in the order, lowercased, mapped to their supplier. */
+  taken: ReadonlyMap<string, string>;
   disabled: boolean;
   onAdd: (offer: Offer) => void;
   onRemove: (offer: Offer) => void;
@@ -91,6 +103,7 @@ interface PurchaseCatalogProps {
 function PurchaseCatalog({
   query,
   selected,
+  taken,
   disabled,
   onAdd,
   onRemove,
@@ -179,6 +192,11 @@ function PurchaseCatalog({
             onAdd={() => onAdd(offer)}
             onRemove={() => onRemove(offer)}
             selected={selected.has(offer.id)}
+            takenFrom={
+              selected.has(offer.id)
+                ? undefined
+                : taken.get(offer.ingredient.name.toLowerCase())
+            }
           />
         ))}
       </ul>
