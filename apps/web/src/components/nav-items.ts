@@ -45,14 +45,14 @@ export const NAV_ENTRIES: NavEntry[] = [
         label: "Ingredientes",
         icon: FlaskConical,
       },
+      {
+        to: "/purchases",
+        label: "Órdenes de compra",
+        icon: ClipboardList,
+        adminOnly: true,
+      },
       { to: "/suppliers", label: "Proveedores", icon: Truck },
     ],
-  },
-  {
-    to: "/purchases",
-    label: "Órdenes de compra",
-    icon: ClipboardList,
-    adminOnly: true,
   },
   { to: "/users", label: "Usuarios", icon: Users, adminOnly: true },
   {
