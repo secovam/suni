@@ -1,0 +1,64 @@
+import { ORPCError } from "@orpc/server";
+import { purchase, purchaseOrder } from "@suni/db/schema/purchase-orders";
+import {
+  canCancelOrder,
+  purchaseOrderIdSchema,
+} from "@suni/db/validation/purchase-orders";
+import { eq } from "drizzle-orm";
+
+import { adminProcedure } from "../../index";
+
+export const cancel = adminProcedure
+  .route({ method: "POST", path: "/{id}/cancel" })
+  .input(purchaseOrderIdSchema)
+  .handler(({ input: { id }, context, errors }) =>
+    context.db.transaction(async (tx) => {
+      const [parent] = await tx
+        .select({
+          id: purchase.id,
+          status: purchase.status,
+          orderCancelledAt: purchaseOrder.cancelledAt,
+        })
+        .from(purchaseOrder)
+        .innerJoin(purchase, eq(purchaseOrder.purchaseId, purchase.id))
+        .where(eq(purchaseOrder.id, id))
+        .for("update", { of: purchase });
+
+      if (!parent) {
+        throw errors.NOT_FOUND({ message: "La orden de compra no existe" });
+      }
+
+      if (parent.orderCancelledAt) {
+        return { id };
+      }
+
+      if (!canCancelOrder(parent.status)) {
+        throw new ORPCError("CONFLICT", {
+          message: "Edita la compra en borrador para quitar un proveedor",
+        });
+      }
+
+      const cancelledAt = new Date();
+
+      await tx
+        .update(purchaseOrder)
+        .set({ cancelledAt })
+        .where(eq(purchaseOrder.id, id));
+
+      const remaining = await tx.query.purchaseOrder.findFirst({
+        where: { purchaseId: parent.id, cancelledAt: { isNull: true } },
+        columns: { id: true },
+      });
+
+      await tx
+        .update(purchase)
+        .set(
+          remaining
+            ? { modifiedBy: context.userId }
+            : { modifiedBy: context.userId, status: "cancelled", cancelledAt }
+        )
+        .where(eq(purchase.id, parent.id));
+
+      return { id };
+    })
+  );

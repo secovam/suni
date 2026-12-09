@@ -1,11 +1,17 @@
 import { DigitsInput } from "@suni/ui/components/digits-input";
 import { Input } from "@suni/ui/components/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@suni/ui/components/input-group";
 import { Label } from "@suni/ui/components/label";
 import {
   ReactCreatableSelect,
   ReactSelect,
 } from "@suni/ui/components/react-select";
-import type { ComponentProps, ReactNode } from "react";
+import type { ChangeEvent, ComponentProps, ReactNode } from "react";
 
 import { useFieldContext } from "@/components/form/form-context";
 
@@ -74,31 +80,58 @@ export function TextField({
   required,
   hint,
   transform,
+  prefix,
+  suffix,
   type = "text",
   ...props
 }: FrameProps &
-  Omit<ComponentProps<typeof Input>, "value" | "onChange" | "type"> & {
+  Omit<
+    ComponentProps<typeof Input>,
+    "value" | "onChange" | "type" | "prefix"
+  > & {
     transform?: (value: string) => string;
     type?: "text" | "email";
+    /** Short text shown inside the field, such as a currency or unit. */
+    prefix?: string;
+    suffix?: string;
   }) {
   const field = useFieldContext<string>();
 
   return (
     <FieldFrame hint={hint} label={label} required={required}>
-      {(control) => (
-        <Input
-          {...control}
-          {...props}
-          onBlur={field.handleBlur}
-          onChange={(event) =>
+      {(control) => {
+        const inputProps = {
+          ...control,
+          ...props,
+          onBlur: field.handleBlur,
+          onChange: (event: ChangeEvent<HTMLInputElement>) =>
             field.handleChange(
               transform ? transform(event.target.value) : event.target.value
-            )
-          }
-          type={type}
-          value={field.state.value}
-        />
-      )}
+            ),
+          type,
+          value: field.state.value,
+        };
+
+        if (!prefix && !suffix) {
+          return <Input {...inputProps} />;
+        }
+
+        return (
+          <InputGroup>
+            <InputGroupInput {...inputProps} />
+            {prefix ? (
+              <InputGroupAddon aria-hidden>
+                <InputGroupText>{prefix}</InputGroupText>
+              </InputGroupAddon>
+            ) : null}
+            {suffix ? (
+              <InputGroupAddon aria-hidden align="inline-end">
+                <InputGroupText>{suffix}</InputGroupText>
+              </InputGroupAddon>
+            ) : null}
+          </InputGroup>
+        );
+      }}
     </FieldFrame>
   );
 }
@@ -140,6 +173,7 @@ const CREATE_HINT = {
 export function SelectField({
   label,
   required,
+  hint,
   options,
   placeholder,
   creatable = false,
@@ -161,7 +195,7 @@ export function SelectField({
   };
 
   return (
-    <FieldFrame label={label} required={required}>
+    <FieldFrame hint={hint} label={label} required={required}>
       {({ id, name: _name, "aria-required": _required, ...control }) =>
         creatable ? (
           <ReactCreatableSelect

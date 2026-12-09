@@ -3,7 +3,7 @@ import { SearchX } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-interface EntityGridProps {
+interface EntityStatusProps {
   query: { isPending: boolean; isError: boolean; isPlaceholderData: boolean };
   isEmpty: boolean;
   hasFilters: boolean;
@@ -15,17 +15,16 @@ interface EntityGridProps {
     empty: string;
     emptyHint: string;
   };
-  children: ReactNode;
 }
 
-export function EntityGrid({
+/** Loading, error and empty states shared by entity grids and tables. */
+export function EntityStatus({
   query,
   isEmpty,
   hasFilters,
   icon,
   copy,
-  children,
-}: EntityGridProps) {
+}: EntityStatusProps) {
   if (query.isPending) {
     return (
       <p className="text-muted-foreground p-8 text-center text-sm">
@@ -59,6 +58,19 @@ export function EntityGrid({
         </p>
       </div>
     );
+  }
+
+  return null;
+}
+
+export function EntityGrid({
+  children,
+  ...status
+}: EntityStatusProps & { children: ReactNode }) {
+  const { query, isEmpty } = status;
+
+  if (query.isPending || query.isError || isEmpty) {
+    return <EntityStatus {...status} />;
   }
 
   return (

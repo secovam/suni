@@ -6,7 +6,8 @@ import { Link } from "@tanstack/react-router";
 import { Archive, ArchiveRestore, Building2, Pencil } from "lucide-react";
 import { useState } from "react";
 
-import { archiveState, archivedLabel } from "../shared/archive-state";
+import { archiveState, archivedLabel } from "@/components/shared/archive-state";
+
 import { ChangeBranchStatusDialog } from "./change-branch-status-dialog";
 
 type Branch = AppRouterOutputs["branches"]["get"];

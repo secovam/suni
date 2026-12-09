@@ -1,7 +1,7 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
 import type { RefObject } from "react";
 
-import { ChangeStatusDialog } from "@/components/customers/shared/change-status-dialog";
+import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { useArchiveBranch } from "@/hooks/use-branches";
 
 type Row = AppRouterOutputs["branches"]["list"][number];

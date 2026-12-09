@@ -1,8 +1,8 @@
 import { ReactSelect } from "@suni/ui/components/react-select";
 import type { ReactNode } from "react";
 
-import { FilterBar } from "@/components/customers/shared/filter-bar";
-import type { BranchFilters } from "@/components/customers/shared/filters";
+import type { BranchFilters } from "@/components/customers/filters";
+import { FilterBar } from "@/components/shared/filter-bar";
 
 interface Option {
   value: string;

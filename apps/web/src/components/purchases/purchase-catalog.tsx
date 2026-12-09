@@ -1,0 +1,268 @@
+import type { AppRouterOutputs } from "@suni/api/routers/index";
+import { Button } from "@suni/ui/components/button";
+import { Input } from "@suni/ui/components/input";
+import { Label } from "@suni/ui/components/label";
+import { ReactSelect } from "@suni/ui/components/react-select";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@suni/ui/components/sheet";
+import type { UseQueryResult } from "@tanstack/react-query";
+import { Check, Plus, X } from "lucide-react";
+import { useState } from "react";
+
+import { formatIngredientPrice } from "@/components/ingredients/format-ingredient-price";
+import { IngredientImage } from "@/components/ingredients/ingredient-image";
+import { matchingName } from "@/components/shared/filters";
+
+import { purchaseItemCount } from "./purchase-display";
+
+type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];
+
+interface PurchaseOfferRowProps {
+  offer: Offer;
+  selected: boolean;
+  /** Supplier of another line that already orders this ingredient. */
+  takenFrom: string | undefined;
+  disabled: boolean;
+  onAdd: () => void;
+  onRemove: () => void;
+}
+
+function PurchaseOfferRow({
+  offer,
+  selected,
+  takenFrom,
+  disabled,
+  onAdd,
+  onRemove,
+}: PurchaseOfferRowProps) {
+  const { ingredient, supplier } = offer;
+  const takenId = `purchase-offer-taken-${offer.id}`;
+
+  return (
+    <li
+      className={`flex items-center gap-3 rounded-lg px-2 py-3 transition-colors ${selected ? "bg-primary/5" : ""}`}
+    >
+      <IngredientImage
+        alt=""
+        className="size-11 rounded-md"
+        src={ingredient.imageUrl}
+      />
+      <div className="min-w-0 grow">
+        <p className="truncate text-sm font-medium">{ingredient.name}</p>
+        <p className="text-muted-foreground truncate text-sm">
+          {supplier.name}
+        </p>
+        <p className="mt-0.5 text-xs font-medium tabular-nums">
+          {formatIngredientPrice({
+            price: offer.price,
+            unit: ingredient.unit,
+          })}
+        </p>
+        {takenFrom === undefined ? null : (
+          <p className="text-muted-foreground mt-1 text-xs" id={takenId}>
+            En la orden con {takenFrom}
+          </p>
+        )}
+      </div>
+      <Button
+        aria-label={`Agregar ${ingredient.name} de ${supplier.name} a la orden`}
+        aria-describedby={takenFrom === undefined ? undefined : takenId}
+        aria-pressed={selected}
+        className="shrink-0"
+        disabled={!selected && (disabled || takenFrom !== undefined)}
+        onClick={selected ? onRemove : onAdd}
+        size="sm"
+        type="button"
+        variant={selected ? "secondary" : "outline"}
+      >
+        {selected ? <Check aria-hidden /> : <Plus aria-hidden />}
+        {selected ? "Agregado" : "Agregar"}
+      </Button>
+    </li>
+  );
+}
+
+interface PurchaseCatalogProps {
+  query: UseQueryResult<Offer[], unknown>;
+  selected: ReadonlySet<string>;
+  /** Ingredient ids in the order, mapped to the supplier of their line. */
+  taken: ReadonlyMap<string, string>;
+  disabled: boolean;
+  onAdd: (offer: Offer) => void;
+  onRemove: (offer: Offer) => void;
+}
+
+function PurchaseCatalog({
+  query,
+  selected,
+  taken,
+  disabled,
+  onAdd,
+  onRemove,
+}: PurchaseCatalogProps) {
+  const offers = query.data ?? [];
+  const [name, setName] = useState("");
+  const [supplierId, setSupplierId] = useState("");
+
+  const supplierOptions = [
+    ...new Map(
+      offers.map(({ supplier }) => [
+        supplier.id,
+        { value: supplier.id, label: supplier.name },
+      ])
+    ).values(),
+  ].toSorted((left, right) => left.label.localeCompare(right.label, "es"));
+
+  const filtered = matchingName(
+    offers.map((offer) => ({ ...offer, name: offer.ingredient.name })),
+    name
+  ).filter((offer) => supplierId === "" || offer.supplierId === supplierId);
+
+  return (
+    <section
+      aria-label="Ingredientes disponibles"
+      className="min-w-0 space-y-3 pt-4"
+    >
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="purchase-catalog-name">Ingrediente</Label>
+          <Input
+            id="purchase-catalog-name"
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Buscar ingrediente"
+            type="search"
+            value={name}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="purchase-catalog-supplier">Proveedor</Label>
+          <ReactSelect
+            inputId="purchase-catalog-supplier"
+            isClearable
+            noOptionsMessage={() => "No se encontraron proveedores"}
+            onChange={(option) => setSupplierId(option?.value ?? "")}
+            options={supplierOptions}
+            placeholder="Todos los proveedores"
+            value={
+              supplierOptions.find(({ value }) => value === supplierId) ?? null
+            }
+          />
+        </div>
+      </div>
+      {query.isPending ? (
+        <output className="text-muted-foreground text-sm">
+          Cargando ingredientes…
+        </output>
+      ) : null}
+      {query.isError ? (
+        <div className="flex items-center gap-3">
+          <p className="text-destructive text-sm" role="alert">
+            No se pudo cargar el catálogo.
+          </p>
+          <Button
+            onClick={() => query.refetch()}
+            type="button"
+            variant="outline"
+          >
+            Reintentar
+          </Button>
+        </div>
+      ) : null}
+      {!query.isPending && !query.isError && filtered.length === 0 ? (
+        <p className="text-muted-foreground rounded-xl border border-dashed p-5 text-sm">
+          {offers.length === 0
+            ? "No hay ingredientes con proveedores activos."
+            : "No se encontraron ingredientes con estos filtros."}
+        </p>
+      ) : null}
+      <ul className="space-y-1">
+        {filtered.map((offer) => (
+          <PurchaseOfferRow
+            disabled={disabled}
+            key={offer.id}
+            offer={offer}
+            onAdd={() => onAdd(offer)}
+            onRemove={() => onRemove(offer)}
+            selected={selected.has(offer.id)}
+            takenFrom={
+              selected.has(offer.id) ? undefined : taken.get(offer.ingredientId)
+            }
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+interface PurchaseCatalogSheetProps extends PurchaseCatalogProps {
+  saving: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function PurchaseCatalogSheet({
+  saving,
+  open,
+  onOpenChange,
+  ...catalog
+}: PurchaseCatalogSheetProps) {
+  return (
+    <Sheet onOpenChange={onOpenChange} open={open}>
+      <SheetTrigger
+        render={
+          <Button disabled={saving} size="sm" type="button" variant="outline" />
+        }
+      >
+        <Plus aria-hidden /> Agregar ingredientes
+      </SheetTrigger>
+      <SheetContent
+        className="data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
+        showCloseButton={false}
+      >
+        <div className="border-b">
+          <SheetHeader>
+            <SheetTitle>Agregar ingredientes</SheetTitle>
+            <SheetDescription>
+              Busca ingredientes y selecciónalos para la orden.
+            </SheetDescription>
+            <SheetClose
+              render={
+                <Button
+                  aria-label="Cerrar catálogo"
+                  className="absolute top-3 right-3"
+                  size="icon-sm"
+                  type="button"
+                  variant="ghost"
+                />
+              }
+            >
+              <X aria-hidden />
+            </SheetClose>
+          </SheetHeader>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          <PurchaseCatalog {...catalog} />
+        </div>
+        <div className="border-t">
+          <SheetFooter className="flex-row items-center justify-between">
+            <output
+              aria-live="polite"
+              className="text-muted-foreground text-sm"
+            >
+              {purchaseItemCount(catalog.selected.size)} en la orden
+            </output>
+            <SheetClose render={<Button type="button" />}>Listo</SheetClose>
+          </SheetFooter>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

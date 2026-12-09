@@ -18,8 +18,8 @@ import {
   Phone,
 } from "lucide-react";
 
-import { ArchiveMenuItem } from "@/components/customers/shared/archive-menu-item";
-import { ArchivedFooter } from "@/components/customers/shared/archived-footer";
+import { ArchiveMenuItem } from "@/components/shared/archive-menu-item";
+import { ArchivedFooter } from "@/components/shared/archived-footer";
 
 interface SupplierCardProps {
   supplier: AppRouterOutputs["suppliers"]["list"][number];
