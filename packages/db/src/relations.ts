@@ -13,6 +13,8 @@ import { customer } from "./schema/customers";
 import { ingredientPresentation } from "./schema/ingredient-presentations";
 import { ingredientSupplier } from "./schema/ingredient-suppliers";
 import { ingredient } from "./schema/ingredients";
+import { productPresentation } from "./schema/product-presentations";
+import { product } from "./schema/products";
 import {
   purchase,
   purchaseOrder,
@@ -103,6 +105,18 @@ const ingredientRelations = defineRelationsPart(
   })
 );
 
+const productRelations = defineRelationsPart(
+  { product, productPresentation },
+  (r) => ({
+    product: {
+      presentations: r.many.productPresentation({
+        from: r.product.id,
+        to: r.productPresentation.productId,
+      }),
+    },
+  })
+);
+
 const purchaseRelations = defineRelationsPart(
   {
     ingredientSupplier,
@@ -176,6 +190,8 @@ export const relations = {
     purchaseOrder,
     purchaseOrderItem,
     supplier,
+    product,
+    productPresentation,
   }),
   ...authRelations,
   ...customerRelations,
@@ -183,4 +199,5 @@ export const relations = {
   ...contactRelations,
   ...ingredientRelations,
   ...purchaseRelations,
+  ...productRelations,
 };
