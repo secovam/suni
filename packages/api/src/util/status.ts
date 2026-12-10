@@ -15,6 +15,7 @@ const visible = {
   customer: { archived: isNull },
   supplier: { archived: isNull },
   ingredient: { archived: isNull },
+  product: { archived: isNull },
   ingredientSupplier: {
     archived: isNull,
     ingredient: { archived: isNull },
@@ -32,6 +33,7 @@ const archived = {
   customer: { archived: isNotNull },
   supplier: { archived: isNotNull },
   ingredient: { archived: isNotNull },
+  product: { archived: isNotNull },
   ingredientSupplier: {
     OR: [
       { archived: isNotNull },
