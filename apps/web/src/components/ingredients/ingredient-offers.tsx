@@ -78,7 +78,7 @@ function OfferActions({
         <span className="sr-only">Acciones de {offer.supplier.name}</span>
         <MoreVertical aria-hidden className="size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-max">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
           {offer.supplier.archived ? (

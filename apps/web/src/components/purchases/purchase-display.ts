@@ -1,10 +1,21 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
-import { nextPurchaseStep } from "@suni/db/validation/purchase-orders";
+import {
+  nextPurchaseStep,
+  purchaseOrderItemSchema,
+} from "@suni/db/validation/purchase-orders";
+import { formatCents, linesCents } from "@suni/db/validation/units";
 
 import { formatMxn } from "@/utils/format-money";
 
 export function purchaseAmount(value: string | null) {
   return value === null ? "Pendiente" : formatMxn(value);
+}
+
+/** Null while any line has an invalid quantity or price. */
+export function estimatePurchaseTotal(items: unknown[]) {
+  const parsed = purchaseOrderItemSchema.array().safeParse(items);
+
+  return parsed.success ? formatCents(linesCents(parsed.data)) : null;
 }
 
 export function purchaseItemCount(count: number) {

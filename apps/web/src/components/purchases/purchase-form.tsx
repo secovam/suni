@@ -1,116 +1,68 @@
-import type {
-  AppRouterInputs,
-  AppRouterOutputs,
-} from "@suni/api/routers/index";
-import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
+import type { AppRouterOutputs } from "@suni/api/routers/index";
 import {
   PURCHASE_MAX_ITEMS,
-  PURCHASE_NOTES_MAX_LENGTH,
-  purchaseOrderItemSchema,
   purchaseSaveSchema,
 } from "@suni/db/validation/purchase-orders";
-import {
-  formatCents,
-  fromBasePrice,
-  fromBaseQuantity,
-  linesCents,
-} from "@suni/db/validation/units";
+import { fromBasePrice, fromBaseQuantity } from "@suni/db/validation/units";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@suni/ui/components/table";
-import { revalidateLogic } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
-import { ClipboardList, Trash2 } from "lucide-react";
+import { ClipboardList, Plus } from "lucide-react";
+import { useState } from "react";
 
-import { useAppForm } from "@/components/form/use-app-form";
 import { useListIngredientSuppliers } from "@/hooks/use-ingredient-suppliers";
 import { useCreatePurchase, useUpdatePurchase } from "@/hooks/use-purchases";
 
+import type { LineInfo } from "./group-by-supplier";
+import { groupBySupplier } from "./group-by-supplier";
 import { PurchaseCatalogSheet } from "./purchase-catalog";
-import { purchaseAmount } from "./purchase-display";
+import type {
+  PurchaseInput,
+  PurchaseItem,
+  SaveStatus,
+} from "./purchase-form-api";
+import { usePurchaseFormApi } from "./purchase-form-api";
 import { PurchaseLeaveDialog } from "./purchase-leave-dialog";
-
-type PurchaseInput = AppRouterInputs["purchases"]["create"];
+import { PurchaseLineGroup, PurchaseLineHeader } from "./purchase-lines";
+import { PurchaseSummary } from "./purchase-summary";
 
 type Purchase = AppRouterOutputs["purchases"]["get"];
 
 const INITIAL_VALUES: PurchaseInput = { notes: "", items: [], status: "draft" };
 
-function estimateTotal(items: PurchaseInput["items"]) {
-  const parsed = purchaseOrderItemSchema.array().safeParse(items);
-
-  return parsed.success ? formatCents(linesCents(parsed.data)) : null;
-}
-
-type SaveStatus = "draft" | "generated";
-
-function PurchaseFormActions({
-  count,
-  saving,
-  onSubmit,
-}: {
-  count: number;
-  saving: boolean;
-  onSubmit: (status: SaveStatus) => void;
-}) {
-  const disabled = saving || count === 0;
-
+function EmptyPurchaseItems({ onBrowse }: { onBrowse: () => void }) {
   return (
-    <div className="flex flex-wrap justify-end gap-2">
-      <Button
-        disabled={disabled}
-        onClick={() => onSubmit("draft")}
-        type="button"
-        variant="outline"
-      >
-        Guardar borrador
-      </Button>
-      <Button
-        disabled={disabled}
-        onClick={() => onSubmit("generated")}
-        type="button"
-      >
-        {saving ? "Guardando…" : "Generar orden"}
-      </Button>
-    </div>
-  );
-}
-
-function EmptyPurchaseItems() {
-  return (
-    <div className="text-muted-foreground flex flex-col items-center gap-2 px-4 py-12 text-center">
+    <div className="text-muted-foreground flex flex-col items-center gap-2 px-4 py-16 text-center">
       <span className="bg-muted mb-1 rounded-full p-3">
         <ClipboardList aria-hidden className="size-6" />
       </span>
       <p className="text-foreground text-sm font-medium">
-        No hay ingredientes agregados
+        La orden no tiene partidas
       </p>
-      <p className="text-sm">
-        Abre el catálogo para agregar la primera partida.
+      <p className="max-w-xs text-sm text-pretty">
+        Elige ingredientes del catálogo. Cada uno trae el precio de su
+        proveedor.
       </p>
+      <Button className="mt-3" onClick={onBrowse} type="button">
+        <Plus aria-hidden /> Agregar ingredientes
+      </Button>
     </div>
   );
 }
 
 function preparePurchaseDraft(draft?: Purchase) {
-  const snapshots = new Map(
+  const snapshots = new Map<string, LineInfo>(
     draft?.orders.flatMap((order) =>
       order.items.map(
         (item) =>
           [
             item.offerId,
             {
+              ingredientId: item.ingredientId,
               name: item.ingredientName,
               unit: item.unit,
-              supplier: { name: order.supplierName },
+              imageUrl: "",
+              supplier: { id: order.supplierId, name: order.supplierName },
             },
           ] as const
       )
@@ -140,15 +92,31 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
   const update = useUpdatePurchase();
   const saving = create.isPending || update.isPending;
   const catalog = useListIngredientSuppliers({ status: "active" });
+  const [catalogOpen, setCatalogOpen] = useState(false);
 
-  const byId = new Map(
+  const byId = new Map<string, LineInfo>(
     (catalog.data ?? []).map(({ id, ingredient, supplier }) => [
       id,
-      { name: ingredient.name, unit: ingredient.unit, supplier },
+      {
+        ingredientId: ingredient.id,
+        name: ingredient.name,
+        unit: ingredient.unit,
+        imageUrl: ingredient.imageUrl,
+        supplier: { id: supplier.id, name: supplier.name },
+      },
     ])
   );
 
   const { snapshots, defaultValues } = preparePurchaseDraft(draft);
+
+  function lookup(offerId: string) {
+    return byId.get(offerId) ?? snapshots.get(offerId);
+  }
+
+  function supplierCount(items: PurchaseItem[]) {
+    return new Set(items.map(({ offerId }) => lookup(offerId)?.supplier.id))
+      .size;
+  }
 
   function onSuccess({ id }: { id: string }) {
     navigate({
@@ -170,12 +138,9 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
     }
   }
 
-  const form = useAppForm({
-    defaultValues,
-    validationLogic: revalidateLogic(),
-    validators: { onDynamic: purchaseSaveSchema },
-    onSubmit: ({ value }) => persist(value, onSuccess),
-  });
+  const form = usePurchaseFormApi(defaultValues, (value) =>
+    persist(value, onSuccess)
+  );
 
   function submit(status: SaveStatus) {
     if (saving) {
@@ -201,7 +166,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
 
   return (
     <form
-      className="space-y-5"
+      className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
       onSubmit={(event) => {
         event.preventDefault();
         submit("draft");
@@ -210,13 +175,22 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
       <form.Field name="items" mode="array">
         {(lines) => {
           const items = lines.state.value;
-
           const selected = new Set(items.map(({ offerId }) => offerId));
+
+          const taken = new Map(
+            items.flatMap(({ offerId }) => {
+              const info = lookup(offerId);
+
+              return info
+                ? [[info.ingredientId, info.supplier.name] as const]
+                : [];
+            })
+          );
 
           return (
             <section
               aria-labelledby="purchase-order-heading"
-              className="bg-card min-w-0 overflow-hidden rounded-xl border"
+              className="bg-card min-w-0 overflow-hidden rounded-xl border shadow-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
                 <div className="flex items-center gap-2">
@@ -224,12 +198,19 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                     className="text-sm font-semibold"
                     id="purchase-order-heading"
                   >
-                    Partidas de la orden
+                    Partidas
                   </h2>
                   <Badge variant="secondary">{items.length}</Badge>
                 </div>
                 <PurchaseCatalogSheet
                   disabled={items.length >= PURCHASE_MAX_ITEMS || saving}
+                  onOpenChange={setCatalogOpen}
+                  onRemove={(offer) =>
+                    lines.removeValue(
+                      items.findIndex(({ offerId }) => offerId === offer.id)
+                    )
+                  }
+                  open={catalogOpen}
                   saving={saving}
                   onAdd={(offer) =>
                     lines.pushValue({
@@ -243,154 +224,35 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                   }
                   query={catalog}
                   selected={selected}
+                  taken={taken}
                 />
               </div>
               {items.length === 0 ? (
-                <EmptyPurchaseItems />
+                <EmptyPurchaseItems onBrowse={() => setCatalogOpen(true)} />
               ) : (
-                <Table
-                  aria-label="Partidas de la orden"
-                  className="min-w-[40rem]"
-                >
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead scope="col">Ingrediente</TableHead>
-                      <TableHead scope="col">Proveedor</TableHead>
-                      <TableHead scope="col" className="w-28">
-                        Cantidad
-                      </TableHead>
-                      <TableHead scope="col" className="w-36">
-                        Precio unitario
-                      </TableHead>
-                      <TableHead scope="col" className="text-right">
-                        Importe
-                      </TableHead>
-                      <TableHead scope="col">
-                        <span className="sr-only">Acciones</span>
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {items.map(({ offerId }, index) => {
-                      const ingredient =
-                        byId.get(offerId) ?? snapshots.get(offerId);
-
-                      const name =
-                        ingredient?.name ?? "Ingrediente no disponible";
-
-                      const unit = ingredient
-                        ? DISPLAY_UNITS[ingredient.unit]
-                        : "";
-
-                      return (
-                        <TableRow key={offerId}>
-                          <TableCell>
-                            <span className="font-medium">{name}</span>
-                            {ingredient ? (
-                              <span className="text-muted-foreground block text-xs">
-                                {unit}
-                              </span>
-                            ) : null}
-                          </TableCell>
-                          <TableCell>
-                            <span className="text-muted-foreground">
-                              {ingredient?.supplier.name}
-                            </span>
-                          </TableCell>
-                          <TableCell className="[&_label]:sr-only">
-                            <form.AppField name={`items[${index}].quantity`}>
-                              {(field) => (
-                                <field.TextField
-                                  disabled={saving}
-                                  inputMode="decimal"
-                                  label={`Cantidad de ${name} (${unit})`}
-                                  required
-                                />
-                              )}
-                            </form.AppField>
-                          </TableCell>
-                          <TableCell className="[&_label]:sr-only">
-                            <form.AppField name={`items[${index}].unitPrice`}>
-                              {(field) => (
-                                <field.TextField
-                                  disabled={saving}
-                                  inputMode="decimal"
-                                  label={`Precio de ${name} por ${unit} (MXN)`}
-                                  required
-                                />
-                              )}
-                            </form.AppField>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <form.Subscribe
-                              selector={(state) => state.values.items[index]}
-                            >
-                              {(item) =>
-                                purchaseAmount(
-                                  item ? estimateTotal([item]) : null
-                                )
-                              }
-                            </form.Subscribe>
-                          </TableCell>
-                          <TableCell>
-                            <Button
-                              aria-label={`Quitar ${name}`}
-                              disabled={saving}
-                              onClick={() => lines.removeValue(index)}
-                              size="icon-sm"
-                              type="button"
-                              variant="ghost"
-                            >
-                              <Trash2 aria-hidden />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                  <TableFooter>
-                    <TableRow>
-                      <TableCell className="text-right" colSpan={4}>
-                        Total estimado (MXN)
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <form.Subscribe
-                          selector={(state) => state.values.items}
-                        >
-                          {(currentItems) => (
-                            <strong className="tabular-nums">
-                              {purchaseAmount(estimateTotal(currentItems))}
-                            </strong>
-                          )}
-                        </form.Subscribe>
-                      </TableCell>
-                      <TableCell />
-                    </TableRow>
-                  </TableFooter>
-                </Table>
+                <>
+                  <PurchaseLineHeader />
+                  {groupBySupplier(items, lookup).map((group) => (
+                    <PurchaseLineGroup
+                      form={form}
+                      group={group}
+                      key={group.id}
+                      onRemove={(index) => lines.removeValue(index)}
+                      saving={saving}
+                    />
+                  ))}
+                </>
               )}
             </section>
           );
         }}
       </form.Field>
-      <form.AppField name="notes">
-        {(field) => (
-          <field.TextField
-            disabled={saving}
-            label="Notas"
-            maxLength={PURCHASE_NOTES_MAX_LENGTH}
-          />
-        )}
-      </form.AppField>
-      <form.Subscribe selector={(state) => state.values.items.length}>
-        {(count) => (
-          <PurchaseFormActions
-            count={count}
-            onSubmit={submit}
-            saving={saving}
-          />
-        )}
-      </form.Subscribe>
+      <PurchaseSummary
+        form={form}
+        onSubmit={submit}
+        saving={saving}
+        supplierCount={supplierCount}
+      />
       <PurchaseLeaveDialog
         canSave={() => form.state.values.items.length > 0}
         hasChanges={() => !form.state.isDefaultValue}
