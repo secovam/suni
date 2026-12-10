@@ -11,6 +11,8 @@ import { customersRouter } from "./customers";
 import { ingredientPresentationsRouter } from "./ingredient-presentations";
 import { ingredientSuppliersRouter } from "./ingredient-suppliers";
 import { ingredientsRouter } from "./ingredients";
+import { productPresentationsRouter } from "./product-presentations";
+import { productsRouter } from "./products";
 import { purchaseOrdersRouter } from "./purchase-orders";
 import { purchasesRouter } from "./purchases";
 import { suppliersRouter } from "./suppliers";
@@ -28,6 +30,8 @@ export const appRouter = {
   ingredients: ingredientsRouter,
   ingredientPresentations: ingredientPresentationsRouter,
   ingredientSuppliers: ingredientSuppliersRouter,
+  products: productsRouter,
+  productPresentations: productPresentationsRouter,
   purchases: purchasesRouter,
   purchaseOrders: purchaseOrdersRouter,
   branches: branchesRouter,
