@@ -9,6 +9,7 @@ import {
   DollarSign,
   FlaskConical,
   Home,
+  Package,
   Truck,
   Users,
 } from "lucide-react";
@@ -44,6 +45,12 @@ export const NAV_ENTRIES: NavEntry[] = [
         to: "/ingredients",
         label: "Ingredientes",
         icon: FlaskConical,
+      },
+      {
+        to: "/products",
+        label: "Catálogo de productos",
+        icon: Package,
+        adminOnly: true,
       },
       { to: "/suppliers", label: "Proveedores", icon: Truck },
     ],
