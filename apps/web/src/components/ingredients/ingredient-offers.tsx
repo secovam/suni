@@ -34,10 +34,9 @@ type Ingredient = AppRouterOutputs["ingredients"]["get"];
 
 type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];
 
-interface Action {
-  kind: "form" | "status";
-  offer?: Offer;
-}
+type Action =
+  | { kind: "form"; unit: Ingredient["unit"]; offer?: Offer }
+  | { kind: "status"; offer: Offer };
 
 interface IngredientOffersProps {
   ingredient: Ingredient;
@@ -233,7 +232,7 @@ export function IngredientOffers({
         </div>
         {canManage && query.isSuccess ? (
           <Button
-            onClick={() => show({ kind: "form" })}
+            onClick={() => show({ kind: "form", unit: ingredient.unit })}
             size="sm"
             type="button"
           >
@@ -279,21 +278,23 @@ export function IngredientOffers({
           canManage={canManage}
           offers={offers}
           onChangeStatus={(offer) => show({ kind: "status", offer })}
-          onEdit={(offer) => show({ kind: "form", offer })}
+          onEdit={(offer) =>
+            show({ kind: "form", unit: ingredient.unit, offer })
+          }
           unit={ingredient.unit}
         />
       ) : null}
       {canManage && action?.kind === "form" ? (
         <IngredientOfferDialog
           finalFocus={focus}
-          ingredient={ingredient}
+          ingredient={{ id: ingredient.id, unit: action.unit }}
           offer={action.offer}
           onOpenChange={setOpen}
           open={open}
           takenSupplierIds={takenSupplierIds}
         />
       ) : null}
-      {canManage && action?.kind === "status" && action.offer ? (
+      {canManage && action?.kind === "status" ? (
         <ChangeStatusDialog
           entity={{
             id: action.offer.id,

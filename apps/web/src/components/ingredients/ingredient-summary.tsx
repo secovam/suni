@@ -1,4 +1,5 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
+import { INGREDIENT_CATEGORY_LABELS } from "@suni/db/schema/ingredient-enums";
 import type { ReactNode } from "react";
 
 import {
@@ -25,11 +26,6 @@ export function IngredientSummary({ ingredient }: IngredientSummaryProps) {
   const lowest = lowestPrice(ingredient.offers);
   const cheapest = ingredient.offers.find(({ price }) => price === lowest);
 
-  // Without suppliers the stats would only repeat the empty state below.
-  if (ingredient.offers.length === 0) {
-    return null;
-  }
-
   return (
     <section
       aria-label="Datos del ingrediente"
@@ -41,6 +37,9 @@ export function IngredientSummary({ ingredient }: IngredientSummaryProps) {
         src={ingredient.imageUrl}
       />
       <dl className="flex min-w-0 grow flex-col gap-x-12 gap-y-3 sm:flex-row">
+        <Field label="Categoría">
+          {INGREDIENT_CATEGORY_LABELS[ingredient.category]}
+        </Field>
         <Field label="Mejor precio">
           {cheapest ? (
             <>

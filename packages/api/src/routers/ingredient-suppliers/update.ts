@@ -1,12 +1,11 @@
 import { ingredientSupplier } from "@suni/db/schema/ingredient-suppliers";
+import { ingredient } from "@suni/db/schema/ingredients";
 import { ingredientSupplierUpdateSchema } from "@suni/db/validation/ingredient-suppliers";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { toBasePrice } from "@suni/db/validation/units";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { adminProcedure } from "../../index";
-import {
-  activeIngredientIdsSql,
-  activeSupplierIdsSql,
-} from "../../util/status";
+import { activeSupplierIdsSql } from "../../util/status";
 
 export const update = adminProcedure
   .route({ method: "PATCH", path: "/{id}" })
@@ -14,15 +13,19 @@ export const update = adminProcedure
   .handler(async ({ input, context, errors }) => {
     const [updated] = await context.db
       .update(ingredientSupplier)
-      .set({ price: input.price, modifiedBy: context.userId })
+      .set({
+        price: sql`case when ${ingredient.unit} = 'piece'
+          then ${toBasePrice(input.price, "piece")}::numeric
+          else ${toBasePrice(input.price, "g")}::numeric end`,
+        modifiedBy: context.userId,
+      })
+      .from(ingredient)
       .where(
         and(
           eq(ingredientSupplier.id, input.id),
           isNull(ingredientSupplier.archived),
-          inArray(
-            ingredientSupplier.ingredientId,
-            activeIngredientIdsSql(context.db)
-          ),
+          eq(ingredientSupplier.ingredientId, ingredient.id),
+          isNull(ingredient.archived),
           inArray(
             ingredientSupplier.supplierId,
             activeSupplierIdsSql(context.db)

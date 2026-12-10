@@ -19,13 +19,16 @@ import { useListSuppliers } from "@/hooks/use-suppliers";
 type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];
 
 // The page already knows the ingredient, so the form only asks for supplier and price.
-const offerFormSchema = ingredientSupplierSchema.omit({ ingredientId: true });
+const offerFormSchema = ingredientSupplierSchema.omit({
+  ingredientId: true,
+  expectedUnit: true,
+});
 
 const PRICE_INPUT_PATTERN = /^\d{0,10}(?:[.,]\d{0,2})?$/u;
 
 type OfferFormValues = Omit<
   AppRouterInputs["ingredientSuppliers"]["create"],
-  "ingredientId"
+  "ingredientId" | "expectedUnit"
 >;
 
 function availableSuppliers(
@@ -98,6 +101,7 @@ export function IngredientOfferForm({
   const create = useCreateIngredientSupplier();
   const update = useUpdateIngredientSupplier();
   const suppliers = useListSuppliers({ status: "active" });
+  const expectedUnit = ingredient.unit;
   const submitting = create.isPending || update.isPending;
 
   const supplierOptions = offer
@@ -106,14 +110,13 @@ export function IngredientOfferForm({
 
   const defaultValues: OfferFormValues = {
     supplierId: offer?.supplierId ?? "",
-    price: offer?.price ? fromBasePrice(offer.price) : "",
+    price: offer?.price ? fromBasePrice(offer.price, expectedUnit) : "",
   };
 
   const form = useAppForm({
     defaultValues,
     validationLogic: revalidateLogic(),
     validators: { onDynamic: offerFormSchema },
-    // The API converts kg/L to g/ml, so it must receive the raw form values.
     onSubmit: ({ value }) => {
       if (offer) {
         update.mutate(
@@ -124,7 +127,10 @@ export function IngredientOfferForm({
         return;
       }
 
-      create.mutate({ ingredientId: ingredient.id, ...value }, { onSuccess });
+      create.mutate(
+        { ingredientId: ingredient.id, expectedUnit, ...value },
+        { onSuccess }
+      );
     },
   });
 
@@ -153,7 +159,7 @@ export function IngredientOfferForm({
             <field.TextField
               hint="Déjalo vacío si todavía no tienes el precio."
               inputMode="decimal"
-              label={`Precio por ${DISPLAY_UNITS[ingredient.unit]} (MXN)`}
+              label={`Precio por ${DISPLAY_UNITS[expectedUnit]} (MXN)`}
               transform={(value) =>
                 PRICE_INPUT_PATTERN.test(value)
                   ? value

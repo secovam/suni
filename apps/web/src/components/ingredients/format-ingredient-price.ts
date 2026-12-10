@@ -11,6 +11,7 @@ const quantityFormat = new Intl.NumberFormat("es-MX", {
 });
 
 // Prices and quantities are stored per g or ml and shown per kg or L.
+// Pieces use the same unit for storage and display.
 export function formatIngredientPrice({
   price,
   unit,
@@ -20,11 +21,11 @@ export function formatIngredientPrice({
 }) {
   return price === null
     ? "Sin precio"
-    : `${formatMxn(fromBasePrice(price))} MXN / ${DISPLAY_UNITS[unit]}`;
+    : `${formatMxn(fromBasePrice(price, unit))} MXN / ${DISPLAY_UNITS[unit]}`;
 }
 
 export function formatIngredientQuantity(quantity: string, unit: Unit) {
-  return `${quantityFormat.format(Number(fromBaseQuantity(quantity)))} ${DISPLAY_UNITS[unit]}`;
+  return `${quantityFormat.format(Number(fromBaseQuantity(quantity, unit)))} ${DISPLAY_UNITS[unit]}`;
 }
 
 // Stored prices always carry six decimals, so comparing them as integers is exact.

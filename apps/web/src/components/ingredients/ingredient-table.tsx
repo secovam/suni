@@ -1,5 +1,8 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
-import { INGREDIENT_UNIT_LABELS } from "@suni/db/schema/ingredient-enums";
+import {
+  INGREDIENT_CATEGORY_LABELS,
+  INGREDIENT_UNIT_LABELS,
+} from "@suni/db/schema/ingredient-enums";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import {
@@ -190,6 +193,9 @@ export function IngredientTable({
                           <Badge variant="secondary">Archivado</Badge>
                         ) : null}
                       </div>
+                      <span className="text-muted-foreground text-xs">
+                        {INGREDIENT_CATEGORY_LABELS[ingredient.category]}
+                      </span>
                       <span className="text-muted-foreground text-xs sm:hidden">
                         {supplierCount(ingredient.offers.length)}
                       </span>
