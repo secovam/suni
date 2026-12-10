@@ -12,7 +12,7 @@ function RouteComponent() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        description="Agrega las partidas. El sistema las agrupa por proveedor."
+        description="Elige ingredientes del catálogo. Se genera una orden por proveedor."
         icon={ClipboardList}
         title="Nueva compra"
       />

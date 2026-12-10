@@ -15,14 +15,13 @@ export const create = adminProcedure
   .input(ingredientSupplierSchema)
   .handler(({ input, context, errors }) =>
     context.db.transaction(async (tx) => {
+      const { ingredientId, supplierId, expectedUnit, price } = input;
+
       const [parentIngredient] = await tx
         .select({ unit: ingredient.unit })
         .from(ingredient)
         .where(
-          and(
-            eq(ingredient.id, input.ingredientId),
-            isNull(ingredient.archived)
-          )
+          and(eq(ingredient.id, ingredientId), isNull(ingredient.archived))
         )
         .for("share");
 
@@ -32,12 +31,17 @@ export const create = adminProcedure
         });
       }
 
+      if (parentIngredient.unit !== expectedUnit) {
+        throw new ORPCError("CONFLICT", {
+          message:
+            "Cambió la unidad del ingrediente. Vuelve a abrir el formulario y revisa el precio.",
+        });
+      }
+
       const [parentSupplier] = await tx
         .select({ id: supplier.id })
         .from(supplier)
-        .where(
-          and(eq(supplier.id, input.supplierId), isNull(supplier.archived))
-        )
+        .where(and(eq(supplier.id, supplierId), isNull(supplier.archived)))
         .for("share");
 
       if (!parentSupplier) {
@@ -49,8 +53,9 @@ export const create = adminProcedure
       const [created] = await tx
         .insert(ingredientSupplier)
         .values({
-          ...input,
-          price: toBasePrice(input.price, parentIngredient.unit),
+          ingredientId,
+          supplierId,
+          price: toBasePrice(price, expectedUnit),
           modifiedBy: context.userId,
         })
         .onConflictDoNothing()

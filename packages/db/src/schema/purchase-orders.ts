@@ -2,6 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { sql } from "drizzle-orm";
 import {
   check,
+  foreignKey,
   index,
   numeric,
   pgEnum,
@@ -98,6 +99,8 @@ export const purchaseOrder = pgTable(
       table.purchaseId,
       table.supplierId
     ),
+    // Target of the item's composite key that pins its purchase_id.
+    unique("purchase_order_id_purchase_unique").on(table.id, table.purchaseId),
     index("purchase_order_supplier_id_idx").on(table.supplierId),
   ]
 );
@@ -111,6 +114,9 @@ export const purchaseOrderItem = pgTable(
     purchaseOrderId: text("purchase_order_id")
       .notNull()
       .references(() => purchaseOrder.id),
+    purchaseId: text("purchase_id")
+      .notNull()
+      .references(() => purchase.id),
     offerId: text("offer_id")
       .notNull()
       .references(() => ingredientSupplier.id),
@@ -118,6 +124,7 @@ export const purchaseOrderItem = pgTable(
       () => ingredientPresentation.id
     ),
     presentationLabel: text("presentation_label").notNull().default(""),
+    ingredientId: text("ingredient_id").notNull(),
     ingredientName: text("ingredient_name").notNull(),
     unit: ingredientUnit("unit").notNull(),
     quantity: numeric("quantity", { precision: 14, scale: 3 }).notNull(),
@@ -134,6 +141,22 @@ export const purchaseOrderItem = pgTable(
     ),
     index("purchase_order_item_presentation_idx").on(table.presentationId),
     index("purchase_order_item_offer_id_idx").on(table.offerId),
+    // An ingredient is bought from one supplier per purchase. The composite
+    // keys below keep purchase_id and ingredient_id equal to their sources.
+    unique("purchase_order_item_purchase_ingredient_unique").on(
+      table.purchaseId,
+      table.ingredientId
+    ),
+    foreignKey({
+      name: "purchase_order_item_order_purchase_fk",
+      columns: [table.purchaseOrderId, table.purchaseId],
+      foreignColumns: [purchaseOrder.id, purchaseOrder.purchaseId],
+    }),
+    foreignKey({
+      name: "purchase_order_item_offer_ingredient_fk",
+      columns: [table.offerId, table.ingredientId],
+      foreignColumns: [ingredientSupplier.id, ingredientSupplier.ingredientId],
+    }),
     check("purchase_order_item_quantity_positive", sql`${table.quantity} > 0`),
     check(
       "purchase_order_item_price_nonnegative",

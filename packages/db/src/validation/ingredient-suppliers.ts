@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { INGREDIENT_UNITS } from "../schema/ingredient-enums";
 import { ID_LENGTH } from "./ids";
 import { ingredientIdSchema } from "./ingredients";
 import { supplierIdSchema } from "./suppliers";
@@ -12,6 +13,7 @@ export const ingredientSupplierIdSchema = z.object({
 export const ingredientSupplierSchema = z.object({
   ingredientId: ingredientIdSchema.shape.id,
   supplierId: supplierIdSchema.shape.id,
+  expectedUnit: z.enum(INGREDIENT_UNITS),
   price: pricePerUnitField,
 });
 

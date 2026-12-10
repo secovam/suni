@@ -52,14 +52,14 @@ export const NAV_ENTRIES: NavEntry[] = [
         icon: Package,
         adminOnly: true,
       },
+      {
+        to: "/purchases",
+        label: "Órdenes de compra",
+        icon: ClipboardList,
+        adminOnly: true,
+      },
       { to: "/suppliers", label: "Proveedores", icon: Truck },
     ],
-  },
-  {
-    to: "/purchases",
-    label: "Órdenes de compra",
-    icon: ClipboardList,
-    adminOnly: true,
   },
   { to: "/users", label: "Usuarios", icon: Users, adminOnly: true },
   {
