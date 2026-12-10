@@ -115,11 +115,11 @@ export function ProductTable({ products, ...status }: ProductTableProps) {
         // Stale rows stay visible while the new filter loads; block pointer and keyboard on them.
         inert={query.isPlaceholderData}
       >
-        <Table aria-label="Productes">
+        <Table aria-label="Productos">
           <TableHeader>
             <TableRow>
               <TableHead scope="col">
-                <span className="ml-2">Producte</span>
+                <span className="ml-2">Productos</span>
               </TableHead>
               <TableHead className="w-12" scope="col">
                 <span className="sr-only">Acciones</span>
