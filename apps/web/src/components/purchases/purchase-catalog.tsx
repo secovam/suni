@@ -1,7 +1,4 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
-import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
-import { purchaseLineKey } from "@suni/db/validation/purchase-orders";
-import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import { Input } from "@suni/ui/components/input";
 import { Label } from "@suni/ui/components/label";
@@ -11,6 +8,7 @@ import {
   SheetClose,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -23,101 +21,110 @@ import { formatIngredientPrice } from "@/components/ingredients/format-ingredien
 import { IngredientImage } from "@/components/ingredients/ingredient-image";
 import { matchingName } from "@/components/shared/filters";
 
+import { purchaseItemCount } from "./purchase-display";
 import { PurchasePresentationSelect } from "./purchase-presentation-select";
 
 type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];
 
-interface PurchaseOfferCardProps {
+interface PurchaseOfferRowProps {
   offer: Offer;
-  selected: ReadonlySet<string>;
+  selectedPresentation: string | undefined;
+  /** Supplier of another line that already orders this ingredient. */
+  takenFrom: string | undefined;
   disabled: boolean;
-  onAdd: (presentationId: string | null) => void;
+  onAdd: (presentationId: string) => void;
+  onRemove: () => void;
 }
 
-function PurchaseOfferCard({
+function PurchaseOfferRow({
   offer,
-  selected,
+  selectedPresentation,
+  takenFrom,
   disabled,
   onAdd,
-}: PurchaseOfferCardProps) {
+  onRemove,
+}: PurchaseOfferRowProps) {
   const { ingredient, supplier } = offer;
   const [choice, setChoice] = useState("");
+  const selected = selectedPresentation !== undefined;
 
-  const presentation = ingredient.presentations.find(({ id }) => id === choice);
-  const presentationId = presentation?.id ?? null;
-
-  const alreadyAdded = selected.has(
-    purchaseLineKey({ offerId: offer.id, presentationId })
+  const presentation = ingredient.presentations.find(
+    ({ id }) => id === (selectedPresentation ?? choice)
   );
 
-  const unit = presentation ? "piece" : ingredient.unit;
+  const takenId = `purchase-offer-taken-${offer.id}`;
 
   return (
-    <article className="bg-card hover:border-primary/30 flex h-full flex-col overflow-hidden rounded-xl border transition-colors">
+    <li
+      className={`flex items-center gap-3 rounded-lg px-2 py-3 transition-colors ${selected ? "bg-primary/5" : ""}`}
+    >
       <IngredientImage
         alt=""
-        className="h-28 w-full rounded-none"
+        className="size-11 rounded-md"
         src={ingredient.imageUrl}
       />
-      <div className="flex grow flex-col gap-2 p-3">
-        <div>
-          <h3 className="text-primary line-clamp-2 font-semibold wrap-break-word">
-            {ingredient.name}
-          </h3>
-          <p className="text-muted-foreground text-sm break-words">
-            {supplier.name}
-          </p>
-        </div>
-        {ingredient.presentations.length > 0 ? (
+      <div className="min-w-0 grow">
+        <p className="truncate text-sm font-medium">{ingredient.name}</p>
+        <p className="text-muted-foreground truncate text-sm">
+          {supplier.name}
+        </p>
+        <p className="mt-0.5 text-xs font-medium tabular-nums">
+          {formatIngredientPrice({
+            price: presentation?.price ?? offer.price,
+            unit: presentation ? "piece" : ingredient.unit,
+          })}
+        </p>
+        {!selected &&
+        takenFrom === undefined &&
+        ingredient.presentations.length > 0 ? (
           <PurchasePresentationSelect
             supply={offer}
-            value={presentationId ?? ""}
-            selected={selected}
+            value={presentation?.id ?? ""}
             disabled={disabled}
             onChange={setChoice}
           />
         ) : null}
-        <div className="mt-auto flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold tabular-nums">
-            {formatIngredientPrice({
-              price: presentation?.price ?? offer.price,
-              unit,
-            })}
-          </span>
-          <Badge variant="secondary">{DISPLAY_UNITS[unit]}</Badge>
-        </div>
-        <Button
-          aria-label={
-            alreadyAdded
-              ? `${ingredient.name} de ${supplier.name} en la orden`
-              : `Agregar ${ingredient.name} de ${supplier.name} a la orden`
-          }
-          disabled={alreadyAdded || disabled}
-          onClick={() => onAdd(presentationId)}
-          size="sm"
-          type="button"
-          variant={alreadyAdded ? "secondary" : "outline"}
-        >
-          {alreadyAdded ? <Check aria-hidden /> : <Plus aria-hidden />}
-          {alreadyAdded ? "En la orden" : "Agregar a la orden"}
-        </Button>
+        {takenFrom === undefined ? null : (
+          <p className="text-muted-foreground mt-1 text-xs" id={takenId}>
+            En la orden con {takenFrom}
+          </p>
+        )}
       </div>
-    </article>
+      <Button
+        aria-label={`${selected ? "Quitar" : "Agregar"} ${ingredient.name} de ${supplier.name}`}
+        aria-describedby={takenFrom === undefined ? undefined : takenId}
+        aria-pressed={selected}
+        className="shrink-0"
+        disabled={!selected && (disabled || takenFrom !== undefined)}
+        onClick={() => (selected ? onRemove() : onAdd(presentation?.id ?? ""))}
+        size="sm"
+        type="button"
+        variant={selected ? "secondary" : "outline"}
+      >
+        {selected ? <Check aria-hidden /> : <Plus aria-hidden />}
+        {selected ? "Agregado" : "Agregar"}
+      </Button>
+    </li>
   );
 }
 
 interface PurchaseCatalogProps {
   query: UseQueryResult<Offer[], unknown>;
-  selected: ReadonlySet<string>;
+  selected: ReadonlyMap<string, string>;
+  /** Ingredient ids in the order, mapped to the supplier of their line. */
+  taken: ReadonlyMap<string, string>;
   disabled: boolean;
-  onAdd: (offer: Offer, presentationId: string | null) => void;
+  onAdd: (offer: Offer, presentationId: string) => void;
+  onRemove: (offer: Offer) => void;
 }
 
 function PurchaseCatalog({
   query,
   selected,
+  taken,
   disabled,
   onAdd,
+  onRemove,
 }: PurchaseCatalogProps) {
   const offers = query.data ?? [];
   const [name, setName] = useState("");
@@ -139,15 +146,12 @@ function PurchaseCatalog({
 
   return (
     <section
-      aria-labelledby="purchase-catalog-heading"
-      className="min-w-0 space-y-3"
+      aria-label="Ingredientes disponibles"
+      className="min-w-0 space-y-3 pt-4"
     >
-      <h2 className="text-base font-semibold" id="purchase-catalog-heading">
-        Ingredientes disponibles
-      </h2>
-      <div className="bg-card grid gap-3 rounded-xl border p-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="purchase-catalog-name">Nombre de la sustancia</Label>
+          <Label htmlFor="purchase-catalog-name">Ingrediente</Label>
           <Input
             id="purchase-catalog-name"
             onChange={(event) => setName(event.target.value)}
@@ -197,29 +201,43 @@ function PurchaseCatalog({
             : "No se encontraron ingredientes con estos filtros."}
         </p>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+      <ul className="space-y-1">
         {filtered.map((offer) => (
-          <PurchaseOfferCard
+          <PurchaseOfferRow
             disabled={disabled}
             key={offer.id}
             offer={offer}
-            onAdd={(presentationId) => onAdd(offer, presentationId)}
-            selected={selected}
+            onAdd={(id) => onAdd(offer, id)}
+            onRemove={() => onRemove(offer)}
+            selectedPresentation={selected.get(offer.id)}
+            takenFrom={
+              selected.has(offer.id) ? undefined : taken.get(offer.ingredientId)
+            }
           />
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
+interface PurchaseCatalogSheetProps extends PurchaseCatalogProps {
+  saving: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 export function PurchaseCatalogSheet({
   saving,
+  open,
+  onOpenChange,
   ...catalog
-}: PurchaseCatalogProps & { saving: boolean }) {
+}: PurchaseCatalogSheetProps) {
   return (
-    <Sheet>
+    <Sheet onOpenChange={onOpenChange} open={open}>
       <SheetTrigger
-        render={<Button disabled={saving} size="sm" type="button" />}
+        render={
+          <Button disabled={saving} size="sm" type="button" variant="outline" />
+        }
       >
         <Plus aria-hidden /> Agregar ingredientes
       </SheetTrigger>
@@ -250,6 +268,17 @@ export function PurchaseCatalogSheet({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
           <PurchaseCatalog {...catalog} />
+        </div>
+        <div className="border-t">
+          <SheetFooter className="flex-row items-center justify-between">
+            <output
+              aria-live="polite"
+              className="text-muted-foreground text-sm"
+            >
+              {purchaseItemCount(catalog.selected.size)} en la orden
+            </output>
+            <SheetClose render={<Button type="button" />}>Listo</SheetClose>
+          </SheetFooter>
         </div>
       </SheetContent>
     </Sheet>

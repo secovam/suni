@@ -1,13 +1,11 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { presentationLabel } from "@suni/db/validation/ingredient-presentations";
-import { purchaseLineKey } from "@suni/db/validation/purchase-orders";
 
 type Supply = AppRouterOutputs["ingredientSuppliers"]["list"][number];
 
 interface PurchasePresentationSelectProps {
   supply: Supply;
   value: string;
-  selected: ReadonlySet<string>;
   disabled: boolean;
   unavailableLabel?: string;
   onChange: (value: string) => void;
@@ -16,12 +14,11 @@ interface PurchasePresentationSelectProps {
 export function PurchasePresentationSelect({
   supply,
   value,
-  selected,
   disabled,
   unavailableLabel,
   onChange,
 }: PurchasePresentationSelectProps) {
-  const { id: offerId, ingredient } = supply;
+  const { ingredient } = supply;
 
   return (
     <select
@@ -31,25 +28,14 @@ export function PurchasePresentationSelect({
       onChange={(event) => onChange(event.target.value)}
       value={value}
     >
-      <option disabled={value !== "" && selected.has(offerId)} value="">
-        Base
-      </option>
+      <option value="">Base</option>
       {unavailableLabel ? (
         <option disabled value={value}>
           {unavailableLabel} (no disponible)
         </option>
       ) : null}
       {ingredient.presentations.map((presentation) => (
-        <option
-          disabled={
-            value !== presentation.id &&
-            selected.has(
-              purchaseLineKey({ offerId, presentationId: presentation.id })
-            )
-          }
-          key={presentation.id}
-          value={presentation.id}
-        >
+        <option key={presentation.id} value={presentation.id}>
           {presentationLabel(presentation, ingredient.unit)}
         </option>
       ))}

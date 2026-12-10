@@ -1,4 +1,3 @@
-import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
@@ -80,15 +79,16 @@ function RouteComponent() {
             </>
           ) : undefined
         }
-        description={
-          isArchived ? (
-            <Badge variant="secondary">Archivado</Badge>
-          ) : (
-            `Se compra por ${DISPLAY_UNITS[ingredient.unit]}`
-          )
-        }
+        description={null}
         icon={FlaskConical}
         title={ingredient.name}
+        titleBadge={
+          isArchived ? (
+            <Badge className="shrink-0" variant="secondary">
+              Archivado
+            </Badge>
+          ) : null
+        }
       />
       <IngredientSummary ingredient={ingredient} />
       <IngredientPresentations
