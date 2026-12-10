@@ -11,7 +11,7 @@ export function useListProducts(params: AppRouterInputs["products"]["list"]) {
 export function useCreateProduct() {
   return useMutation(
     orpc.products.create.mutationOptions({
-      onSuccess: () => toast.success("Producte creado"),
+      onSuccess: () => toast.success("Producto creado"),
       onError: (error) => toast.error(error.message),
     })
   );
@@ -28,7 +28,7 @@ export function useGetProduct(id: string) {
 export function useUpdateProduct() {
   return useMutation(
     orpc.products.update.mutationOptions({
-      onSuccess: () => toast.success("Producte actualizado"),
+      onSuccess: () => toast.success("Producto actualizado"),
       onError: (error) => toast.error(error.message),
     })
   );
@@ -39,7 +39,7 @@ export function useSetProductArchived() {
     orpc.products.setArchived.mutationOptions({
       onSuccess: (_data, { archived }) =>
         toast.success(
-          archived ? "Producte archivado" : "Producte desarchivado"
+          archived ? "Producto archivado" : "Producto desarchivado"
         ),
       onError: (error) => toast.error(error.message),
     })
