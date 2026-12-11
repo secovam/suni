@@ -10,6 +10,7 @@ import {
 import { branch } from "./schema/branches";
 import { contact } from "./schema/contacts";
 import { customer } from "./schema/customers";
+import { ingredientPresentation } from "./schema/ingredient-presentations";
 import { ingredientSupplier } from "./schema/ingredient-suppliers";
 import { ingredient } from "./schema/ingredients";
 import {
@@ -69,9 +70,13 @@ const contactRelations = defineRelationsPart(
 );
 
 const ingredientRelations = defineRelationsPart(
-  { ingredient, ingredientSupplier, supplier },
+  { ingredient, ingredientPresentation, ingredientSupplier, supplier },
   (r) => ({
     ingredient: {
+      presentations: r.many.ingredientPresentation({
+        from: r.ingredient.id,
+        to: r.ingredientPresentation.ingredientId,
+      }),
       offers: r.many.ingredientSupplier({
         from: r.ingredient.id,
         to: r.ingredientSupplier.ingredientId,
@@ -165,6 +170,7 @@ export const relations = {
     branch,
     contact,
     ingredient,
+    ingredientPresentation,
     ingredientSupplier,
     purchase,
     purchaseOrder,

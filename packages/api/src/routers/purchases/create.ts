@@ -19,7 +19,7 @@ export const create = adminProcedure
         modifiedBy: context.userId,
       });
 
-      await writeOrders(tx, id, items);
+      await writeOrders(tx, id, items, fields.status);
 
       return { id };
     })

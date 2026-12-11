@@ -90,7 +90,7 @@ export function TextField({
     "value" | "onChange" | "type" | "prefix"
   > & {
     transform?: (value: string) => string;
-    type?: "text" | "email";
+    type?: "text" | "email" | "number";
     /** Short text shown inside the field, such as a currency or unit. */
     prefix?: string;
     suffix?: string;

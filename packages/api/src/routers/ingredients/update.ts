@@ -63,7 +63,7 @@ export const update = adminProcedure
     if (current && current.unit !== fields.unit) {
       throw new ORPCError("CONFLICT", {
         message:
-          "No se puede cambiar la unidad: el ingrediente ya tiene proveedores o compras",
+          "No se puede cambiar la unidad: el ingrediente ya tiene proveedores, presentaciones o compras",
       });
     }
 

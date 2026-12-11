@@ -1,11 +1,7 @@
 import { PURCHASE_NOTES_MAX_LENGTH } from "@suni/db/validation/purchase-orders";
 import { Button } from "@suni/ui/components/button";
 
-import {
-  estimatePurchaseTotal,
-  purchaseAmount,
-  purchaseItemCount,
-} from "./purchase-display";
+import { purchaseAmount, purchaseItemCount } from "./purchase-display";
 import type {
   PurchaseFormApi,
   PurchaseItem,
@@ -55,6 +51,7 @@ function PurchaseFormActions({
 /** The side card on wide screens, plus a sticky total and actions on phones. */
 interface PurchaseSummaryProps {
   form: PurchaseFormApi;
+  estimate: (items: PurchaseItem[]) => string | null;
   saving: boolean;
   onSubmit: (status: SaveStatus) => void;
   supplierCount: (items: PurchaseItem[]) => number;
@@ -62,6 +59,7 @@ interface PurchaseSummaryProps {
 
 export function PurchaseSummary({
   form,
+  estimate,
   saving,
   onSubmit,
   supplierCount,
@@ -104,7 +102,7 @@ export function PurchaseSummary({
               <p className="flex items-baseline justify-between gap-3">
                 <span className="text-sm font-medium">Total estimado</span>
                 <span className="text-xl font-semibold tabular-nums">
-                  {purchaseAmount(estimatePurchaseTotal(items))}
+                  {purchaseAmount(estimate(items))}
                 </span>
               </p>
               <p className="text-muted-foreground text-sm text-pretty">
@@ -139,7 +137,7 @@ export function PurchaseSummary({
                   </span>
                 </p>
                 <span className="text-lg font-semibold tabular-nums">
-                  {purchaseAmount(estimatePurchaseTotal(items))}
+                  {purchaseAmount(estimate(items))}
                 </span>
               </div>
               <PurchaseFormActions

@@ -10,7 +10,19 @@ export const get = protectedProcedure
   .handler(async ({ input, context, errors }) => {
     const found = await context.db.query.ingredient.findFirst({
       where: { id: input.id },
-      with: withActiveOffers,
+      with: {
+        ...withActiveOffers,
+        presentations: {
+          columns: {
+            id: true,
+            name: true,
+            content: true,
+            price: true,
+            archived: true,
+          },
+          orderBy: { name: "asc" },
+        },
+      },
       extras: { unitLocked: (table) => unitLockedSql(table.id) },
     });
 

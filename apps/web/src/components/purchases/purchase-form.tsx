@@ -2,8 +2,9 @@ import type { AppRouterOutputs } from "@suni/api/routers/index";
 import {
   PURCHASE_MAX_ITEMS,
   purchaseSaveSchema,
+  purchaseLineKey,
 } from "@suni/db/validation/purchase-orders";
-import { fromBasePrice, fromBaseQuantity } from "@suni/db/validation/units";
+import { fromBaseQuantity } from "@suni/db/validation/units";
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import { useNavigate } from "@tanstack/react-router";
@@ -16,6 +17,7 @@ import { useCreatePurchase, useUpdatePurchase } from "@/hooks/use-purchases";
 import type { LineInfo } from "./group-by-supplier";
 import { groupBySupplier } from "./group-by-supplier";
 import { PurchaseCatalogSheet } from "./purchase-catalog";
+import { estimatePurchaseTotal } from "./purchase-display";
 import type {
   PurchaseInput,
   PurchaseItem,
@@ -56,11 +58,13 @@ function preparePurchaseDraft(draft?: Purchase) {
       order.items.map(
         (item) =>
           [
-            item.offerId,
+            purchaseLineKey(item),
             {
               ingredientId: item.ingredientId,
               name: item.ingredientName,
               unit: item.unit,
+              price: item.unitPrice,
+              presentationLabel: item.presentationLabel,
               imageUrl: "",
               supplier: { id: order.supplierId, name: order.supplierName },
             },
@@ -74,10 +78,10 @@ function preparePurchaseDraft(draft?: Purchase) {
         status: "draft",
         notes: draft.notes,
         items: draft.orders.flatMap((order) =>
-          order.items.map(({ offerId, quantity, unitPrice, unit }) => ({
+          order.items.map(({ offerId, quantity, presentationId, unit }) => ({
             offerId,
             quantity: fromBaseQuantity(quantity, unit),
-            unitPrice: unitPrice === null ? "" : fromBasePrice(unitPrice, unit),
+            presentationId: presentationId ?? "",
           }))
         ),
       }
@@ -94,28 +98,60 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
   const catalog = useListIngredientSuppliers({ status: "active" });
   const [catalogOpen, setCatalogOpen] = useState(false);
 
-  const byId = new Map<string, LineInfo>(
-    (catalog.data ?? []).map(({ id, ingredient, supplier }) => [
-      id,
-      {
-        ingredientId: ingredient.id,
-        name: ingredient.name,
-        unit: ingredient.unit,
-        imageUrl: ingredient.imageUrl,
-        supplier: { id: supplier.id, name: supplier.name },
-      },
-    ])
-  );
-
+  const byId = new Map((catalog.data ?? []).map((offer) => [offer.id, offer]));
   const { snapshots, defaultValues } = preparePurchaseDraft(draft);
 
-  function lookup(offerId: string) {
-    return byId.get(offerId) ?? snapshots.get(offerId);
+  function lookup(item: PurchaseItem): LineInfo | undefined {
+    const supply = byId.get(item.offerId);
+    const snapshot = snapshots.get(purchaseLineKey(item));
+
+    if (!supply) {
+      return snapshot;
+    }
+
+    const { ingredient, supplier } = supply;
+
+    const presentation = ingredient.presentations.find(
+      ({ id }) => id === item.presentationId
+    );
+
+    const live = {
+      ingredientId: ingredient.id,
+      name: ingredient.name,
+      imageUrl: ingredient.imageUrl,
+      supplier,
+      supply,
+    };
+
+    if (item.presentationId && !presentation) {
+      return {
+        ...live,
+        unit: "piece",
+        price: snapshot?.price ?? null,
+        presentationLabel: snapshot?.presentationLabel ?? "Presentación",
+      };
+    }
+
+    return {
+      ...live,
+      unit: presentation ? "piece" : ingredient.unit,
+      price: presentation?.price ?? supply.price,
+      presentationLabel: "",
+    };
   }
 
   function supplierCount(items: PurchaseItem[]) {
-    return new Set(items.map(({ offerId }) => lookup(offerId)?.supplier.id))
-      .size;
+    return new Set(
+      items.flatMap((item) => {
+        const line = lookup(item);
+
+        return line ? [line.supplier.id] : [];
+      })
+    ).size;
+  }
+
+  function estimate(items: PurchaseItem[]) {
+    return estimatePurchaseTotal(items, lookup);
   }
 
   function onSuccess({ id }: { id: string }) {
@@ -175,11 +211,17 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
       <form.Field name="items" mode="array">
         {(lines) => {
           const items = lines.state.value;
-          const selected = new Set(items.map(({ offerId }) => offerId));
+
+          const selected = new Map(
+            items.map(({ offerId, presentationId }) => [
+              offerId,
+              presentationId ?? "",
+            ])
+          );
 
           const taken = new Map(
-            items.flatMap(({ offerId }) => {
-              const info = lookup(offerId);
+            items.flatMap((item) => {
+              const info = lookup(item);
 
               return info
                 ? [[info.ingredientId, info.supplier.name] as const]
@@ -212,14 +254,11 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                   }
                   open={catalogOpen}
                   saving={saving}
-                  onAdd={(offer) =>
+                  onAdd={(offer, presentationId) =>
                     lines.pushValue({
                       offerId: offer.id,
                       quantity: "1",
-                      unitPrice:
-                        offer.price === null
-                          ? ""
-                          : fromBasePrice(offer.price, offer.ingredient.unit),
+                      presentationId,
                     })
                   }
                   query={catalog}
@@ -234,6 +273,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                   <PurchaseLineHeader />
                   {groupBySupplier(items, lookup).map((group) => (
                     <PurchaseLineGroup
+                      estimate={estimate}
                       form={form}
                       group={group}
                       key={group.id}
@@ -248,6 +288,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
         }}
       </form.Field>
       <PurchaseSummary
+        estimate={estimate}
         form={form}
         onSubmit={submit}
         saving={saving}

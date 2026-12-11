@@ -22,28 +22,36 @@ import { IngredientImage } from "@/components/ingredients/ingredient-image";
 import { matchingName } from "@/components/shared/filters";
 
 import { purchaseItemCount } from "./purchase-display";
+import { PurchasePresentationSelect } from "./purchase-presentation-select";
 
 type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];
 
 interface PurchaseOfferRowProps {
   offer: Offer;
-  selected: boolean;
+  selectedPresentation: string | undefined;
   /** Supplier of another line that already orders this ingredient. */
   takenFrom: string | undefined;
   disabled: boolean;
-  onAdd: () => void;
+  onAdd: (presentationId: string) => void;
   onRemove: () => void;
 }
 
 function PurchaseOfferRow({
   offer,
-  selected,
+  selectedPresentation,
   takenFrom,
   disabled,
   onAdd,
   onRemove,
 }: PurchaseOfferRowProps) {
   const { ingredient, supplier } = offer;
+  const [choice, setChoice] = useState("");
+  const selected = selectedPresentation !== undefined;
+
+  const presentation = ingredient.presentations.find(
+    ({ id }) => id === (selectedPresentation ?? choice)
+  );
+
   const takenId = `purchase-offer-taken-${offer.id}`;
 
   return (
@@ -62,10 +70,20 @@ function PurchaseOfferRow({
         </p>
         <p className="mt-0.5 text-xs font-medium tabular-nums">
           {formatIngredientPrice({
-            price: offer.price,
-            unit: ingredient.unit,
+            price: presentation?.price ?? offer.price,
+            unit: presentation ? "piece" : ingredient.unit,
           })}
         </p>
+        {!selected &&
+        takenFrom === undefined &&
+        ingredient.presentations.length > 0 ? (
+          <PurchasePresentationSelect
+            supply={offer}
+            value={presentation?.id ?? ""}
+            disabled={disabled}
+            onChange={setChoice}
+          />
+        ) : null}
         {takenFrom === undefined ? null : (
           <p className="text-muted-foreground mt-1 text-xs" id={takenId}>
             En la orden con {takenFrom}
@@ -73,12 +91,12 @@ function PurchaseOfferRow({
         )}
       </div>
       <Button
-        aria-label={`Agregar ${ingredient.name} de ${supplier.name} a la orden`}
+        aria-label={`${selected ? "Quitar" : "Agregar"} ${ingredient.name} de ${supplier.name}`}
         aria-describedby={takenFrom === undefined ? undefined : takenId}
         aria-pressed={selected}
         className="shrink-0"
         disabled={!selected && (disabled || takenFrom !== undefined)}
-        onClick={selected ? onRemove : onAdd}
+        onClick={() => (selected ? onRemove() : onAdd(presentation?.id ?? ""))}
         size="sm"
         type="button"
         variant={selected ? "secondary" : "outline"}
@@ -92,11 +110,11 @@ function PurchaseOfferRow({
 
 interface PurchaseCatalogProps {
   query: UseQueryResult<Offer[], unknown>;
-  selected: ReadonlySet<string>;
+  selected: ReadonlyMap<string, string>;
   /** Ingredient ids in the order, mapped to the supplier of their line. */
   taken: ReadonlyMap<string, string>;
   disabled: boolean;
-  onAdd: (offer: Offer) => void;
+  onAdd: (offer: Offer, presentationId: string) => void;
   onRemove: (offer: Offer) => void;
 }
 
@@ -189,9 +207,9 @@ function PurchaseCatalog({
             disabled={disabled}
             key={offer.id}
             offer={offer}
-            onAdd={() => onAdd(offer)}
+            onAdd={(id) => onAdd(offer, id)}
             onRemove={() => onRemove(offer)}
-            selected={selected.has(offer.id)}
+            selectedPresentation={selected.get(offer.id)}
             takenFrom={
               selected.has(offer.id) ? undefined : taken.get(offer.ingredientId)
             }

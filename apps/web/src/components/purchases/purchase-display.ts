@@ -3,19 +3,46 @@ import {
   nextPurchaseStep,
   purchaseOrderItemSchema,
 } from "@suni/db/validation/purchase-orders";
-import { formatCents, linesCents } from "@suni/db/validation/units";
+import {
+  formatCents,
+  linesCents,
+  toBaseQuantity,
+} from "@suni/db/validation/units";
 
 import { formatMxn } from "@/utils/format-money";
+
+import type { LineInfo } from "./group-by-supplier";
+import type { PurchaseItem } from "./purchase-form-api";
 
 export function purchaseAmount(value: string | null) {
   return value === null ? "Pendiente" : formatMxn(value);
 }
 
 /** Null while any line has an invalid quantity or price. */
-export function estimatePurchaseTotal(items: unknown[]) {
+export function estimatePurchaseTotal(
+  items: PurchaseItem[],
+  lookup: (item: PurchaseItem) => LineInfo | undefined
+) {
   const parsed = purchaseOrderItemSchema.array().safeParse(items);
 
-  return parsed.success ? formatCents(linesCents(parsed.data)) : null;
+  if (!parsed.success) {
+    return null;
+  }
+
+  return formatCents(
+    linesCents(
+      parsed.data.map((item) => {
+        const line = lookup(item);
+
+        return {
+          quantity: line
+            ? toBaseQuantity(item.quantity, line.unit)
+            : item.quantity,
+          unitPrice: line?.price ?? null,
+        };
+      })
+    )
+  );
 }
 
 export function purchaseItemCount(count: number) {

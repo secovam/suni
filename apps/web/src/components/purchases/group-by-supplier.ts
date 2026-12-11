@@ -1,3 +1,4 @@
+import type { AppRouterOutputs } from "@suni/api/routers/index";
 import type { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 
 import type { PurchaseItem } from "./purchase-form-api";
@@ -7,6 +8,9 @@ export interface LineInfo {
   name: string;
   unit: keyof typeof DISPLAY_UNITS;
   imageUrl: string;
+  price: string | null;
+  presentationLabel: string;
+  supply?: AppRouterOutputs["ingredientSuppliers"]["list"][number];
   supplier: { id: string; name: string };
 }
 
@@ -14,6 +18,7 @@ export interface Line {
   index: number;
   offerId: string;
   info: LineInfo | undefined;
+  presentationId: string;
 }
 
 export interface SupplierGroup {
@@ -25,12 +30,13 @@ export interface SupplierGroup {
 /** Keeps each line's form index so fields stay bound after grouping. */
 export function groupBySupplier(
   items: PurchaseItem[],
-  lookup: (offerId: string) => LineInfo | undefined
+  lookup: (item: PurchaseItem) => LineInfo | undefined
 ): SupplierGroup[] {
   const groups = new Map<string, { name: string; lines: Line[] }>();
 
-  for (const [index, { offerId }] of items.entries()) {
-    const info = lookup(offerId);
+  for (const [index, item] of items.entries()) {
+    const { offerId, presentationId = "" } = item;
+    const info = lookup(item);
     const key = info?.supplier.id ?? "unknown";
 
     const group = groups.get(key) ?? {
@@ -38,7 +44,7 @@ export function groupBySupplier(
       lines: [],
     };
 
-    group.lines.push({ index, offerId, info });
+    group.lines.push({ index, offerId, presentationId, info });
     groups.set(key, group);
   }
 

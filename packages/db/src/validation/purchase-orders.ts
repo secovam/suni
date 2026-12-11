@@ -2,10 +2,11 @@ import { z } from "zod";
 
 import type { PurchaseStatus } from "../schema/purchase-enums";
 import { ID_LENGTH } from "./ids";
+import { ingredientPresentationArchiveSchema } from "./ingredient-presentations";
 import { ingredientSupplierIdSchema } from "./ingredient-suppliers";
 import { ingredientIdSchema } from "./ingredients";
 import { supplierIdSchema } from "./suppliers";
-import { pricePerUnitField, quantityField } from "./units";
+import { quantityField } from "./units";
 
 export const PURCHASE_MAX_ITEMS = 500;
 
@@ -44,8 +45,20 @@ export const purchaseOrderIdSchema = z.object({
 export const purchaseOrderItemSchema = z.object({
   offerId: ingredientSupplierIdSchema.shape.id,
   quantity: quantityField,
-  unitPrice: pricePerUnitField,
+  presentationId: z
+    .union([ingredientPresentationArchiveSchema.shape.id, z.literal("")])
+    .default(""),
 });
+
+export function purchaseLineKey({
+  offerId,
+  presentationId,
+}: {
+  offerId: string;
+  presentationId?: string | null;
+}) {
+  return presentationId ? `${offerId}:${presentationId}` : offerId;
+}
 
 export const purchaseSaveSchema = z
   .object({
@@ -66,25 +79,27 @@ export const purchaseSaveSchema = z
         `Máximo ${PURCHASE_MAX_ITEMS} partidas por compra`
       ),
   })
-  .superRefine(({ status, items }, context) => {
+  .superRefine(({ items }, context) => {
     const seen = new Set<string>();
 
     for (const [index, item] of items.entries()) {
-      if (seen.has(item.offerId)) {
+      const key = purchaseLineKey(item);
+
+      if (seen.has(key)) {
         context.addIssue({
           code: "custom",
           path: ["items", index, "offerId"],
-          message: "Esta oferta ya está en la compra",
+          message: "Este ingrediente y presentación ya están en la compra",
         });
       }
 
-      seen.add(item.offerId);
+      seen.add(key);
 
-      if (status === "generated" && item.unitPrice === null) {
+      if (item.presentationId && !Number.isInteger(Number(item.quantity))) {
         context.addIssue({
           code: "custom",
-          path: ["items", index, "unitPrice"],
-          message: "Indica el precio unitario para generar la orden",
+          path: ["items", index, "quantity"],
+          message: "Indica un número entero de envases",
         });
       }
     }
