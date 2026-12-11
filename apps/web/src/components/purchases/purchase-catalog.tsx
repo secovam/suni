@@ -48,6 +48,9 @@ function PurchaseOfferRow({
   const [choice, setChoice] = useState("");
   const selected = selectedPresentation !== undefined;
 
+  const showPresentation =
+    !selected && takenFrom === undefined && ingredient.presentations.length > 0;
+
   const presentation = ingredient.presentations.find(
     ({ id }) => id === (selectedPresentation ?? choice)
   );
@@ -56,45 +59,49 @@ function PurchaseOfferRow({
 
   return (
     <li
-      className={`flex items-center gap-3 rounded-lg px-2 py-3 transition-colors ${selected ? "bg-primary/5" : ""}`}
+      className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-lg px-2 py-3 transition-colors sm:grid-cols-[minmax(0,1fr)_minmax(10rem,13rem)_minmax(0,1fr)] ${selected ? "bg-primary/5" : ""}`}
     >
-      <IngredientImage
-        alt=""
-        className="size-11 rounded-md"
-        src={ingredient.imageUrl}
-      />
-      <div className="min-w-0 grow">
-        <p className="truncate text-sm font-medium">{ingredient.name}</p>
-        <p className="text-muted-foreground truncate text-sm">
-          {supplier.name}
-        </p>
-        <p className="mt-0.5 text-xs font-medium tabular-nums">
-          {formatIngredientPrice({
-            price: presentation?.price ?? offer.price,
-            unit: presentation ? "piece" : ingredient.unit,
-          })}
-        </p>
-        {!selected &&
-        takenFrom === undefined &&
-        ingredient.presentations.length > 0 ? (
+      <div
+        className={`flex min-w-0 items-center gap-3 ${showPresentation ? "" : "sm:col-span-2"}`}
+      >
+        <IngredientImage
+          alt=""
+          className="size-11 rounded-md"
+          src={ingredient.imageUrl}
+        />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium">{ingredient.name}</p>
+          <p className="text-muted-foreground truncate text-sm">
+            {supplier.name}
+          </p>
+          <p className="mt-0.5 text-xs font-medium tabular-nums">
+            {formatIngredientPrice({
+              price: presentation?.price ?? offer.price,
+              unit: presentation ? "piece" : ingredient.unit,
+            })}
+          </p>
+          {takenFrom === undefined ? null : (
+            <p className="text-muted-foreground mt-1 text-xs" id={takenId}>
+              En la orden con {takenFrom}
+            </p>
+          )}
+        </div>
+      </div>
+      {showPresentation ? (
+        <div className="col-span-2 col-start-1 row-start-2 w-full max-w-52 min-w-0 justify-self-center sm:col-span-1 sm:col-start-2 sm:row-start-1">
           <PurchasePresentationSelect
             supply={offer}
             value={presentation?.id ?? ""}
             disabled={disabled}
             onChange={setChoice}
           />
-        ) : null}
-        {takenFrom === undefined ? null : (
-          <p className="text-muted-foreground mt-1 text-xs" id={takenId}>
-            En la orden con {takenFrom}
-          </p>
-        )}
-      </div>
+        </div>
+      ) : null}
       <Button
         aria-label={`${selected ? "Quitar" : "Agregar"} ${ingredient.name} de ${supplier.name}`}
         aria-describedby={takenFrom === undefined ? undefined : takenId}
         aria-pressed={selected}
-        className="shrink-0"
+        className="col-start-2 row-start-1 justify-self-end sm:col-start-3"
         disabled={!selected && (disabled || takenFrom !== undefined)}
         onClick={() => (selected ? onRemove() : onAdd(presentation?.id ?? ""))}
         size="sm"
