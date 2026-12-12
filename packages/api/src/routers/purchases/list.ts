@@ -37,20 +37,21 @@ export const list = adminProcedure
 
     const purchases = await context.db.query.purchase.findMany({
       where: {
-        folio: folio
-          ? { ilike: `%${folio.replaceAll(/[\\%_]/gu, "\\$&")}%` }
-          : undefined,
-        AND: [
-          dateFrom ? { RAW: createdFrom(dateFrom) } : {},
-          dateTo ? { RAW: createdUntil(dateTo) } : {},
-        ],
-        orders:
-          supplierId || ingredientId
-            ? {
-                supplierId,
-                items: ingredientId ? { ingredientId } : undefined,
-              }
-            : undefined,
+        ...(folio && {
+          folio: { ilike: `%${folio.replaceAll(/[\\%_]/gu, "\\$&")}%` },
+        }),
+        ...((dateFrom || dateTo) && {
+          AND: [
+            ...(dateFrom ? [{ RAW: createdFrom(dateFrom) }] : []),
+            ...(dateTo ? [{ RAW: createdUntil(dateTo) }] : []),
+          ],
+        }),
+        ...((supplierId || ingredientId) && {
+          orders: {
+            ...(supplierId && { supplierId }),
+            ...(ingredientId && { items: { ingredientId } }),
+          },
+        }),
       },
       orderBy: { createdAt: sortOrder, id: sortOrder },
       with: {

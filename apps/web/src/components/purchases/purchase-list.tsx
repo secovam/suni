@@ -21,7 +21,10 @@ import { PurchaseStatusGroups } from "./purchase-status-groups";
 
 type Purchase = AppRouterOutputs["purchases"]["list"][number];
 
-const dateFormat = new Intl.DateTimeFormat("es-MX", { dateStyle: "medium" });
+const dateFormat = new Intl.DateTimeFormat("es-MX", {
+  dateStyle: "medium",
+  timeZone: "America/Mexico_City",
+});
 
 function PurchaseRow({
   purchase,

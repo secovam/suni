@@ -11,7 +11,10 @@ export const list = protectedProcedure
       where: {
         AND: [
           statusWhere("ingredientSupplier", input.status),
-          { ingredientId: input.ingredientId, supplierId: input.supplierId },
+          {
+            ...(input.ingredientId && { ingredientId: input.ingredientId }),
+            ...(input.supplierId && { supplierId: input.supplierId }),
+          },
         ],
       },
       columns: {

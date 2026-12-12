@@ -4,7 +4,7 @@ import {
   canCancelOrder,
   purchaseOrderIdSchema,
 } from "@suni/db/validation/purchase-orders";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { adminProcedure } from "../../index";
 
@@ -54,19 +54,21 @@ export const cancel = adminProcedure
         .set({ cancelledAt })
         .where(eq(purchaseOrder.id, id));
 
-      const remaining = await tx.query.purchaseOrder.findFirst({
-        where: { purchaseId: parent.id, cancelledAt: { isNull: true } },
-        columns: { id: true },
-      });
+      const noRemainingOrders = sql`not exists (
+        select 1 from ${purchaseOrder}
+        where ${purchaseOrder.purchaseId} = ${purchase.id}
+          and ${purchaseOrder.cancelledAt} is null
+      )`;
 
       await tx
         .update(purchase)
-        .set(
-          remaining
-            ? { modifiedBy: context.userId }
-            : { modifiedBy: context.userId, status: "cancelled", cancelledAt }
-        )
-        .where(eq(purchase.id, parent.id));
+        .set({
+          modifiedBy: context.userId,
+          status: sql`case when ${noRemainingOrders} then 'cancelled' else ${purchase.status} end`,
+          cancelledAt: sql`case when ${noRemainingOrders} then ${cancelledAt.toISOString()}::timestamp else ${purchase.cancelledAt} end`,
+        })
+        .where(eq(purchase.id, parent.id))
+        .returning({ id: purchase.id });
 
       return { id };
     })
