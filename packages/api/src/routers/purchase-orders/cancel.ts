@@ -22,7 +22,7 @@ export const cancel = adminProcedure
         .from(purchaseOrder)
         .innerJoin(purchase, eq(purchaseOrder.purchaseId, purchase.id))
         .where(eq(purchaseOrder.id, id))
-        .for("update", { of: purchase });
+        .for("update", { of: [purchase, purchaseOrder] });
 
       if (!parent) {
         throw errors.NOT_FOUND({ message: "La orden de compra no existe" });
