@@ -2,7 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { sql } from "drizzle-orm";
 
 import { ENV } from "../env";
-import { createDb } from "../index";
+import type { Database } from "../index";
 import { ingredient } from "../schema/ingredients";
 import { ingredientSchema } from "../validation/ingredients";
 
@@ -125,9 +125,7 @@ const INVENTORY = [
   },
 ] as const;
 
-export async function seedIngredients() {
-  const db = createDb({ DATABASE_URL: ENV.DATABASE_URL });
-
+export async function seedIngredients(db: Database) {
   const admin = await db.query.user.findFirst({
     columns: { id: true },
     where: { email: ENV.ADMIN_EMAIL.toLowerCase().trim(), role: "admin" },
