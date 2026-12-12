@@ -148,6 +148,14 @@ export const purchaseOrderItem = pgTable(
       columns: [table.offerId, table.ingredientId],
       foreignColumns: [ingredientSupplier.id, ingredientSupplier.ingredientId],
     }),
+    foreignKey({
+      name: "purchase_order_item_presentation_ingredient_fk",
+      columns: [table.presentationId, table.ingredientId],
+      foreignColumns: [
+        ingredientPresentation.id,
+        ingredientPresentation.ingredientId,
+      ],
+    }),
     check("purchase_order_item_quantity_positive", sql`${table.quantity} > 0`),
     check(
       "purchase_order_item_price_nonnegative",

@@ -6,6 +6,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
@@ -35,6 +36,10 @@ export const ingredientPresentation = pgTable(
     archived: timestamp("archived"),
   },
   (table) => [
+    unique("ingredient_presentation_id_ingredient_unique").on(
+      table.id,
+      table.ingredientId
+    ),
     uniqueIndex("ingredient_presentation_name_unique").on(
       table.ingredientId,
       sql`lower(${table.name})`
