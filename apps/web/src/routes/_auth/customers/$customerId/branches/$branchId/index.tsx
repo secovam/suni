@@ -15,7 +15,7 @@ import { BranchHeader } from "@/components/customers/branches/branch-header";
 import { BranchInfoContent } from "@/components/customers/branches/branch-info";
 import { branchImageSrc } from "@/components/customers/branches/util/branch-address";
 import { ContactsGrid } from "@/components/customers/contacts/contact-grid";
-import { archiveState } from "@/components/customers/shared/archive-state";
+import { archiveState } from "@/components/shared/archive-state";
 import { orpc } from "@/utils/orpc";
 
 export const Route = createFileRoute(

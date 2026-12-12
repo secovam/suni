@@ -14,7 +14,7 @@ import { useState } from "react";
 
 import { BranchFormDialog } from "@/components/customers/branches/branch-form-dialog";
 import { ContactFormDialog } from "@/components/customers/contacts/contact-form-dialog";
-import { byName } from "@/components/customers/shared/filters";
+import { byName } from "@/components/shared/filters";
 import { useListBranches } from "@/hooks/use-branches";
 import { useListCustomers } from "@/hooks/use-customers";
 

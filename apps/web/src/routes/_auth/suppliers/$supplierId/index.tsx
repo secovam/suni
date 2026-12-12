@@ -10,9 +10,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Archive, ArchiveRestore, Pencil, Truck } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { ChangeStatusDialog } from "@/components/customers/shared/change-status-dialog";
 import { PageHeader } from "@/components/page-header";
+import { SupplierOrderList } from "@/components/purchases/supplier-order-list";
+import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { SupplierData } from "@/components/suppliers/supplier-data";
+import { SupplierIngredients } from "@/components/suppliers/supplier-ingredients";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import {
   supplierQueryOptions,
@@ -21,21 +23,31 @@ import {
 } from "@/hooks/use-suppliers";
 
 export const Route = createFileRoute("/_auth/suppliers/$supplierId/")({
-  loader: ({ context: { queryClient }, params: { supplierId } }) =>
-    queryClient.query(supplierQueryOptions(supplierId)),
+  loader: async ({ context: { queryClient }, params: { supplierId } }) => {
+    const supplier = await queryClient.query(supplierQueryOptions(supplierId));
+
+    return { breadcrumbLabel: supplier.name };
+  },
   component: RouteComponent,
   errorComponent: () => (
-    <p className="text-destructive text-sm" role="alert">
-      No se pudo cargar el proveedor.
-    </p>
+    <div className="flex flex-col items-center gap-3 p-8 text-center">
+      <p className="text-destructive text-sm" role="alert">
+        No se pudo cargar el proveedor. Puede que ya no exista.
+      </p>
+      <Button
+        nativeButton={false}
+        render={<Link to="/suppliers" />}
+        variant="outline"
+      >
+        Volver a proveedores
+      </Button>
+    </div>
   ),
 });
 
 const UPCOMING_TABS = [
-  { value: "catalog", label: "Catálogo de productos" },
   { value: "quotes", label: "Cotizaciones" },
   { value: "files", label: "Documentos Fiscales" },
-  { value: "orders", label: "Órdenes de Compra" },
   { value: "billing-portal", label: "Portal de facturación" },
 ] as const;
 
@@ -99,6 +111,10 @@ function RouteComponent() {
             className="w-max min-w-full"
           >
             <TabsTrigger value="general">Datos generales</TabsTrigger>
+            <TabsTrigger value="catalog">Catálogo de productos</TabsTrigger>
+            {isAdmin ? (
+              <TabsTrigger value="orders">Órdenes de compra</TabsTrigger>
+            ) : null}
             {UPCOMING_TABS.map(({ value, label }) => (
               <TabsTrigger disabled key={value} value={value}>
                 {label}
@@ -110,6 +126,14 @@ function RouteComponent() {
         <TabsContent value="general">
           <SupplierData supplier={supplier} />
         </TabsContent>
+        <TabsContent value="catalog">
+          <SupplierIngredients supplierId={supplierId} />
+        </TabsContent>
+        {isAdmin ? (
+          <TabsContent value="orders">
+            <SupplierOrderList supplierId={supplierId} />
+          </TabsContent>
+        ) : null}
       </Tabs>
       {isAdmin ? (
         <ChangeStatusDialog

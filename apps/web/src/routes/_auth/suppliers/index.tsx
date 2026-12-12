@@ -10,15 +10,15 @@ import { Plus, Truck } from "lucide-react";
 import { useRef, useState } from "react";
 import { z } from "zod";
 
-import { ChangeStatusDialog } from "@/components/customers/shared/change-status-dialog";
-import { EntityGrid } from "@/components/customers/shared/entity-grid";
+import { PageHeader } from "@/components/page-header";
+import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
+import { EntityGrid } from "@/components/shared/entity-grid";
 import {
   byStatus,
   countByStatus,
   matchingName,
-} from "@/components/customers/shared/filters";
-import { StatusTabs } from "@/components/customers/shared/status-tabs";
-import { PageHeader } from "@/components/page-header";
+} from "@/components/shared/filters";
+import { StatusTabs } from "@/components/shared/status-tabs";
 import { SupplierCard } from "@/components/suppliers/supplier-card";
 import { SupplierFilters } from "@/components/suppliers/supplier-filters";
 import { useIsAdmin } from "@/hooks/use-is-admin";

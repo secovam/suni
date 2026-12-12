@@ -1,7 +1,8 @@
 import { cn } from "@suni/ui/lib/utils";
 import { Camera, MapPin, Phone, ZoomIn } from "lucide-react";
 
-import { archiveState } from "../shared/archive-state";
+import { archiveState } from "@/components/shared/archive-state";
+
 import type { Branch } from "./util/branch-address";
 import { formatAddress } from "./util/branch-address";
 

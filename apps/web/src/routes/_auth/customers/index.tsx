@@ -10,13 +10,13 @@ import { z } from "zod";
 
 import CustomerFilters from "@/components/customers/customer-filters";
 import CustomerList from "@/components/customers/customer-list";
+import { PageHeader } from "@/components/page-header";
 import {
   byStatus,
   countByStatus,
   matchingName,
-} from "@/components/customers/shared/filters";
-import { StatusTabs } from "@/components/customers/shared/status-tabs";
-import { PageHeader } from "@/components/page-header";
+} from "@/components/shared/filters";
+import { StatusTabs } from "@/components/shared/status-tabs";
 import { useListCustomers } from "@/hooks/use-customers";
 
 /* oxlint-disable promise/prefer-await-to-then, github/no-then -- zod `.catch()` is not Promise.catch */

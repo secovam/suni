@@ -8,6 +8,11 @@ import { protectedProcedure, publicProcedure } from "../index";
 import { branchesRouter } from "./branches";
 import { contactsRouter } from "./contacts";
 import { customersRouter } from "./customers";
+import { ingredientPresentationsRouter } from "./ingredient-presentations";
+import { ingredientSuppliersRouter } from "./ingredient-suppliers";
+import { ingredientsRouter } from "./ingredients";
+import { purchaseOrdersRouter } from "./purchase-orders";
+import { purchasesRouter } from "./purchases";
 import { suppliersRouter } from "./suppliers";
 import { usersRouter } from "./users";
 
@@ -20,6 +25,11 @@ export const appRouter = {
   users: usersRouter,
   customers: customersRouter,
   suppliers: suppliersRouter,
+  ingredients: ingredientsRouter,
+  ingredientPresentations: ingredientPresentationsRouter,
+  ingredientSuppliers: ingredientSuppliersRouter,
+  purchases: purchasesRouter,
+  purchaseOrders: purchaseOrdersRouter,
   branches: branchesRouter,
   contacts: contactsRouter,
 };
