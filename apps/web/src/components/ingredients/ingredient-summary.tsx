@@ -24,7 +24,11 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 export function IngredientSummary({ ingredient }: IngredientSummaryProps) {
   const lowest = lowestPrice(ingredient.offers);
-  const cheapest = ingredient.offers.find(({ price }) => price === lowest);
+
+  const cheapest =
+    lowest === null
+      ? undefined
+      : ingredient.offers.find(({ price }) => price === lowest);
 
   return (
     <section
