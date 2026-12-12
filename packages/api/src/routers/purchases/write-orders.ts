@@ -10,7 +10,7 @@ import {
 import { supplier } from "@suni/db/schema/suppliers";
 import { presentationLabel } from "@suni/db/validation/ingredient-presentations";
 import type { purchaseSaveSchema } from "@suni/db/validation/purchase-orders";
-import { toBaseQuantity } from "@suni/db/validation/units";
+import { isWholeNumber, toBaseQuantity } from "@suni/db/validation/units";
 import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import type { z } from "zod";
 
@@ -109,6 +109,14 @@ export async function writeOrders(
     ) {
       throw new ORPCError("BAD_REQUEST", {
         message: "La presentación no está disponible para este ingrediente",
+      });
+    }
+
+    const unit = presentation ? "piece" : offer.unit;
+
+    if (unit === "piece" && !isWholeNumber(item.quantity)) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "Indica un número entero de piezas",
       });
     }
 

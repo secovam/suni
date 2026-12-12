@@ -12,6 +12,12 @@ const DISPLAY_PRICE_SCALE = 2;
 
 const TRAILING_ZEROS = /\.?0+$/u;
 
+const WHOLE_NUMBER = /^\d+(?:\.0+)?$/u;
+
+export function isWholeNumber(value: string) {
+  return WHOLE_NUMBER.test(value);
+}
+
 function scaledInteger(value: string, scale: number) {
   const [whole, fraction = ""] = value.split(".");
 

@@ -6,7 +6,7 @@ import { ingredientPresentationArchiveSchema } from "./ingredient-presentations"
 import { ingredientSupplierIdSchema } from "./ingredient-suppliers";
 import { ingredientIdSchema } from "./ingredients";
 import { supplierIdSchema } from "./suppliers";
-import { quantityField } from "./units";
+import { isWholeNumber, quantityField } from "./units";
 
 export const PURCHASE_MAX_ITEMS = 500;
 
@@ -93,7 +93,7 @@ export const purchaseSaveSchema = z
 
       seen.add(item.offerId);
 
-      if (item.presentationId && !Number.isInteger(Number(item.quantity))) {
+      if (item.presentationId && !isWholeNumber(item.quantity)) {
         context.addIssue({
           code: "custom",
           path: ["items", index, "quantity"],

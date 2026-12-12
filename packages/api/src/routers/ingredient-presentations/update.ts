@@ -10,6 +10,7 @@ import {
   ingredientPresentationUpdateSchema,
   presentationLabel,
 } from "@suni/db/validation/ingredient-presentations";
+import { isWholeNumber } from "@suni/db/validation/units";
 import { and, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 import { adminProcedure } from "../../index";
@@ -61,6 +62,12 @@ export const update = adminProcedure
           throw errors.NOT_FOUND({
             message:
               "La presentación o su ingrediente no existe o está archivado",
+          });
+        }
+
+        if (parent.unit === "piece" && !isWholeNumber(fields.content)) {
+          throw new ORPCError("BAD_REQUEST", {
+            message: "Indica un número entero de piezas",
           });
         }
 
