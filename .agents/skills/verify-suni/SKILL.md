@@ -19,7 +19,7 @@ V=.agents/skills/verify-suni/scripts/verify-suni.sh
 $V up
 ```
 
-It starts the `docker-compose.dev.yml` services (Postgres, Mailpit, Garage) and waits until they are healthy. It refuses to continue if the `user`, `session`, `verification` or `customer` tables are missing. It runs the idempotent `db:seed`, which makes sure an admin exists. Then it starts `pnpm run dev` in the background and waits until the web answers and `GET <api>/api/auth/ok` responds. It prints the URLs, the admin email to sign in with, and the evidence directory.
+It starts the `docker-compose.dev.yml` services (Postgres, Mailpit, Garage) and waits until they are healthy. When `DOCKER_CONTEXT` is unset, the helper uses the first Docker context that already runs `suni-dev-postgres-1` (Docker Desktop or Kiri), so it never starts a second copy that fights over ports 5432, 1025 and 8025. It refuses to continue if the `user`, `session`, `verification` or `customer` tables are missing. It runs the idempotent `db:seed`, which makes sure an admin exists. Then it starts `pnpm run dev` in the background and waits until the web answers and `GET <api>/api/auth/ok` responds. It prints the URLs, the admin email to sign in with, and the evidence directory.
 
 Ready means `$V up` printed `ready:`. The dev log is at `/tmp/verify-suni/state/dev.log`.
 
@@ -57,7 +57,10 @@ $V ab find role button click --name "Nuevo Cliente" # navigating buttons are rol
 $V ab find label "Razón social" fill "Acme"         # label text, without the * of required fields
 $V ab wait --text "Gestiona los clientes del sistema"
 $V ab get url
+$V settle                                           # after a toast or dialog, before the next click
 ```
+
+Run `$V settle` after every toast you waited for. Sonner pauses a toast while the pointer rests on it, and dialogs leave the pointer where toasts stack, so a paused toast covers the next button (`is covered by <li.cn-toast>`). `settle` parks the pointer and waits until no dialog or toast is left.
 
 Run `agent-browser skills get core` once for the full command set. Prefer `find role`, `find label` and `wait --text` over refs in recipes. Refs change after every navigation.
 
@@ -93,4 +96,4 @@ Data you created stays in the shared dev database. Undo it through the UI's reve
 
 ## Helpers
 
-`scripts/verify-suni.sh` is the only helper. Its subcommands are `up`, `doctor`, `login [email]`, `ab <agent-browser args>`, `shot <feature> <step>`, `sql <query>`, `evidence` and `down`. It needs `docker`, `pnpm`, `jq`, `curl` and `agent-browser`.
+`scripts/verify-suni.sh` is the only helper. Its subcommands are `up`, `doctor`, `login [email]`, `ab <agent-browser args>`, `shot <feature> <step>`, `settle`, `sql <query>`, `evidence` and `down`. It needs `docker`, `pnpm`, `jq`, `curl` and `agent-browser`.
