@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { ArchivedFooter } from "@/components/customers/shared/archived-footer";
+import { ArchivedFooter } from "@/components/shared/archived-footer";
 
 import { ChangeCustomerStatusDialog } from "./change-customer-status-dialog";
 

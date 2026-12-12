@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@orpc/server": "catalog:",
+    "@paralleldrive/cuid2": "catalog:",
     "@suni/auth": "workspace:*",
     "@suni/db": "workspace:*",
     "drizzle-orm": "catalog:",

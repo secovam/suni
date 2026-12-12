@@ -1,0 +1,2 @@
+ALTER TABLE "ingredient_presentation" ADD CONSTRAINT "ingredient_presentation_id_ingredient_unique" UNIQUE("id","ingredient_id");--> statement-breakpoint
+ALTER TABLE "purchase_order_item" ADD CONSTRAINT "purchase_order_item_presentation_ingredient_fk" FOREIGN KEY ("presentation_id","ingredient_id") REFERENCES "ingredient_presentation"("id","ingredient_id");

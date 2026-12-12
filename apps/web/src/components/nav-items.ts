@@ -1,11 +1,15 @@
 import type { LinkProps } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import {
+  BriefcaseBusiness,
   Building2,
+  ClipboardList,
   Contact,
   ContactRound,
   DollarSign,
+  FlaskConical,
   Home,
+  Truck,
   Users,
 } from "lucide-react";
 
@@ -30,16 +34,34 @@ export const HOME_LINK: NavLink = {
   icon: Home,
 };
 
-/** The modules, listed below Inicio in the sidebar. */
+/** The modules, listed below Inicio in the sidebar in alphabetical order. */
 export const NAV_ENTRIES: NavEntry[] = [
+  {
+    label: "Administración",
+    icon: BriefcaseBusiness,
+    items: [
+      {
+        to: "/ingredients",
+        label: "Ingredientes",
+        icon: FlaskConical,
+      },
+      {
+        to: "/purchases",
+        label: "Órdenes de compra",
+        icon: ClipboardList,
+        adminOnly: true,
+      },
+      { to: "/suppliers", label: "Proveedores", icon: Truck },
+    ],
+  },
   { to: "/users", label: "Usuarios", icon: Users, adminOnly: true },
   {
     label: "Ventas",
     icon: DollarSign,
     items: [
       { to: "/customers", label: "Clientes", icon: ContactRound },
-      { to: "/branches", label: "Sucursales", icon: Building2 },
       { to: "/contacts", label: "Contactos", icon: Contact },
+      { to: "/branches", label: "Sucursales", icon: Building2 },
     ],
   },
 ];

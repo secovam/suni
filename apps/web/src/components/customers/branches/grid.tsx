@@ -3,22 +3,17 @@ import { Building2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { DEFAULT_BRANCH_FILTERS } from "@/components/customers/filters";
+import type { BranchFilters } from "@/components/customers/filters";
 import { NewEntityButton } from "@/components/customers/new-entity-button";
-import { EntityGrid } from "@/components/customers/shared/entity-grid";
+import { EntityGrid } from "@/components/shared/entity-grid";
 import {
-  DEFAULT_BRANCH_FILTERS,
   byStatus,
   countByStatus,
   matchingName,
-} from "@/components/customers/shared/filters";
-import type {
-  BranchFilters,
-  StatusFilter,
-} from "@/components/customers/shared/filters";
-import {
-  StatusSegmented,
-  StatusTabs,
-} from "@/components/customers/shared/status-tabs";
+} from "@/components/shared/filters";
+import type { StatusFilter } from "@/components/shared/filters";
+import { StatusSegmented, StatusTabs } from "@/components/shared/status-tabs";
 import { useListBranches } from "@/hooks/use-branches";
 import { useListCustomers } from "@/hooks/use-customers";
 

@@ -14,6 +14,10 @@ This is a TypeScript monorepo with a React/Vite web app, a Hono/oRPC server, an 
 - Pull requests: write the body with the sections of [.github/pull_request_template.md](.github/pull_request_template.md), in Spanish. `gh pr create --body` does not apply the template on its own.
 - Dependencies: when a package already in `catalog:` of [pnpm-workspace.yaml](pnpm-workspace.yaml) is added to a workspace, use `catalog:` instead of a version.
 
+## New features
+
+When asked to build a new feature, you MUST first run a questioning session using the `grill-with-docs` skill before planning or writing code. Do not skip this session for new features. Code reviews and bug fixes do not require it.
+
 ## New domain module
 
 The customers module is the reference implementation. Before building a new module, read it and copy its structure:
@@ -58,7 +62,17 @@ A change is not done until it reaches every surface it touches. Before calling w
 - Reverse actions: archive needs unarchive, and a way in needs a way out and a way to see it.
 - Nav items and actions hidden from users who cannot use them.
 - Migration or `.env.schema` change needed? The user generates migrations, never you.
-- Docs, only if existing guidance became inaccurate.
+- Docs, only if existing guidance became inaccurate. Follow [Documentation](#documentation).
+
+## Documentation
+
+Most code changes need no doc change. Agents can read the code.
+
+- `AGENTS.md` files and `docs/agents/` hold conventions, access rules, and traps that are hard to find in the source. Before adding a line, ask what an agent would get wrong without it. If the code answers it, leave it out.
+- Do not list fields, procedures, constants, or files, narrate control flow, or append PR summaries. Anything that can drift will drift.
+- A reason local to one spot goes in a short comment next to the code (4 lines at most). Link to source instead of copying it.
+- When a documented rule changes, rewrite or remove the old text. Do not append a second account.
+- Do not commit plans, research notes, or agent scratch files.
 
 ## Rules and what enforces them
 
@@ -70,11 +84,14 @@ When the operator corrects a repeated mistake, fix it and add a row here. If the
 | Customer and branch reads hide seller identity from non-admins. | `suni/require-seller-scope` |
 | No unnecessary conditions or type assertions. | `pnpm run check:type-aware` (pre-push and CI) |
 | No manual memoization. | React Compiler plus a `no-restricted-imports` ban |
+| Effects only sync with systems outside React; each one says why in its suppression. | `suni/no-unreasoned-state-sync` |
+| Comments say why, never what: no dividers, commented-out code, or name echoes, 4 lines at most. | `suni/no-low-value-comments` |
+| Docs follow [Documentation](#documentation). | CodeRabbit on `AGENTS.md` and `docs/agents/**` |
 | Web types come from `AppRouterInputs`/`AppRouterOutputs`, not hand-derived. | `suni/prefer-router-types` |
 | Validation strings are bounded; text is never nullable. | `suni/require-string-bound`, `suni/no-nullable-text` |
 | Zod schemas live in `@suni/db/validation/*`, not in components. | `no-restricted-imports` of `zod/**` in components |
 | Forms use TanStack Form; the web never imports server packages. | `no-restricted-imports` |
-| A mutation on a child entity checks, in the same `UPDATE ... WHERE`, that neither it nor its parents are archived. | Review only |
+| Ordinary child edits require an active entity and active parents in the same `UPDATE ... WHERE`. Restore/unarchive may target an archived entity but must still check that its parents are active. | Review only |
 | UI copy and accessibility text (`aria-label`, `sr-only`, `title`) are in Spanish. | Review only |
 
 ## Context files

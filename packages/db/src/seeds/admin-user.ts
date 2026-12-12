@@ -2,11 +2,10 @@ import { createId } from "@paralleldrive/cuid2";
 import { eq } from "drizzle-orm";
 
 import { ENV } from "../env";
-import { createDb } from "../index";
+import type { Database } from "../index";
 import { user } from "../schema/auth";
 
-export async function createAdminUser() {
-  const db = createDb({ DATABASE_URL: ENV.DATABASE_URL });
+export async function createAdminUser(db: Database) {
   const email = ENV.ADMIN_EMAIL.toLowerCase().trim();
 
   console.log("🔐 Checking for existing admin user...");

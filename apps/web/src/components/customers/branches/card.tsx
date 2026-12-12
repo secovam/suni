@@ -20,10 +20,10 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { ArchivedFooter } from "@/components/customers/shared/archived-footer";
+import { ArchiveMenuItem } from "@/components/shared/archive-menu-item";
+import { archiveState, archivedLabel } from "@/components/shared/archive-state";
+import { ArchivedFooter } from "@/components/shared/archived-footer";
 
-import { ArchiveMenuItem } from "../shared/archive-menu-item";
-import { archiveState, archivedLabel } from "../shared/archive-state";
 import { BranchFormDialog } from "./branch-form-dialog";
 import { ChangeBranchStatusDialog } from "./change-branch-status-dialog";
 import { branchImageSrc, formatAddress } from "./util/branch-address";

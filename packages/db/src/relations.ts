@@ -10,6 +10,15 @@ import {
 import { branch } from "./schema/branches";
 import { contact } from "./schema/contacts";
 import { customer } from "./schema/customers";
+import { ingredientPresentation } from "./schema/ingredient-presentations";
+import { ingredientSupplier } from "./schema/ingredient-suppliers";
+import { ingredient } from "./schema/ingredients";
+import {
+  purchase,
+  purchaseOrder,
+  purchaseOrderItem,
+} from "./schema/purchase-orders";
+import { supplier } from "./schema/suppliers";
 
 const customerRelations = defineRelationsPart({ customer, user }, (r) => ({
   customer: {
@@ -60,6 +69,97 @@ const contactRelations = defineRelationsPart(
   })
 );
 
+const ingredientRelations = defineRelationsPart(
+  { ingredient, ingredientPresentation, ingredientSupplier, supplier },
+  (r) => ({
+    ingredient: {
+      presentations: r.many.ingredientPresentation({
+        from: r.ingredient.id,
+        to: r.ingredientPresentation.ingredientId,
+      }),
+      offers: r.many.ingredientSupplier({
+        from: r.ingredient.id,
+        to: r.ingredientSupplier.ingredientId,
+      }),
+    },
+    supplier: {
+      offers: r.many.ingredientSupplier({
+        from: r.supplier.id,
+        to: r.ingredientSupplier.supplierId,
+      }),
+    },
+    ingredientSupplier: {
+      ingredient: r.one.ingredient({
+        from: r.ingredientSupplier.ingredientId,
+        to: r.ingredient.id,
+        optional: false,
+      }),
+      supplier: r.one.supplier({
+        from: r.ingredientSupplier.supplierId,
+        to: r.supplier.id,
+        optional: false,
+      }),
+    },
+  })
+);
+
+const purchaseRelations = defineRelationsPart(
+  {
+    ingredientSupplier,
+    purchase,
+    purchaseOrder,
+    purchaseOrderItem,
+    supplier,
+    user,
+  },
+  (r) => ({
+    purchase: {
+      createdByUser: r.one.user({
+        from: r.purchase.createdBy,
+        to: r.user.id,
+        optional: false,
+      }),
+      modifiedByUser: r.one.user({
+        from: r.purchase.modifiedBy,
+        to: r.user.id,
+        optional: false,
+      }),
+      orders: r.many.purchaseOrder({
+        from: r.purchase.id,
+        to: r.purchaseOrder.purchaseId,
+      }),
+    },
+    purchaseOrder: {
+      purchase: r.one.purchase({
+        from: r.purchaseOrder.purchaseId,
+        to: r.purchase.id,
+        optional: false,
+      }),
+      supplier: r.one.supplier({
+        from: r.purchaseOrder.supplierId,
+        to: r.supplier.id,
+        optional: false,
+      }),
+      items: r.many.purchaseOrderItem({
+        from: r.purchaseOrder.id,
+        to: r.purchaseOrderItem.purchaseOrderId,
+      }),
+    },
+    purchaseOrderItem: {
+      purchaseOrder: r.one.purchaseOrder({
+        from: r.purchaseOrderItem.purchaseOrderId,
+        to: r.purchaseOrder.id,
+        optional: false,
+      }),
+      offer: r.one.ingredientSupplier({
+        from: r.purchaseOrderItem.offerId,
+        to: r.ingredientSupplier.id,
+        optional: false,
+      }),
+    },
+  })
+);
+
 export const relations = {
   ...defineRelations({
     account,
@@ -69,9 +169,18 @@ export const relations = {
     customer,
     branch,
     contact,
+    ingredient,
+    ingredientPresentation,
+    ingredientSupplier,
+    purchase,
+    purchaseOrder,
+    purchaseOrderItem,
+    supplier,
   }),
   ...authRelations,
   ...customerRelations,
   ...branchRelations,
   ...contactRelations,
+  ...ingredientRelations,
+  ...purchaseRelations,
 };
