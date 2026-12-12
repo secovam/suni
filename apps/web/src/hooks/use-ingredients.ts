@@ -1,5 +1,10 @@
 import type { AppRouterInputs } from "@suni/api/routers/index";
-import { useMutation, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { orpc } from "@/utils/orpc";
@@ -7,7 +12,10 @@ import { orpc } from "@/utils/orpc";
 export function useListIngredients(
   params: AppRouterInputs["ingredients"]["list"]
 ) {
-  return useQuery(orpc.ingredients.list.queryOptions({ input: params }));
+  return useQuery({
+    ...orpc.ingredients.list.queryOptions({ input: params }),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function useCreateIngredient() {

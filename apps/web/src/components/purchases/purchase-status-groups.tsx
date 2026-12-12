@@ -58,7 +58,7 @@ export function PurchaseStatusGroups<T extends { id: string; status: Status }>({
         <p className="text-destructive text-sm" role="alert">
           No se pudieron cargar las órdenes.
         </p>
-        <Button onClick={() => query.refetch()} variant="outline">
+        <Button onClick={() => query.refetch()} type="button" variant="outline">
           Reintentar
         </Button>
       </div>
@@ -75,7 +75,15 @@ export function PurchaseStatusGroups<T extends { id: string; status: Status }>({
   }
 
   return (
-    <div className="space-y-3">
+    <div
+      aria-busy={query.isPlaceholderData}
+      className={cn(
+        "space-y-3 transition-opacity",
+        query.isPlaceholderData && "opacity-50"
+      )}
+      // Stale rows stay visible while filters load; block pointer and keyboard on them.
+      inert={query.isPlaceholderData}
+    >
       {PURCHASE_STATUSES.map((status) => {
         const entries = query.data.filter((entry) => entry.status === status);
         const { label, icon: Icon } = STATUS_GROUPS[status];
