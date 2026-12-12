@@ -139,10 +139,18 @@ function PurchaseCatalog({
     ).values(),
   ].toSorted((left, right) => left.label.localeCompare(right.label, "es"));
 
+  const selectedSupplier =
+    supplierOptions.find(({ value }) => value === supplierId) ?? null;
+
+  const effectiveSupplierId = selectedSupplier?.value ?? "";
+
   const filtered = matchingName(
     offers.map((offer) => ({ ...offer, name: offer.ingredient.name })),
     name
-  ).filter((offer) => supplierId === "" || offer.supplierId === supplierId);
+  ).filter(
+    (offer) =>
+      effectiveSupplierId === "" || offer.supplierId === effectiveSupplierId
+  );
 
   return (
     <section
@@ -169,9 +177,7 @@ function PurchaseCatalog({
             onChange={(option) => setSupplierId(option?.value ?? "")}
             options={supplierOptions}
             placeholder="Todos los proveedores"
-            value={
-              supplierOptions.find(({ value }) => value === supplierId) ?? null
-            }
+            value={selectedSupplier}
           />
         </div>
       </div>
