@@ -106,7 +106,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
     const snapshot = snapshots.get(purchaseLineKey(item));
 
     if (!supply) {
-      return snapshot;
+      return snapshot ? { ...snapshot, price: null } : undefined;
     }
 
     const { ingredient, supplier } = supply;
@@ -266,6 +266,21 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
                   taken={taken}
                 />
               </div>
+              {catalog.isError ? (
+                <div className="flex items-center justify-between gap-3 border-b px-4 py-2 sm:px-5">
+                  <p className="text-destructive text-sm" role="alert">
+                    No se pudieron cargar los precios actuales del catálogo.
+                  </p>
+                  <Button
+                    onClick={() => catalog.refetch()}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    Reintentar
+                  </Button>
+                </div>
+              ) : null}
               {items.length === 0 ? (
                 <EmptyPurchaseItems onBrowse={() => setCatalogOpen(true)} />
               ) : (

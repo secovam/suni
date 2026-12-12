@@ -1,12 +1,16 @@
 import { ORPCError } from "@orpc/server";
 import { ingredientPresentation } from "@suni/db/schema/ingredient-presentations";
+import { ingredient } from "@suni/db/schema/ingredients";
 import {
   purchase,
   purchaseOrder,
   purchaseOrderItem,
 } from "@suni/db/schema/purchase-orders";
-import { ingredientPresentationUpdateSchema } from "@suni/db/validation/ingredient-presentations";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import {
+  ingredientPresentationUpdateSchema,
+  presentationLabel,
+} from "@suni/db/validation/ingredient-presentations";
+import { and, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 import { adminProcedure } from "../../index";
 import { isUniqueViolation } from "../../util/db-errors";
@@ -36,7 +40,10 @@ export const update = adminProcedure
               )
             )
           )
-          .returning({ id: ingredientPresentation.id });
+          .returning({
+            id: ingredientPresentation.id,
+            ingredientId: ingredientPresentation.ingredientId,
+          });
 
         if (!updated) {
           throw errors.NOT_FOUND({
@@ -44,6 +51,20 @@ export const update = adminProcedure
               "La presentación o su ingrediente no existe o está archivado",
           });
         }
+
+        const [parent] = await tx
+          .select({ unit: ingredient.unit })
+          .from(ingredient)
+          .where(eq(ingredient.id, updated.ingredientId));
+
+        if (!parent) {
+          throw errors.NOT_FOUND({
+            message:
+              "La presentación o su ingrediente no existe o está archivado",
+          });
+        }
+
+        const label = presentationLabel(fields, parent.unit);
 
         const openOrders = tx
           .select({ id: purchaseOrder.id })
@@ -58,16 +79,19 @@ export const update = adminProcedure
 
         await tx
           .update(purchaseOrderItem)
-          .set({ unitPrice: fields.price })
+          .set({ unitPrice: fields.price, presentationLabel: label })
           .where(
             and(
               eq(purchaseOrderItem.presentationId, id),
               inArray(purchaseOrderItem.purchaseOrderId, openOrders),
-              sql`${purchaseOrderItem.unitPrice} is distinct from ${fields.price}::numeric`
+              or(
+                sql`${purchaseOrderItem.unitPrice} is distinct from ${fields.price}::numeric`,
+                ne(purchaseOrderItem.presentationLabel, label)
+              )
             )
           );
 
-        return updated;
+        return { id: updated.id };
       });
     } catch (error) {
       if (error instanceof Error && isUniqueViolation(error)) {

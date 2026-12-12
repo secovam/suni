@@ -25,7 +25,12 @@ export function estimatePurchaseTotal(
 ) {
   const parsed = purchaseOrderItemSchema.array().safeParse(items);
 
-  if (!parsed.success) {
+  if (
+    !parsed.success ||
+    parsed.data.some(
+      (item) => item.presentationId && !Number.isInteger(Number(item.quantity))
+    )
+  ) {
     return null;
   }
 

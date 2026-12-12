@@ -132,9 +132,7 @@ export function PurchaseLineGroup({
                     <field.TextField
                       aria-label={`Cantidad de ${name} de ${group.name} (${unit})`}
                       disabled={saving}
-                      type="number"
-                      min={line.presentationId ? 1 : 0.001}
-                      step={line.presentationId ? 1 : "any"}
+                      inputMode={line.presentationId ? "numeric" : "decimal"}
                       label="Cantidad"
                       required
                       suffix={unit}

@@ -10,7 +10,11 @@ const presentationId = z.string().length(ID_LENGTH, "Presentación inválida");
 
 export const ingredientPresentationSchema = z.object({
   ingredientId: ingredientIdSchema.shape.id,
-  name: z.string().trim().min(1, "Indica el nombre").max(120),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Indica el nombre")
+    .max(120, "Máximo 120 caracteres"),
   content: quantityField,
   price: z
     .string()
