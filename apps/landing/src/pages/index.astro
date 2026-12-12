@@ -1,0 +1,118 @@
+---
+import { Image } from "astro:assets";
+
+import bottleFilling from "../assets/aditivo-para-lavadoras-de-botellas/llenado-de-botellas.jpg";
+import AudienceSection from "../components/audience-section.astro";
+import ContactCta from "../components/contact-cta.astro";
+import Icon from "../components/icon.astro";
+import { COMPANY } from "../data/company";
+import { AUDIENCES } from "../data/products";
+import Base from "../layouts/base.astro";
+
+const [mainPhone] = COMPANY.phones;
+
+const ORGANIZATION = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: COMPANY.name,
+  legalName: `${COMPANY.name} ${COMPANY.legalName}`,
+  url: Astro.site?.href,
+  telephone: COMPANY.phones.map((phone) => phone.tel),
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Clz. San Juan de Aragón No. 544, Edif. Maracaibo Int. 504, Col. DM Nacional",
+    postalCode: "07450",
+    addressLocality: "Ciudad de México",
+    addressCountry: "MX",
+  },
+  sameAs: [COMPANY.facebookUrl],
+};
+---
+
+<Base
+  title="SUNI"
+  description="Fabricamos detergentes y productos de limpieza para plantas de bebidas y alimentos, hogares y negocios. Ciudad de México."
+>
+  <section class="wrapper pt-6 sm:pt-10">
+    <h1 class="max-w-5xl text-[1.875rem] leading-[1.12] font-extrabold sm:text-5xl lg:text-[3.25rem]">
+      Fabricamos detergentes para plantas de bebidas y alimentos, hogares y negocios
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg text-slate-600 sm:text-xl">
+      Le asesoramos para elegir el producto adecuado para su equipo, su casa o su negocio.
+    </p>
+    <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+      <a href={`tel:${mainPhone.tel}`} class="btn-primary">
+        <Icon name="phone" class="size-4" />
+        Llamar al {mainPhone.display}
+      </a>
+      <a href="/productos" class="btn-outline">
+        Ver productos
+        <Icon name="arrowRight" class="size-4" />
+      </a>
+    </div>
+    <ul aria-label="Productos por área" class="mt-8 grid gap-3 sm:mt-10 md:grid-cols-2 md:gap-4">
+      {
+        AUDIENCES.map((audience, index) => (
+          <li>
+            <a
+              href={`#${audience.id}`}
+              class="group relative flex h-56 overflow-hidden rounded-2xl bg-slate-900 sm:h-72 md:h-[clamp(22rem,50vh,28rem)]"
+            >
+              {/* Only the first panel is the likely LCP element, so only it jumps the fetch queue. */}
+              <Image
+                src={audience.cover}
+                alt=""
+                widths={[720, 960, 1280]}
+                sizes="(min-width: 1152px) 546px, (min-width: 768px) 46vw, 92vw"
+                loading="eager"
+                fetchpriority={index === 0 ? "high" : "auto"}
+                class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+              />
+              {/* The scrim covers only the caption, so the photo keeps its detail above it. */}
+              <span class="relative mt-auto flex w-full items-end justify-between gap-4 bg-linear-to-t from-slate-950/90 via-slate-950/70 via-60% to-transparent p-5 pt-12 text-white sm:p-7 sm:pt-16">
+                <span>
+                  <span class="block text-2xl font-extrabold sm:text-3xl">{audience.title}</span>
+                  <span class="mt-1 block text-base font-medium sm:text-lg">{audience.tagline}</span>
+                </span>
+                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-white text-brand-dark transition-transform group-hover:translate-x-1 motion-reduce:transition-none">
+                  <Icon name="arrowRight" class="size-5" />
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="nosotros">
+    <div class="wrapper grid gap-8 py-12 sm:py-16 md:grid-cols-2 md:items-center lg:gap-12">
+      <div>
+        <h2 id="nosotros" class="text-3xl font-extrabold">Quiénes somos</h2>
+        <p class="mt-4 text-xl leading-relaxed text-slate-800">
+          Elaboramos detergentes, desengrasantes, abrillantadores y lubricantes para tuberías, tanques, llenadoras y cadenas transportadoras.
+        </p>
+        <p class="mt-4 text-lg leading-relaxed">
+          Para su casa, su auto y su negocio elaboramos productos domésticos, automotrices y desinfectantes.
+        </p>
+        <p class="mt-4 text-lg leading-relaxed">Llámenos o visítenos en la Ciudad de México.</p>
+        <a href="/contacto" class="btn-outline mt-6">
+          Ver datos de contacto
+          <Icon name="arrowRight" class="size-4" />
+        </a>
+      </div>
+      <Image
+        src={bottleFilling}
+        alt="Llenado de botellas de vidrio ámbar"
+        widths={[480, 960, 1280]}
+        sizes="(min-width: 1152px) 528px, (min-width: 768px) 46vw, 92vw"
+        class="order-first aspect-[4/3] w-full rounded-2xl bg-slate-100 object-cover md:order-none"
+      />
+    </div>
+  </section>
+
+  {AUDIENCES.map((audience) => <AudienceSection audience={audience} featuredOnly />)}
+
+  <ContactCta />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(ORGANIZATION)} />
+</Base>

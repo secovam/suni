@@ -1,0 +1,67 @@
+---
+import { COMPANY } from "../data/company";
+import { AUDIENCES, productHref, productsFor } from "../data/products";
+import Icon from "./icon.astro";
+
+interface Props {
+  contact: boolean;
+}
+
+const { contact } = Astro.props;
+
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-brand-dark text-brand-100 [--focus-ring:#fff]">
+  <div class="wrapper grid gap-10 py-12 md:grid-cols-[1.3fr_1fr_1fr]">
+    <div>
+      <p class="text-xl font-extrabold tracking-wide text-white">{COMPANY.name}</p>
+      <p class="mt-1 max-w-xs text-sm">{COMPANY.legalName}</p>
+      {
+        contact && (
+          <>
+            <address class="mt-5 text-sm leading-relaxed not-italic">
+              {COMPANY.address.map((line) => (
+                <span class="block">{line}</span>
+              ))}
+            </address>
+            <ul class="mt-4 grid text-[15px]">
+              {COMPANY.phones.map((phone) => (
+                <li>
+                  <a href={`tel:${phone.tel}`} class="inline-flex min-h-11 items-center gap-2 hover:text-white">
+                    <Icon name="phone" class="size-4" />
+                    {phone.display}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+      <a href={COMPANY.facebookUrl} target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-white hover:underline">
+        Facebook
+        <Icon name="external" class="size-4" />
+        <span class="sr-only">(se abre en una pestaña nueva)</span>
+      </a>
+    </div>
+    {
+      AUDIENCES.map((audience) => (
+        <div>
+          <h2 class="font-bold text-white">{audience.title}</h2>
+          <ul class="mt-2 grid text-[15px]">
+            {productsFor(audience.id).map((product) => (
+              <li>
+                <a href={productHref(product)} class="inline-flex min-h-11 items-center hover:text-white hover:underline">
+                  {product.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <div class="border-t border-white/10">
+    <p class="wrapper py-5 text-sm text-brand-100">© {year} {COMPANY.name} {COMPANY.legalName}</p>
+  </div>
+</footer>

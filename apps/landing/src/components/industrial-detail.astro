@@ -1,0 +1,89 @@
+---
+import { Image } from "astro:assets";
+
+import type { IndustrialProduct } from "../data/products";
+import Icon from "./icon.astro";
+import LabeledImageGrid from "./labeled-image-grid.astro";
+
+interface Props {
+  product: IndustrialProduct;
+}
+
+const { product } = Astro.props;
+
+// The photo caps at 672px below the two-column layout, so the 663px-wide foam photo is never stretched far.
+const PHOTO_SIZES = "(min-width: 1152px) 528px, (min-width: 1024px) 46vw, (min-width: 720px) 672px, 92vw";
+---
+
+{
+  product.variants.map((variant, index) => {
+    const id = variant.brand.toLowerCase();
+
+    return (
+      <section
+        id={id}
+        aria-labelledby={`${id}-titulo`}
+        class:list={["scroll-mt-16 py-12 sm:py-16", index % 2 === 1 && "bg-slate-50"]}
+      >
+        {/* On narrow screens the whole description comes before the photo; on wide ones the photo takes the left column at the text's height. */}
+        <div class="wrapper grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-8">
+          <div class="lg:col-start-2">
+            <h2 id={`${id}-titulo`} class="text-3xl font-extrabold text-brand sm:text-4xl">
+              {variant.brand}
+            </h2>
+            <p class="mt-2 text-lg font-semibold text-slate-800">{variant.type}</p>
+            <div class="mt-4 space-y-3 text-lg leading-relaxed">
+              {variant.description.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+          <Image
+            src={variant.photo.src}
+            alt={variant.photo.alt}
+            widths={[480, 960, 1280]}
+            sizes={PHOTO_SIZES}
+            loading={index === 0 ? "eager" : "lazy"}
+            class="aspect-[4/3] w-full max-w-2xl rounded-xl bg-slate-100 object-cover lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:aspect-auto lg:h-full lg:min-h-96"
+          />
+          <div class="lg:col-start-2">
+            <h3 class="text-lg font-bold">Características</h3>
+            <ul class="mt-3 grid gap-2.5 sm:grid-cols-2">
+              {variant.features.map((feature) => (
+                <li class="flex gap-2.5">
+                  <Icon name="check" class="mt-0.5 size-5 shrink-0 text-sky" />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    );
+  })
+}
+
+{
+  product.advantages && (
+    <section aria-labelledby="ventajas" class="wrapper pt-12 sm:pt-16">
+      <h2 id="ventajas" class="text-2xl font-extrabold sm:text-3xl">
+        Ventajas
+      </h2>
+      <ul class="mt-6 grid gap-4 md:grid-cols-3 md:gap-8">
+        {product.advantages.map((advantage) => (
+          <li class="flex gap-3 text-lg leading-relaxed">
+            <Icon name="check" class="mt-1 size-5 shrink-0 text-sky" />
+            <span>{advantage}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<section aria-labelledby="aplicaciones" class="wrapper py-12 sm:py-16">
+  <h2 id="aplicaciones" class="text-2xl font-extrabold sm:text-3xl">Aplicaciones</h2>
+  <div class="mt-6">
+    <LabeledImageGrid items={product.applications} />
+  </div>
+</section>

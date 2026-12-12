@@ -1,12 +1,12 @@
 # Suni agent guide
 
-Suni manufactures cleaning and sanitation products for homes and businesses. This repo is Suni's internal operations system: inventory, orders, production, and related operations. The public company landing page will be added here later.
+Suni manufactures cleaning and sanitation products for homes and businesses. This repo is Suni's internal operations system: inventory, orders, production, and related operations. It also holds Suni's public website, a static Astro site in `apps/landing`.
 
 - Users are staff from four areas: administration, production (plant), warehouse, and sales.
 - Access will be role-based, so each area sees only its own part of the system. The per-area role system is not built yet. Today Better Auth's admin plugin gives each user the `user` or `admin` role: `protectedProcedure` checks for a session, `scopedProcedure` adds `context.userId` and `context.admin` for handlers that branch on the role, and `adminProcedure` also requires `admin`. Non-admin sellers reach only their own customers and branches and the contacts under them. Until per-area roles exist, ask how a new route or procedure should be scoped instead of adding ad hoc role checks.
 - Built so far: auth, admin user management, and the sales modules for customers, their branches, and their contacts.
 
-This is a TypeScript monorepo with a React/Vite web app, a Hono/oRPC server, and shared UI, API, auth, and database packages.
+This is a TypeScript monorepo with a React/Vite web app, a Hono/oRPC server, an Astro landing page, and shared UI, API, auth, and database packages.
 
 - Package manager: `pnpm`. The `packageManager` and `scripts` fields in [package.json](package.json) own versions and root commands.
 - Build all workspaces: `pnpm run build`.
@@ -48,6 +48,7 @@ Choose context by task:
 - Routes and queries: [web app](apps/web/AGENTS.md) and [API package](packages/api/AGENTS.md).
 - Auth, sessions, or environment values: [server](apps/server/AGENTS.md), [auth](packages/auth/AGENTS.md), and [database](packages/db/AGENTS.md).
 - Shared components or styles: [UI package](packages/ui/AGENTS.md) and [React guidance](docs/agents/react-accessibility.md).
+- Public website copy, products, or images: [landing](apps/landing/AGENTS.md).
 
 ## Hit every surface
 
@@ -97,6 +98,7 @@ When the operator corrects a repeated mistake, fix it and add a row here. If the
 
 - [apps/web/AGENTS.md](apps/web/AGENTS.md) (web routes, client setup, and local commands)
 - [apps/server/AGENTS.md](apps/server/AGENTS.md) (HTTP server, auth wiring, and local commands)
+- [apps/landing/AGENTS.md](apps/landing/AGENTS.md) (public website, product catalog, and local commands)
 - [packages/api/AGENTS.md](packages/api/AGENTS.md) (oRPC procedures and request context)
 - [packages/auth/AGENTS.md](packages/auth/AGENTS.md) (Better Auth setup)
 - [packages/db/AGENTS.md](packages/db/AGENTS.md) (Drizzle schema and database commands)

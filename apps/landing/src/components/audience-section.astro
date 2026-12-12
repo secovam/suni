@@ -1,0 +1,66 @@
+---
+import type { Audience } from "../data/products";
+import { AUDIENCES, productsFor } from "../data/products";
+import { gridColumns } from "../lib/grid-columns";
+import Icon from "./icon.astro";
+import ProductCard from "./product-card.astro";
+
+interface Props {
+  audience: (typeof AUDIENCES)[number];
+  // The home page lists only featured products and links to the full catalog.
+  featuredOnly?: boolean;
+}
+
+const TINT: Record<Audience, string> = {
+  industria: "bg-slate-50",
+  "hogar-negocio": "bg-sky-50",
+};
+
+const { audience, featuredOnly = false } = Astro.props;
+
+const headingId = `${audience.id}-titulo`;
+
+const intro = featuredOnly ? (audience.homeIntro ?? audience.description) : audience.description;
+
+const allProducts = productsFor(audience.id);
+
+const products = featuredOnly ? allProducts.filter((product) => product.featured) : allProducts;
+
+const { columns, className } = gridColumns(products.length);
+
+// A double-width first card fills the slot that a count one short of full rows leaves empty.
+const wideFirst = (products.length + 1) % columns === 0;
+---
+
+<section id={audience.id} aria-labelledby={headingId} class:list={["scroll-mt-16 py-10 sm:py-16", TINT[audience.id]]}>
+  <div class="wrapper">
+    <h2
+      id={headingId}
+      class="text-3xl font-extrabold after:mt-3 after:block after:h-1 after:w-10 after:rounded-full after:bg-accent"
+    >
+      {audience.title}
+    </h2>
+    <p class="mt-4 max-w-2xl text-lg text-slate-600">{intro}</p>
+    <ul class:list={["mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-5", className]}>
+      {
+        products.map((product, index) => {
+          const wide = wideFirst && index === 0;
+
+          return (
+            <li class:list={[wide && "sm:col-span-2"]}>
+              <ProductCard product={product} wide={wide} />
+            </li>
+          );
+        })
+      }
+    </ul>
+    {
+      products.length < allProducts.length && (
+        <a href={`/productos#${audience.id}`} class="btn-outline mt-6 w-full sm:w-auto">
+          Ver las {allProducts.length} {audience.linesLabel}
+          <Icon name="arrowRight" class="size-4" />
+        </a>
+      )
+    }
+  </div>
+</section>

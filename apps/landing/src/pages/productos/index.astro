@@ -1,0 +1,39 @@
+---
+import AudienceSection from "../../components/audience-section.astro";
+import ContactCta from "../../components/contact-cta.astro";
+import Icon from "../../components/icon.astro";
+import { AUDIENCES } from "../../data/products";
+import Base from "../../layouts/base.astro";
+---
+
+<Base
+  title="Productos"
+  description="Catálogo SUNI: detergentes, desengrasantes, abrillantadores y lubricantes industriales, y productos domésticos, automotrices y desinfectantes."
+>
+  <section class="border-b border-slate-200 bg-slate-50">
+    <div class="wrapper py-6 sm:py-10">
+      <h1 class="text-3xl font-extrabold sm:text-5xl">Productos</h1>
+      <p class="mt-2 max-w-3xl text-lg text-slate-600 sm:mt-3 sm:text-xl">
+        Detergentes para plantas de bebidas y alimentos, y productos de limpieza para su hogar y su negocio.
+      </p>
+      <nav aria-label="Secciones del catálogo" class="mt-5 sm:mt-6">
+        <ul class="flex flex-wrap gap-2 sm:gap-3">
+          {
+            AUDIENCES.map((audience) => (
+              <li>
+                <a href={`#${audience.id}`} class="btn-outline">
+                  {audience.title}
+                  <Icon name="arrowDown" class="size-4 shrink-0" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  {AUDIENCES.map((audience) => <AudienceSection audience={audience} />)}
+
+  <ContactCta heading="¿No sabe cuál producto elegir?" />
+</Base>

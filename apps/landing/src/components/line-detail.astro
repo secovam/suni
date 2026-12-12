@@ -1,0 +1,65 @@
+---
+import { Image } from "astro:assets";
+
+import { COMPANY } from "../data/company";
+import type { ProductLine } from "../data/products";
+import { groupColumns } from "../lib/grid-columns";
+import Icon from "./icon.astro";
+import LabeledImageGrid from "./labeled-image-grid.astro";
+
+interface Props {
+  product: ProductLine;
+}
+
+const { product } = Astro.props;
+
+const [mainPhone] = COMPANY.phones;
+
+// Each group spans only its items, so short groups share a desktop row.
+const { columns, className } = groupColumns(product.groups.map((group) => group.items.length));
+
+// A single item would sit alone in a mostly empty grid row, so it goes beside its name and the contact actions instead.
+const items = product.groups.flatMap((group) => group.items);
+
+const single = items.length === 1 ? items[0] : undefined;
+---
+
+<div class:list={["wrapper py-10 sm:py-14", single && "grid gap-6 md:grid-cols-2 md:items-center lg:gap-12"]}>
+  {
+    single && (
+      <Image
+        src={single.image}
+        alt=""
+        widths={[480, 720]}
+        sizes="(min-width: 1152px) 528px, (min-width: 768px) 46vw, 92vw"
+        class="aspect-[4/3] w-full max-w-xl rounded-2xl bg-slate-100 object-cover"
+      />
+    )
+  }
+  <div class:list={["flex flex-col gap-4", !single && "md:flex-row md:items-center md:justify-between md:gap-8"]}>
+    {single && <h2 class="text-2xl font-extrabold sm:text-3xl">{single.label}</h2>}
+    {product.blurb && <p class="max-w-2xl text-lg text-slate-700">{product.blurb}</p>}
+    <a href={`tel:${mainPhone.tel}`} class="btn-primary self-start py-2 md:shrink-0">
+      <Icon name="phone" class="size-5" />
+      <span class="flex flex-col text-left leading-tight">
+        Consultar disponibilidad
+        <span class="font-normal text-brand-100 tabular-nums">{mainPhone.display}</span>
+      </span>
+    </a>
+  </div>
+  {
+    !single && (
+      <div class:list={["mt-8 grid gap-x-3 gap-y-8 sm:mt-10 sm:grid-cols-2 sm:gap-y-10 lg:gap-x-5", className]}>
+        {product.groups.map((group) => (
+          <div
+            class="col-span-full grid grid-cols-subgrid content-start lg:col-span-(--span)"
+            style={{ "--span": Math.min(group.items.length, columns) }}
+          >
+            {group.title && <h2 class="col-span-full mb-4 text-xl font-bold sm:text-2xl">{group.title}</h2>}
+            <LabeledImageGrid items={group.items} parentColumns={columns} />
+          </div>
+        ))}
+      </div>
+    )
+  }
+</div>
