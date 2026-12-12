@@ -6,6 +6,7 @@ import { Button } from "@suni/ui/components/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@suni/ui/components/dialog";
@@ -60,16 +61,22 @@ export function IngredientPresentations({
   canManage: boolean;
 }) {
   const [action, setAction] = useState<Action>();
+  const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<StatusFilter>("active");
   const focus = useRef<HTMLDivElement>(null);
   const archive = useSetIngredientPresentationArchived();
   const editing = action?.kind === "edit" ? action.presentation : undefined;
   const presentations = byStatus(ingredient.presentations)[status];
 
+  function show(next: Action) {
+    setAction(next);
+    setOpen(true);
+  }
+
   return (
     <section
       aria-labelledby="ingredient-presentations"
-      className="bg-card rounded-xl border p-4"
+      className="bg-card min-w-0 rounded-xl border p-4"
     >
       <div
         className="mb-4 flex flex-wrap items-center justify-between gap-3"
@@ -81,7 +88,7 @@ export function IngredientPresentations({
         </h2>
         {canManage ? (
           <Button
-            onClick={() => setAction({ kind: "create" })}
+            onClick={() => show({ kind: "create" })}
             size="sm"
             type="button"
           >
@@ -151,7 +158,7 @@ export function IngredientPresentations({
                           {presentation.archived ? null : (
                             <DropdownMenuItem
                               onClick={() =>
-                                setAction({ kind: "edit", presentation })
+                                show({ kind: "edit", presentation })
                               }
                             >
                               <Pencil aria-hidden className="mr-2 size-4" />
@@ -161,7 +168,7 @@ export function IngredientPresentations({
                           <ArchiveMenuItem
                             isOwnArchived={!!presentation.archived}
                             onClick={() =>
-                              setAction({ kind: "status", presentation })
+                              show({ kind: "status", presentation })
                             }
                           />
                         </DropdownMenuGroup>
@@ -180,33 +187,28 @@ export function IngredientPresentations({
           finalFocus={focus}
           mutation={archive}
           noun="la presentación"
-          onOpenChange={(open) => {
-            if (!open) {
-              setAction(undefined);
-            }
-          }}
-          open
+          onOpenChange={setOpen}
+          open={open}
         />
       ) : null}
       {action && action.kind !== "status" ? (
-        <Dialog
-          open
-          onOpenChange={(open) => {
-            if (!open) {
-              setAction(undefined);
-            }
-          }}
-        >
+        <Dialog onOpenChange={setOpen} open={open}>
           <DialogContent finalFocus={focus}>
             <DialogHeader>
               <DialogTitle>
                 {editing ? "Editar presentación" : "Agregar presentación"}
               </DialogTitle>
+              <DialogDescription>
+                {editing
+                  ? "Actualiza el contenido y el precio de esta presentación."
+                  : "Define el contenido y el precio de la nueva presentación."}
+              </DialogDescription>
             </DialogHeader>
             <IngredientPresentationForm
               ingredient={ingredient}
+              key={`${editing?.id ?? "new"}-${open}`}
               presentation={editing}
-              onClose={() => setAction(undefined)}
+              onClose={() => setOpen(false)}
             />
           </DialogContent>
         </Dialog>

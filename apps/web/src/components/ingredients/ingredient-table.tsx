@@ -123,112 +123,110 @@ export function IngredientTable({
     setOpen(true);
   }
 
-  if (query.isPending || query.isError || ingredients.length === 0) {
-    return (
-      <EntityStatus
-        {...status}
-        icon={FlaskConical}
-        isEmpty={ingredients.length === 0}
-      />
-    );
-  }
-
   return (
     <div className="min-w-0" ref={focus} tabIndex={-1}>
-      <div
-        aria-busy={query.isPlaceholderData}
-        className={cn(
-          "bg-card overflow-hidden rounded-xl border transition-opacity",
-          query.isPlaceholderData && "opacity-50"
-        )}
-        // Stale rows stay visible while the new filter loads; block pointer and keyboard on them.
-        inert={query.isPlaceholderData}
-      >
-        <Table aria-label="Ingredientes">
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">
-                <span className="ml-2">Ingrediente</span>
-              </TableHead>
-              <TableHead className="hidden md:table-cell" scope="col">
-                Unidad
-              </TableHead>
-              <TableHead className="hidden sm:table-cell" scope="col">
-                Proveedores
-              </TableHead>
-              <TableHead className="text-right" scope="col">
-                Mejor precio
-              </TableHead>
-              {isAdmin ? (
-                <TableHead className="w-12" scope="col">
-                  <span className="sr-only">Acciones</span>
+      {query.isPending || query.isError || ingredients.length === 0 ? (
+        <EntityStatus
+          {...status}
+          icon={FlaskConical}
+          isEmpty={ingredients.length === 0}
+        />
+      ) : (
+        <div
+          aria-busy={query.isPlaceholderData}
+          className={cn(
+            "bg-card overflow-hidden rounded-xl border transition-opacity",
+            query.isPlaceholderData && "opacity-50"
+          )}
+          // Stale rows stay visible while the new filter loads; block pointer and keyboard on them.
+          inert={query.isPlaceholderData}
+        >
+          <Table aria-label="Ingredientes">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">
+                  <span className="ml-2">Ingrediente</span>
                 </TableHead>
-              ) : null}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {ingredients.map((ingredient) => (
-              // The name link stretches over the row; the menu sits above it.
-              <TableRow className="relative" key={ingredient.id}>
-                <TableCell>
-                  <div className="ml-2 flex items-center gap-3">
-                    <IngredientImage
-                      alt=""
-                      className="size-10"
-                      src={ingredient.imageUrl}
-                    />
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <Link
-                          className={cn(
-                            "font-medium wrap-break-word whitespace-normal after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:outline-none",
-                            ingredient.archived && "text-muted-foreground"
-                          )}
-                          params={{ ingredientId: ingredient.id }}
-                          to="/ingredients/$ingredientId"
-                        >
-                          {ingredient.name}
-                        </Link>
-                        {ingredient.archived ? (
-                          <Badge variant="secondary">Archivado</Badge>
-                        ) : null}
-                      </div>
-                      <span className="text-muted-foreground text-xs">
-                        {INGREDIENT_CATEGORY_LABELS[ingredient.category]}
-                      </span>
-                      <span className="text-muted-foreground text-xs sm:hidden">
-                        {supplierCount(ingredient.offers.length)}
-                      </span>
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell className="hidden md:table-cell">
-                  <span className="text-muted-foreground">
-                    {INGREDIENT_UNIT_LABELS[ingredient.unit]}
-                  </span>
-                </TableCell>
-                <TableCell className="hidden sm:table-cell">
-                  <span className="text-muted-foreground">
-                    {supplierCount(ingredient.offers.length)}
-                  </span>
-                </TableCell>
-                <TableCell className="text-right whitespace-nowrap">
-                  <PriceCell ingredient={ingredient} />
-                </TableCell>
+                <TableHead className="hidden md:table-cell" scope="col">
+                  Unidad
+                </TableHead>
+                <TableHead className="hidden sm:table-cell" scope="col">
+                  Proveedores
+                </TableHead>
+                <TableHead className="text-right" scope="col">
+                  Mejor precio
+                </TableHead>
                 {isAdmin ? (
-                  <TableCell className="text-right">
-                    <RowActions
-                      ingredient={ingredient}
-                      onChangeStatus={() => show("status", ingredient)}
-                      onEdit={() => show("edit", ingredient)}
-                    />
-                  </TableCell>
+                  <TableHead className="w-12" scope="col">
+                    <span className="sr-only">Acciones</span>
+                  </TableHead>
                 ) : null}
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {ingredients.map((ingredient) => (
+                // The name link stretches over the row; the menu sits above it.
+                <TableRow className="relative" key={ingredient.id}>
+                  <TableCell>
+                    <div className="ml-2 flex items-center gap-3">
+                      <IngredientImage
+                        alt=""
+                        className="size-10"
+                        src={ingredient.imageUrl}
+                      />
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <Link
+                            className={cn(
+                              "font-medium wrap-break-word whitespace-normal after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:outline-none",
+                              ingredient.archived && "text-muted-foreground"
+                            )}
+                            params={{ ingredientId: ingredient.id }}
+                            to="/ingredients/$ingredientId"
+                          >
+                            {ingredient.name}
+                          </Link>
+                          {ingredient.archived ? (
+                            <Badge variant="secondary">Archivado</Badge>
+                          ) : null}
+                        </div>
+                        <span className="text-muted-foreground text-xs">
+                          {INGREDIENT_CATEGORY_LABELS[ingredient.category]}
+                        </span>
+                        <span className="text-muted-foreground text-xs sm:hidden">
+                          {supplierCount(ingredient.offers.length)}
+                        </span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    <span className="text-muted-foreground">
+                      {INGREDIENT_UNIT_LABELS[ingredient.unit]}
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    <span className="text-muted-foreground">
+                      {supplierCount(ingredient.offers.length)}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <PriceCell ingredient={ingredient} />
+                  </TableCell>
+                  {isAdmin ? (
+                    <TableCell className="text-right">
+                      <RowActions
+                        ingredient={ingredient}
+                        onChangeStatus={() => show("status", ingredient)}
+                        onEdit={() => show("edit", ingredient)}
+                      />
+                    </TableCell>
+                  ) : null}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
       {action?.kind === "edit" ? (
         <IngredientFormDialog
           finalFocus={focus}

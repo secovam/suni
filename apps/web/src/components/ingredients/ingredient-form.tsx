@@ -138,13 +138,8 @@ export function IngredientForm({
           selector={(state) => (state.values.imageUrl ?? "").trim()}
         >
           {(imageUrl) =>
-            imageUrl ? (
-              <IngredientImage
-                alt=""
-                className="mt-6 size-9"
-                key={imageUrl}
-                src={imageUrl}
-              />
+            /^https?:\/\/.+/u.test(imageUrl) ? (
+              <IngredientImage alt="" className="mt-6 size-9" src={imageUrl} />
             ) : null
           }
         </form.Subscribe>

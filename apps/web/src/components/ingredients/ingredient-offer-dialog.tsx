@@ -39,6 +39,7 @@ export function IngredientOfferDialog({
         </DialogHeader>
         <IngredientOfferForm
           {...form}
+          key={`${form.offer?.id ?? "new"}-${open}`}
           onCancel={() => onOpenChange(false)}
           onSuccess={() => onOpenChange(false)}
         />
