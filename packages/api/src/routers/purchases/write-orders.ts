@@ -46,11 +46,8 @@ function findActiveOffers(tx: Transaction, offerIds: string[]) {
     .for("share");
 }
 
-// Orders of suppliers still in the purchase are kept, so editing a draft
-// does not burn their folios.
-export async function writeOrders(
+export async function prepareOrders(
   tx: Transaction,
-  purchaseId: string,
   items: Items,
   status: z.output<typeof purchaseSaveSchema>["status"]
 ) {
@@ -145,8 +142,21 @@ export async function writeOrders(
     ingredientIds.add(offer.ingredientId);
   }
 
-  const supplierIds = [...new Set(offers.map(({ supplierId }) => supplierId))];
+  return {
+    lines,
+    supplierIds: [...new Set(offers.map(({ supplierId }) => supplierId))],
+  };
+}
 
+type PreparedOrders = Awaited<ReturnType<typeof prepareOrders>>;
+
+// Orders of suppliers still in the purchase are kept, so editing a draft
+// does not burn their folios.
+export async function saveOrders(
+  tx: Transaction,
+  purchaseId: string,
+  { lines, supplierIds }: PreparedOrders
+) {
   const existing = await tx
     .select({ id: purchaseOrder.id, supplierId: purchaseOrder.supplierId })
     .from(purchaseOrder)
@@ -225,4 +235,15 @@ export async function writeOrders(
   }
 
   await tx.insert(purchaseOrderItem).values(rows);
+}
+
+export async function writeOrders(
+  tx: Transaction,
+  purchaseId: string,
+  items: Items,
+  status: z.output<typeof purchaseSaveSchema>["status"]
+) {
+  const prepared = await prepareOrders(tx, items, status);
+
+  await saveOrders(tx, purchaseId, prepared);
 }
