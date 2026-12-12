@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_auth/purchases/new")({
 
 function RouteComponent() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader
         description="Elige ingredientes del catálogo. Se genera una orden por proveedor."
         icon={ClipboardList}

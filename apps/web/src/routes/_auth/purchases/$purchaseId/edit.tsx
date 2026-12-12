@@ -27,7 +27,7 @@ function RouteComponent() {
   const { draft } = Route.useLoaderData();
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader
         description={draft.folio}
         icon={ClipboardList}
