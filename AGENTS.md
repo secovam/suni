@@ -90,7 +90,7 @@ When the operator corrects a repeated mistake, fix it and add a row here. If the
 | Validation strings are bounded; text is never nullable. | `suni/require-string-bound`, `suni/no-nullable-text` |
 | Zod schemas live in `@suni/db/validation/*`, not in components. | `no-restricted-imports` of `zod/**` in components |
 | Forms use TanStack Form; the web never imports server packages. | `no-restricted-imports` |
-| A mutation on a child entity checks, in the same `UPDATE ... WHERE`, that neither it nor its parents are archived. | Review only |
+| Ordinary child edits require an active entity and active parents in the same `UPDATE ... WHERE`. Restore/unarchive may target an archived entity but must still check that its parents are active. | Review only |
 | UI copy and accessibility text (`aria-label`, `sr-only`, `title`) are in Spanish. | Review only |
 
 ## Context files

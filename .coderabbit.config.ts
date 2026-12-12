@@ -121,7 +121,7 @@ export default defineConfig({
           name: "Atomic writes and data integrity",
           mode: "error",
           instructions:
-            "Fail if API writes use read-then-write instead of atomic UPDATE ... WHERE ... RETURNING, forget to verify archived state on a child entity and its parents in the same statement, omit row locks (FOR UPDATE / FOR SHARE) in a transaction when a write depends on concurrent child rows, let unique violations throw 500 or silently unarchive/overwrite instead of returning CONFLICT, or use floating-point math for prices or quantities.",
+            "Fail if API writes use read-then-write instead of atomic UPDATE ... WHERE ... RETURNING, allow ordinary child edits without an active entity and active parents in the same statement, allow restore/unarchive without active parents (the entity itself may be archived), omit row locks (FOR UPDATE / FOR SHARE) in a transaction when a write depends on concurrent child rows, let unique violations throw 500 or silently unarchive/overwrite instead of returning CONFLICT, or use floating-point math for prices or quantities.",
         },
         {
           name: "UI states, permissions, and Spanish copy",
@@ -152,7 +152,7 @@ export default defineConfig({
       {
         path: API_ROUTERS,
         instructions:
-          "A mutation on a child entity (branch, contact, offer) must check, in the same `UPDATE ... WHERE`, that neither it nor its parents are archived. State changes are one atomic `UPDATE ... WHERE ... RETURNING`, not a read followed by a write. Serialize writes that depend on concurrent child rows with row locks (`FOR UPDATE` / `FOR SHARE`) inside a transaction. Map unique-constraint violations to `CONFLICT` instead of unhandled errors or silently unarchiving/overwriting existing rows. Filter rows and strip admin-only fields in SQL, never in the UI. Do not ask for `log.audit()` or `withAudit()`; this repo tracks mutations with `modifiedBy` and timestamps.",
+          "Ordinary child edits require an active entity and active parents in the same `UPDATE ... WHERE`. Restore/unarchive may target an archived entity but must still check that its parents are active. State changes are one atomic `UPDATE ... WHERE ... RETURNING`, not a read followed by a write. Serialize writes that depend on concurrent child rows with row locks (`FOR UPDATE` / `FOR SHARE`) inside a transaction. Map unique-constraint violations to `CONFLICT` instead of unhandled errors or silently unarchiving/overwriting existing rows. Filter rows and strip admin-only fields in SQL, never in the UI. Do not ask for `log.audit()` or `withAudit()`; this repo tracks mutations with `modifiedBy` and timestamps.",
       },
       {
         path: WEB_COMPONENTS,
