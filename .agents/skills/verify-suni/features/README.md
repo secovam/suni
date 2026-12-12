@@ -13,9 +13,11 @@ This directory is the maintained source for verifying what Suni users see. Read 
 - Run every browser action through `$V ab`, which pins the `verify-suni` session.
 - Use roles, labels and visible text. Buttons rendered as links (`Nuevo Cliente`, `Nuevo proveedor`, `Editar`, `Cancelar`) expose `role=button`, not `link`.
 - `find label` matches the label text without the required-field `*`. Snapshots show the accessible name with it (`textbox "RFC *"`).
-- The sidebar sections `Ventas` and `Administración` are collapsed unless the current page is inside them. Click the section button before its links, or start from `/dashboard`, whose module cards are links with the same names.
+- The sidebar sections `Administración` and `Ventas` are toggles. A section opens when you enter one of its pages and stays open after you leave, so clicking an open section closes it. Check `expanded` in `snapshot -i` before clicking, or start from `/dashboard`, whose module cards are links named `<label> <section>` (`Clientes Ventas`, `Proveedores Administración`).
 - After a page-changing action, wait for text or a URL. Never sleep.
-- After confirming a dialog, wait until `!document.querySelector("[role=dialog],[role=alertdialog]")` before the next click. The fade-out overlay otherwise catches it.
+- After a toast or a dialog, run `$V settle` before the next click. A closing overlay or a toast paused under the pointer otherwise catches it.
+- While a dialog is open the page behind it is inert, so `find role button --name` hits the dialog's button even when the trigger has the same name (`Archivar`, `Cancelar orden`).
+- `find label <x> fill ""` leaves the field unchanged. Fill a valid value instead of clearing.
 - Undo every mutation through the UI's reverse action. Never delete evidence.
 
 ## Proof and skip reporting
@@ -31,8 +33,10 @@ Each feature file has an H1, one paragraph about user-visible behavior, then exa
 
 ## Features
 
-- [Sign in](./sign-in.md) covers the magic link request, the email in Mailpit, the session redirect, and the expired link page.
+- [Sign in](./sign-in.md) covers the magic link request, the email in Mailpit, the session redirect, and the error page for used, expired and suspended links.
 - [Customers](./customers.md) covers the list with search and status tabs, creating with the postal code lookup, the detail page, editing, archiving and unarchiving, and seller scoping.
 - [Branches and contacts](./branches-contacts.md) covers creating branches and contacts under a customer, their list pages, the contact picker, and the archive cascade from the customer.
-- [Suppliers](./suppliers.md) covers the supplier directory, its admin-only create, edit and archive, and the read-only view for non-admins.
+- [Suppliers](./suppliers.md) covers the supplier directory, its admin-only create, edit and archive, the `Catálogo de productos` and `Órdenes de compra` tabs, and the read-only view for non-admins.
+- [Ingredients](./ingredients.md) covers the ingredient catalog, its presentations and supplier offers, the unit lock, and archiving.
+- [Purchases](./purchases.md) covers the admin-only `Órdenes de compra`: drafts, generated orders per supplier, sending, confirming, cancelling one order or the whole purchase, and the list filters.
 - [Users](./users.md) covers the admin user list, the create dialog, editing, suspending and reactivating, impersonation, and the non-admin session.

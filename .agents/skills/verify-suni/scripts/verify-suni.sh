@@ -9,6 +9,17 @@ SESSION="verify-suni"
 MAILPIT="http://localhost:8025"
 
 die() { echo "verify-suni: $*" >&2; exit 1; }
+
+# The dev services may live on any engine (Docker Desktop, Kiri, ...); docker and compose follow the exported context.
+if [[ -z "${DOCKER_CONTEXT:-}" ]]; then
+  for ctx in $(docker context ls -q 2>/dev/null); do
+    if [[ -n "$(docker --context "$ctx" ps -q -f name=^suni-dev-postgres-1$ 2>/dev/null)" ]]; then
+      export DOCKER_CONTEXT="$ctx"
+      break
+    fi
+  done
+fi
+
 ab() { agent-browser --session "$SESSION" "$@"; }
 web_url() { app_url suni; }
 api_url() { app_url api.suni; }
@@ -157,6 +168,13 @@ cmd_shot() {
   echo "$dir/$2.aria.txt"
 }
 
+# Sonner pauses a toast while the pointer rests on it, and dialogs put Crear and Guardar where toasts stack,
+# so a paused toast can cover the next button. Park the pointer, then wait for dialogs and toasts to leave.
+cmd_settle() {
+  ab mouse move 0 0 >/dev/null
+  ab wait --fn '!document.querySelector("[role=dialog],[role=alertdialog],li.cn-toast")' >/dev/null
+}
+
 cmd_sql() {
   docker exec suni-dev-postgres-1 psql -U postgres -d suni -c "$1"
 }
@@ -188,8 +206,9 @@ case "${1:-}" in
   login) shift; cmd_login "$@" ;;
   ab) shift; ab "$@" ;;
   shot) shift; cmd_shot "$@" ;;
+  settle) cmd_settle ;;
   sql) shift; cmd_sql "$1" ;;
   evidence) evidence_dir ;;
   down) cmd_down ;;
-  *) die "usage: $0 up | doctor | login [email] | ab <agent-browser args> | shot <feature> <step> | sql <query> | evidence | down" ;;
+  *) die "usage: $0 up | doctor | login [email] | ab <agent-browser args> | shot <feature> <step> | settle | sql <query> | evidence | down" ;;
 esac

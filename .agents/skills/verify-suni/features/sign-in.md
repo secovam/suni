@@ -1,6 +1,6 @@
 # Sign in
 
-There are no passwords. A user enters their email, gets a magic link by email, and opening it signs them in and lands on `/dashboard` (`Hola, <name>` and module cards under `Elige un módulo para empezar`). Sign-up is disabled, so only existing users receive an email, suspended ones included. The page shows the same confirmation either way.
+There are no passwords. A user enters their email, gets a magic link by email, and opening it signs them in and lands on `/dashboard` (`Hola, <first name>` and module cards under `Elige un módulo para empezar`). Only existing users receive an email, suspended ones included, because `sendMagicLink` checks the `user` table. The page shows the same confirmation either way.
 
 ## Sub-features
 
@@ -39,4 +39,4 @@ Preconditions:
 - The link expires after 15 minutes, and a link can be used only once. Opening it a second time goes through the used-link path above. Expiry by time has not been driven.
 - Opening the link in another browser profile signs in that profile, not the `verify-suni` session.
 - A suspended user (`banned`) gets the email on purpose, so the link can tell them their access is suspended. Better Auth's admin plugin rejects them inside the verify endpoint, and the `hooks.after` in `packages/auth/src/index.ts` turns that error into the redirect to `/auth-error`. Reactivate the user from [Users](./users.md) to sign in.
-- `/sign-in/magic-link` allows 3 requests per minute per IP. A fourth request in that window never shows the confirmation, so wait about 20 seconds between requests in a script.
+- `/sign-in/magic-link` allows 3 requests per minute per IP. A fourth request in that window shows the toast `No pudimos enviar el enlace. Intenta de nuevo.` instead of the confirmation, so wait about 20 seconds between requests in a script.
