@@ -5,5 +5,5 @@ import { list } from "./list";
 
 export const purchaseOrdersRouter = o
   .prefix("/purchase-orders")
-  .tag("Purchase orders")
+  .tag("Purchase Orders")
   .router({ list, get, cancel });

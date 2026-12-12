@@ -26,7 +26,9 @@ export function useSetIngredientPresentationArchived() {
     orpc.ingredientPresentations.setArchived.mutationOptions({
       onSuccess: (_data, input) =>
         toast.success(
-          input.archived ? "Presentación archivada" : "Presentación restaurada"
+          input.archived
+            ? "Presentación archivada"
+            : "Presentación desarchivada"
         ),
       onError: (error) => toast.error(error.message),
     })

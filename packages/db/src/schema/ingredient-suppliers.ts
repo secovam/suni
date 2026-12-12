@@ -14,7 +14,7 @@ import { user } from "./auth";
 import { ingredient } from "./ingredients";
 import { supplier } from "./suppliers";
 
-// An offer: one supplier sells one ingredient. Price is per base unit (g or ml).
+// An offer: one supplier sells one ingredient. Price is per base unit (g, ml, or piece).
 export const ingredientSupplier = pgTable(
   "ingredient_supplier",
   {

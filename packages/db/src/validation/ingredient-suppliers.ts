@@ -13,7 +13,7 @@ export const ingredientSupplierIdSchema = z.object({
 export const ingredientSupplierSchema = z.object({
   ingredientId: ingredientIdSchema.shape.id,
   supplierId: supplierIdSchema.shape.id,
-  expectedUnit: z.enum(INGREDIENT_UNITS),
+  expectedUnit: z.enum(INGREDIENT_UNITS, "Unidad de medida inválida"),
   price: pricePerUnitField,
 });
 

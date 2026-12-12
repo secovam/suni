@@ -23,13 +23,25 @@ import {
 } from "@/hooks/use-suppliers";
 
 export const Route = createFileRoute("/_auth/suppliers/$supplierId/")({
-  loader: ({ context: { queryClient }, params: { supplierId } }) =>
-    queryClient.query(supplierQueryOptions(supplierId)),
+  loader: async ({ context: { queryClient }, params: { supplierId } }) => {
+    const supplier = await queryClient.query(supplierQueryOptions(supplierId));
+
+    return { breadcrumbLabel: supplier.name };
+  },
   component: RouteComponent,
   errorComponent: () => (
-    <p className="text-destructive text-sm" role="alert">
-      No se pudo cargar el proveedor.
-    </p>
+    <div className="flex flex-col items-center gap-3 p-8 text-center">
+      <p className="text-destructive text-sm" role="alert">
+        No se pudo cargar el proveedor. Puede que ya no exista.
+      </p>
+      <Button
+        nativeButton={false}
+        render={<Link to="/suppliers" />}
+        variant="outline"
+      >
+        Volver a proveedores
+      </Button>
+    </div>
   ),
 });
 

@@ -9,7 +9,7 @@ export const INGREDIENT_CATEGORIES = [
 ] as const;
 
 export const INGREDIENT_CATEGORY_LABELS = {
-  reagent: "Reactivo",
+  reagent: "Reactivos",
   essence: "Esencias",
   colorant: "Colorantes",
   jug: "Porrones",

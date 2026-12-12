@@ -6,5 +6,5 @@ import { update } from "./update";
 
 export const ingredientSuppliersRouter = o
   .prefix("/ingredient-suppliers")
-  .tag("IngredientSuppliers")
+  .tag("Ingredient Suppliers")
   .router({ list, create, update, setArchived });
