@@ -5,13 +5,12 @@ import { Link } from "@tanstack/react-router";
 import { FlaskConical } from "lucide-react";
 
 import { formatIngredientPrice } from "@/components/ingredients/format-ingredient-price";
+import { IngredientImage } from "@/components/ingredients/ingredient-image";
 import { EntityGrid } from "@/components/shared/entity-grid";
 import { byName } from "@/components/shared/filters";
 import { useListIngredientSuppliers } from "@/hooks/use-ingredient-suppliers";
 
 type Offer = AppRouterOutputs["ingredientSuppliers"]["list"][number];
-
-const PLACEHOLDER_IMAGE = "/placeholder.webp";
 
 const LIST_COPY = {
   loading: "Cargando ingredientes",
@@ -21,30 +20,35 @@ const LIST_COPY = {
   emptyHint: "Los ingredientes asociados aparecerán aquí",
 };
 
+function archivedLabel(offer: Offer) {
+  if (offer.ingredient.archived) {
+    return "Ingrediente archivado";
+  }
+
+  if (offer.archived) {
+    return "Oferta archivada";
+  }
+
+  return null;
+}
+
 function SupplierOfferCard({ offer }: { offer: Offer }) {
   const { ingredient } = offer;
-  const archived = !!offer.archived || !!ingredient.archived;
+  const archived = archivedLabel(offer);
 
   return (
-    <article className="bg-card hover:border-primary/30 flex h-full overflow-hidden rounded-xl border transition-colors">
+    <article className="bg-card hover:border-primary/30 relative flex h-full overflow-hidden rounded-xl border transition-colors">
       <div className="bg-muted w-24 shrink-0 overflow-hidden">
-        <img
-          alt={ingredient.imageUrl ? ingredient.name : ""}
-          className="size-full object-cover"
-          loading="lazy"
-          onError={({ currentTarget }) => {
-            if (currentTarget.getAttribute("src") !== PLACEHOLDER_IMAGE) {
-              currentTarget.src = PLACEHOLDER_IMAGE;
-            }
-          }}
-          referrerPolicy="no-referrer"
-          src={ingredient.imageUrl || PLACEHOLDER_IMAGE}
+        <IngredientImage
+          alt=""
+          className="size-full rounded-none border-0"
+          src={ingredient.imageUrl}
         />
       </div>
       <div className="min-w-0 grow space-y-1 px-3 py-2.5">
         <h3 className="text-primary line-clamp-2 font-semibold wrap-break-word">
           <Link
-            className="hover:underline"
+            className="after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:outline-none"
             params={{ ingredientId: ingredient.id }}
             to="/ingredients/$ingredientId"
           >
@@ -58,8 +62,10 @@ function SupplierOfferCard({ offer }: { offer: Offer }) {
               unit: ingredient.unit,
             })}
           </p>
-          <Badge variant="secondary">{DISPLAY_UNITS[ingredient.unit]}</Badge>
-          {archived ? <Badge variant="secondary">Archivado</Badge> : null}
+          {offer.price === null ? (
+            <Badge variant="secondary">{DISPLAY_UNITS[ingredient.unit]}</Badge>
+          ) : null}
+          {archived ? <Badge variant="secondary">{archived}</Badge> : null}
         </div>
       </div>
     </article>
