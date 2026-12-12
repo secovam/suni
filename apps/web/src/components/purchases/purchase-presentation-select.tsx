@@ -1,5 +1,6 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { presentationLabel } from "@suni/db/validation/ingredient-presentations";
+import { ReactSelect } from "@suni/ui/components/react-select";
 
 type Supply = AppRouterOutputs["ingredientSuppliers"]["list"][number];
 
@@ -20,25 +21,35 @@ export function PurchasePresentationSelect({
 }: PurchasePresentationSelectProps) {
   const { ingredient } = supply;
 
+  const options = [
+    { value: "", label: "Base" },
+    ...(unavailableLabel
+      ? [
+          {
+            value,
+            label: `${unavailableLabel} (no disponible)`,
+            isDisabled: true,
+          },
+        ]
+      : []),
+    ...ingredient.presentations.map((presentation) => ({
+      value: presentation.id,
+      label: presentationLabel(presentation, ingredient.unit),
+    })),
+  ];
+
   return (
-    <select
+    <ReactSelect
       aria-label={`Presentación de ${ingredient.name}`}
-      className="border-input bg-background max-w-full rounded-md border px-2 py-1 text-sm"
-      disabled={disabled}
-      onChange={(event) => onChange(event.target.value)}
-      value={value}
-    >
-      <option value="">Base</option>
-      {unavailableLabel ? (
-        <option disabled value={value}>
-          {unavailableLabel} (no disponible)
-        </option>
-      ) : null}
-      {ingredient.presentations.map((presentation) => (
-        <option key={presentation.id} value={presentation.id}>
-          {presentationLabel(presentation, ingredient.unit)}
-        </option>
-      ))}
-    </select>
+      isDisabled={disabled}
+      isSearchable={false}
+      onChange={(option) => {
+        if (option) {
+          onChange(option.value);
+        }
+      }}
+      options={options}
+      value={options.find((option) => option.value === value) ?? null}
+    />
   );
 }
