@@ -15,6 +15,10 @@ const TRAILING_ZEROS = /\.?0+$/u;
 function scaledInteger(value: string, scale: number) {
   const [whole, fraction = ""] = value.split(".");
 
+  if (value.startsWith("-") || fraction.length > scale) {
+    throw new RangeError("El valor debe ser positivo y respetar la escala");
+  }
+
   return BigInt(whole + fraction.padEnd(scale, "0"));
 }
 
@@ -69,7 +73,8 @@ function lineCents(quantity: string, unitPrice: string) {
     scaledInteger(quantity, QUANTITY_SCALE) *
     scaledInteger(unitPrice, PRICE_SCALE);
 
-  const divisor = 10n ** BigInt(QUANTITY_SCALE + PRICE_SCALE - 2);
+  const divisor =
+    10n ** BigInt(QUANTITY_SCALE + PRICE_SCALE - DISPLAY_PRICE_SCALE);
 
   return (product + divisor / 2n) / divisor;
 }

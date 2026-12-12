@@ -83,17 +83,15 @@ export const purchaseSaveSchema = z
     const seen = new Set<string>();
 
     for (const [index, item] of items.entries()) {
-      const key = purchaseLineKey(item);
-
-      if (seen.has(key)) {
+      if (seen.has(item.offerId)) {
         context.addIssue({
           code: "custom",
           path: ["items", index, "offerId"],
-          message: "Este ingrediente y presentación ya están en la compra",
+          message: "Este ingrediente ya está en la compra",
         });
       }
 
-      seen.add(key);
+      seen.add(item.offerId);
 
       if (item.presentationId && !Number.isInteger(Number(item.quantity))) {
         context.addIssue({
