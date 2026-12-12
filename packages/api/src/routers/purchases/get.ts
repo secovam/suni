@@ -10,7 +10,10 @@ export const get = adminProcedure
     const found = await context.db.query.purchase.findFirst({
       where: { id },
       with: {
-        orders: { orderBy: { supplierName: "asc" }, with: { items: true } },
+        orders: {
+          orderBy: { supplierName: "asc" },
+          with: { items: { orderBy: { ingredientName: "asc", id: "asc" } } },
+        },
       },
     });
 

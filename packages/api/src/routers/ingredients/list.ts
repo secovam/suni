@@ -11,6 +11,7 @@ export const list = protectedProcedure
   .handler(({ input, context }) =>
     context.db.query.ingredient.findMany({
       where: statusWhere("ingredient", input.status),
+      orderBy: { name: "asc", id: "asc" },
       with: withActiveOffers,
       // The grid opens the same edit form as the detail page.
       extras: { unitLocked: (table) => unitLockedSql(table.id) },

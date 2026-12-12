@@ -10,7 +10,7 @@ export const get = adminProcedure
     const order = await context.db.query.purchaseOrder.findFirst({
       where: { id },
       with: {
-        items: true,
+        items: { orderBy: { ingredientName: "asc", id: "asc" } },
         purchase: {
           columns: { id: true, folio: true, status: true, createdAt: true },
         },

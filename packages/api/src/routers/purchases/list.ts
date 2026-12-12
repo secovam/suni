@@ -1,23 +1,25 @@
 import type { purchase } from "@suni/db/schema/purchase-orders";
 import { purchaseSearchSchema } from "@suni/db/validation/purchase-orders";
-import { gte, lte, sql } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import { gte, lt, sql } from "drizzle-orm";
 
 import { adminProcedure } from "../../index";
 import { summarizePurchase } from "./summary";
 
-// created_at holds UTC; staff pick dates on Mexico City's calendar.
-function purchaseDay(createdAt: AnyPgColumn) {
-  return sql`(${createdAt} at time zone 'UTC' at time zone 'America/Mexico_City')::date`;
-}
-
-// A function, not plain SQL: the relational query aliases the purchase table.
+// created_at holds UTC; convert Mexico City calendar bounds so created_at stays indexable.
 function createdFrom(date: string) {
-  return (table: typeof purchase) => gte(purchaseDay(table.createdAt), date);
+  return (table: typeof purchase) =>
+    gte(
+      table.createdAt,
+      sql`(${date}::timestamp at time zone 'America/Mexico_City' at time zone 'UTC')`
+    );
 }
 
 function createdUntil(date: string) {
-  return (table: typeof purchase) => lte(purchaseDay(table.createdAt), date);
+  return (table: typeof purchase) =>
+    lt(
+      table.createdAt,
+      sql`((${date}::date + 1)::timestamp at time zone 'America/Mexico_City' at time zone 'UTC')`
+    );
 }
 
 export const list = adminProcedure
@@ -46,7 +48,7 @@ export const list = adminProcedure
           supplierId || ingredientId
             ? {
                 supplierId,
-                items: ingredientId ? { offer: { ingredientId } } : undefined,
+                items: ingredientId ? { ingredientId } : undefined,
               }
             : undefined,
       },
