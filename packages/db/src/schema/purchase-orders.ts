@@ -11,7 +11,6 @@ import {
   text,
   timestamp,
   unique,
-  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
@@ -131,14 +130,6 @@ export const purchaseOrderItem = pgTable(
     unitPrice: numeric("unit_price", { precision: 16, scale: 6 }),
   },
   (table) => [
-    uniqueIndex("purchase_order_item_base_unique")
-      .on(table.purchaseOrderId, table.offerId)
-      .where(sql`${table.presentationId} is null`),
-    unique("purchase_order_item_presentation_unique").on(
-      table.purchaseOrderId,
-      table.offerId,
-      table.presentationId
-    ),
     index("purchase_order_item_presentation_idx").on(table.presentationId),
     index("purchase_order_item_offer_id_idx").on(table.offerId),
     // An ingredient is bought from one supplier per purchase. The composite
