@@ -15,7 +15,6 @@ import { and, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 import { adminProcedure } from "../../index";
 import { isUniqueViolation } from "../../util/db-errors";
-import { activeIngredientIdsSql } from "../../util/status";
 
 export const update = adminProcedure
   .route({ method: "PATCH", path: "/{id}" })
@@ -31,19 +30,18 @@ export const update = adminProcedure
         const [updated] = await tx
           .update(ingredientPresentation)
           .set({ ...fields, modifiedBy: context.userId })
+          .from(ingredient)
           .where(
             and(
               eq(ingredientPresentation.id, id),
               isNull(ingredientPresentation.archived),
-              inArray(
-                ingredientPresentation.ingredientId,
-                activeIngredientIdsSql(tx)
-              )
+              eq(ingredientPresentation.ingredientId, ingredient.id),
+              isNull(ingredient.archived)
             )
           )
           .returning({
             id: ingredientPresentation.id,
-            ingredientId: ingredientPresentation.ingredientId,
+            unit: ingredient.unit,
           });
 
         if (!updated) {
@@ -53,25 +51,13 @@ export const update = adminProcedure
           });
         }
 
-        const [parent] = await tx
-          .select({ unit: ingredient.unit })
-          .from(ingredient)
-          .where(eq(ingredient.id, updated.ingredientId));
-
-        if (!parent) {
-          throw errors.NOT_FOUND({
-            message:
-              "La presentación o su ingrediente no existe o está archivado",
-          });
-        }
-
-        if (parent.unit === "piece" && !isWholeNumber(fields.content)) {
+        if (updated.unit === "piece" && !isWholeNumber(fields.content)) {
           throw new ORPCError("BAD_REQUEST", {
             message: "Indica un número entero de piezas",
           });
         }
 
-        const label = presentationLabel(fields, parent.unit);
+        const label = presentationLabel(fields, updated.unit);
 
         const openOrders = tx
           .select({ id: purchaseOrder.id })
