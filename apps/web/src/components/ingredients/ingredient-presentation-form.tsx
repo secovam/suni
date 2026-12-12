@@ -96,7 +96,12 @@ export function IngredientPresentationForm({
         )}
       </form.AppField>
       <DialogFooter>
-        <Button onClick={onClose} type="button" variant="outline">
+        <Button
+          disabled={saving}
+          onClick={onClose}
+          type="button"
+          variant="outline"
+        >
           Cancelar
         </Button>
         <Button disabled={saving} type="submit">

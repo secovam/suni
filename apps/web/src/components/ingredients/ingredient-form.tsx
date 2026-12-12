@@ -145,7 +145,12 @@ export function IngredientForm({
         </form.Subscribe>
       </div>
       <DialogFooter className="mt-2">
-        <Button onClick={onCancel} type="button" variant="outline">
+        <Button
+          disabled={submitting}
+          onClick={onCancel}
+          type="button"
+          variant="outline"
+        >
           Cancelar
         </Button>
         <Button disabled={submitting} type="submit">

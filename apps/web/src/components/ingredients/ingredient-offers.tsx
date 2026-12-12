@@ -118,7 +118,14 @@ function byLiveThenPrice(a: Offer, b: Offer) {
     return Number(a.price === null) - Number(b.price === null);
   }
 
-  return Number(a.price) - Number(b.price);
+  const left = BigInt(a.price.replace(".", ""));
+  const right = BigInt(b.price.replace(".", ""));
+
+  if (left !== right) {
+    return left < right ? -1 : 1;
+  }
+
+  return 0;
 }
 
 function OffersList({

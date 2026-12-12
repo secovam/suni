@@ -100,7 +100,9 @@ export function IngredientOfferForm({
 }: IngredientOfferFormProps) {
   const create = useCreateIngredientSupplier();
   const update = useUpdateIngredientSupplier();
-  const suppliers = useListSuppliers({ status: "active" });
+
+  const suppliers = useListSuppliers({ status: "active" }, { enabled: !offer });
+
   const expectedUnit = ingredient.unit;
   const submitting = create.isPending || update.isPending;
 

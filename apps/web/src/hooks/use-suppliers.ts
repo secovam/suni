@@ -4,8 +4,14 @@ import { toast } from "sonner";
 
 import { orpc } from "@/utils/orpc";
 
-export function useListSuppliers(params: AppRouterInputs["suppliers"]["list"]) {
-  return useQuery(orpc.suppliers.list.queryOptions({ input: params }));
+export function useListSuppliers(
+  params: AppRouterInputs["suppliers"]["list"],
+  options?: { enabled?: boolean }
+) {
+  return useQuery({
+    ...orpc.suppliers.list.queryOptions({ input: params }),
+    enabled: options?.enabled,
+  });
 }
 
 export function useCreateSupplier() {
