@@ -6,7 +6,7 @@ import { ID_LENGTH } from "./ids";
 import { ingredientIdSchema } from "./ingredients";
 import { quantityField } from "./units";
 
-const presentationId = z.string().length(ID_LENGTH, "Presentación inválida");
+const presentationId = z.string().length(ID_LENGTH, "Presentación no válida");
 
 export const ingredientPresentationSchema = z.object({
   ingredientId: ingredientIdSchema.shape.id,

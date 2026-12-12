@@ -13,7 +13,7 @@ export const ingredientSchema = z.object({
     .min(1, "El nombre de la sustancia es requerido")
     .max(254, "Máximo 254 caracteres"),
   category: z.enum(INGREDIENT_CATEGORIES, "Selecciona una categoría"),
-  unit: z.enum(INGREDIENT_UNITS, "Unidad de medida inválida"),
+  unit: z.enum(INGREDIENT_UNITS, "Unidad de medida no válida"),
   imageUrl: z
     .string()
     .trim()
@@ -31,7 +31,7 @@ export const ingredientSchema = z.object({
 });
 
 export const ingredientIdSchema = z.object({
-  id: z.string().length(ID_LENGTH, "Identificador de ingrediente inválido"),
+  id: z.string().length(ID_LENGTH, "Identificador de ingrediente no válido"),
 });
 
 export const ingredientListSchema = z.object({

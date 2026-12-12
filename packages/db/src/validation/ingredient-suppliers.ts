@@ -7,13 +7,13 @@ import { supplierIdSchema } from "./suppliers";
 import { pricePerUnitField } from "./units";
 
 export const ingredientSupplierIdSchema = z.object({
-  id: z.string().length(ID_LENGTH, "Identificador de oferta inválido"),
+  id: z.string().length(ID_LENGTH, "Identificador de oferta no válido"),
 });
 
 export const ingredientSupplierSchema = z.object({
   ingredientId: ingredientIdSchema.shape.id,
   supplierId: supplierIdSchema.shape.id,
-  expectedUnit: z.enum(INGREDIENT_UNITS, "Unidad de medida inválida"),
+  expectedUnit: z.enum(INGREDIENT_UNITS, "Unidad de medida no válida"),
   price: pricePerUnitField,
 });
 

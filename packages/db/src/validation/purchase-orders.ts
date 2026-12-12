@@ -35,11 +35,11 @@ export function canCancelOrder(purchaseStatus: PurchaseStatus) {
 }
 
 export const purchaseIdSchema = z.object({
-  id: z.string().length(ID_LENGTH, "Identificador de compra inválido"),
+  id: z.string().length(ID_LENGTH, "Identificador de compra no válido"),
 });
 
 export const purchaseOrderIdSchema = z.object({
-  id: z.string().length(ID_LENGTH, "Identificador de orden inválido"),
+  id: z.string().length(ID_LENGTH, "Identificador de orden no válido"),
 });
 
 export const purchaseOrderItemSchema = z.object({

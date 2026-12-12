@@ -8,7 +8,7 @@ export const supplierSchema = z.object({
     .trim()
     .min(1, "La razón social es requerida")
     .max(254, "Máximo 254 caracteres"),
-  rfc: z.string().regex(/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/u, "RFC inválido"),
+  rfc: z.string().regex(/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/u, "RFC no válido"),
   street: z
     .string()
     .trim()
@@ -41,7 +41,7 @@ export const supplierSchema = z.object({
 });
 
 export const supplierIdSchema = z.object({
-  id: z.string().length(ID_LENGTH, "Identificador de proveedor inválido"),
+  id: z.string().length(ID_LENGTH, "Identificador de proveedor no válido"),
 });
 
 export const supplierListSchema = z.object({
