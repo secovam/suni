@@ -8,7 +8,7 @@ export type PurchaseInput = AppRouterInputs["purchases"]["create"];
 
 export type PurchaseItem = PurchaseInput["items"][number];
 
-export type SaveStatus = "draft" | "generated";
+export type SaveStatus = PurchaseInput["status"];
 
 export function usePurchaseFormApi(
   defaultValues: PurchaseInput,
@@ -18,7 +18,8 @@ export function usePurchaseFormApi(
     defaultValues,
     validationLogic: revalidateLogic(),
     validators: { onDynamic: purchaseSaveSchema },
-    onSubmit: ({ value }) => onSubmit(value),
+    onSubmitMeta: { status: defaultValues.status },
+    onSubmit: ({ value, meta }) => onSubmit({ ...value, status: meta.status }),
   });
 }
 

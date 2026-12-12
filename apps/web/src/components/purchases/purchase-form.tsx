@@ -183,8 +183,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
       return;
     }
 
-    form.setFieldValue("status", status);
-    form.handleSubmit();
+    form.handleSubmit({ status });
   }
 
   function saveAndLeave(proceed: () => void, reset: () => void) {
@@ -232,7 +231,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
           return (
             <section
               aria-labelledby="purchase-order-heading"
-              className="bg-card min-w-0 overflow-hidden rounded-xl border shadow-xs"
+              className="bg-card min-w-0 rounded-xl border shadow-xs [&>section:last-child>p]:rounded-b-xl"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
                 <div className="flex items-center gap-2">

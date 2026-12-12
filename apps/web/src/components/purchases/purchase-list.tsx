@@ -107,7 +107,7 @@ export function PurchaseList({
   const finalFocus = useRef<HTMLDivElement>(null);
 
   return (
-    <div ref={finalFocus} tabIndex={-1}>
+    <div className="focus:outline-none" ref={finalFocus} tabIndex={-1}>
       <PurchaseStatusGroups
         emptyText="No hay órdenes de compra para mostrar."
         query={query}

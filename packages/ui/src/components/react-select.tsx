@@ -94,7 +94,7 @@ function withSharedProps<
   components: overrides,
   id,
   inputId,
-  "aria-describedby": describedBy,
+  "aria-describedby": _describedBy,
   ...props
 }: ReactSelectProps<Option, IsMulti, Group>) {
   return {
@@ -104,7 +104,6 @@ function withSharedProps<
     },
     components: { Input: DescribedInput<Option, IsMulti, Group>, ...overrides },
     // FormControl passes id/aria-describedby; react-select needs them on the inner input so labels and errors link up.
-    "aria-errormessage": props["aria-invalid"] ? describedBy : undefined,
     inputId: inputId ?? id,
     unstyled: true,
     ...props,

@@ -196,7 +196,7 @@ export function SelectField({
 
   return (
     <FieldFrame hint={hint} label={label} required={required}>
-      {({ id, name: _name, "aria-required": _required, ...control }) =>
+      {({ id, name: _name, ...control }) =>
         creatable ? (
           <ReactCreatableSelect
             {...control}
@@ -208,6 +208,7 @@ export function SelectField({
             onChange={onChange}
             options={[...options, CREATE_HINT]}
             placeholder={placeholder}
+            required={required}
             // A stored or typed value missing from options still shows as selected.
             value={
               selected ?? (current ? { value: current, label: current } : null)
@@ -222,6 +223,7 @@ export function SelectField({
             onChange={onChange}
             options={options}
             placeholder={placeholder}
+            required={required}
             value={selected ?? null}
           />
         )

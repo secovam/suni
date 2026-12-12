@@ -10,7 +10,7 @@ import {
   AlertDialogTrigger,
 } from "@suni/ui/components/alert-dialog";
 import { Button } from "@suni/ui/components/button";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 
 interface ConfirmActionButtonProps {
@@ -36,9 +36,19 @@ export function ConfirmActionButton({
   finalFocus,
 }: ConfirmActionButtonProps) {
   const [open, setOpen] = useState(false);
+  const confirmedRef = useRef(false);
 
   return (
-    <AlertDialog onOpenChange={setOpen} open={open}>
+    <AlertDialog
+      onOpenChange={(nextOpen) => {
+        if (nextOpen) {
+          confirmedRef.current = false;
+        }
+
+        setOpen(nextOpen);
+      }}
+      open={open}
+    >
       <AlertDialogTrigger
         render={
           <Button
@@ -51,7 +61,9 @@ export function ConfirmActionButton({
       >
         {pending ? "Guardando…" : trigger}
       </AlertDialogTrigger>
-      <AlertDialogContent finalFocus={finalFocus}>
+      <AlertDialogContent
+        finalFocus={() => (confirmedRef.current ? finalFocus.current : true)}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
@@ -62,6 +74,7 @@ export function ConfirmActionButton({
             // Closes before the refetch, which can remove this button and leave
             // focus nowhere; errors still show as a toast.
             onClick={() => {
+              confirmedRef.current = true;
               setOpen(false);
               onConfirm();
             }}
