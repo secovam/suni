@@ -17,18 +17,27 @@ export const cancel = adminProcedure
         .select({
           id: purchase.id,
           status: purchase.status,
-          orderCancelledAt: purchaseOrder.cancelledAt,
         })
         .from(purchaseOrder)
         .innerJoin(purchase, eq(purchaseOrder.purchaseId, purchase.id))
         .where(eq(purchaseOrder.id, id))
-        .for("update", { of: [purchase, purchaseOrder] });
+        .for("update", { of: purchase });
 
       if (!parent) {
         throw errors.NOT_FOUND({ message: "La orden de compra no existe" });
       }
 
-      if (parent.orderCancelledAt) {
+      const [order] = await tx
+        .select({ cancelledAt: purchaseOrder.cancelledAt })
+        .from(purchaseOrder)
+        .where(eq(purchaseOrder.id, id))
+        .for("update");
+
+      if (!order) {
+        throw errors.NOT_FOUND({ message: "La orden de compra no existe" });
+      }
+
+      if (order.cancelledAt) {
         return { id };
       }
 
