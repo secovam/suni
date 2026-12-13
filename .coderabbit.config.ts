@@ -141,6 +141,12 @@ export default defineConfig({
           instructions:
             "Fail if any data-fetching view or section lacks loading, empty, and error states, hides unrelated management actions when a secondary query fails, exposes UI without the `authClient.admin.checkRolePermission` check that matches its procedure's permission, omits reverse actions (such as archive without unarchive), or introduces English UI copy or accessibility labels.",
         },
+        {
+          name: "Guardrail integrity and AI diff hygiene",
+          mode: "error",
+          instructions:
+            "Fail if the PR edits or loosens a guardrail config (oxlint.config.ts, oxlint-type-aware.config.ts, knip.json, .jscpd.json, lefthook.yml, packages/config/tsconfig.base.json) without an explicit justification in the description, adds a package.json dependency without a stated need, swallows errors silently (empty or fallback-only catch) or adds unvalidated double casts (`as unknown as`), or leaves superseded or legacy files behind when it replaces an implementation.",
+        },
       ],
     },
     path_filters: [
