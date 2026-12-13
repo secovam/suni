@@ -1,6 +1,6 @@
 {
   "path": ["apps", "packages"],
-  "threshold": 4,
+  "threshold": 3,
   "minLines": 10,
   "minTokens": 50,
   "reporters": ["console"],
