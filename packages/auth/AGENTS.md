@@ -9,6 +9,7 @@ This package builds the Better Auth instance. The server passes its environment 
 | File | Owns |
 | --- | --- |
 | `src/index.ts` | Auth options, database adapter, and session type |
+| `src/permissions.ts` | Better Auth `createAccessControl` statements and roles shared with the web client |
 | `../db/src/schema/auth.ts` | Auth tables and relations |
 
 ## Commands

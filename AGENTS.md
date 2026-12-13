@@ -4,7 +4,7 @@ Suni manufactures cleaning and sanitation products for homes and businesses. Thi
 
 - In these instructions, **the user** is the developer you work with. The people who use the app are **staff**.
 - Staff come from four areas: administration, production (plant), warehouse, and sales.
-- Access will be role-based, so each area sees only its own part of the system. The per-area role system is not built yet. Today Better Auth's admin plugin gives each staff member the `user` or `admin` role: `protectedProcedure` checks for a session, `scopedProcedure` adds `context.userId` and `context.admin` for handlers that branch on the role, and `adminProcedure` also requires `admin`. Non-admin sellers reach only their own customers and branches and the contacts under them. Until per-area roles exist, ask how a new route or procedure should be scoped instead of adding ad hoc role checks.
+- Access uses Better Auth's admin access control (`packages/auth/src/permissions.ts`), shared by `admin({ ac, roles })` on the server and `adminClient({ ac, roles })` on the client. Procedures use `protectedProcedure` and check permissions directly with `context.auth.api.userHasPermission`; UI routes and components check `authClient.admin.checkRolePermission` with `role` from the `/_auth` route context. Roles without `read:all` on customers, branches, or contacts reach only their own records. Until per-area roles exist, ask which permissions a new route or procedure should require.
 - Built so far: auth, admin user management, sales (customers, their branches, and their contacts), and purchasing (suppliers, ingredients with their presentations and suppliers, purchases, and purchase orders).
 
 This is a TypeScript monorepo with a React/Vite web app, a Hono/oRPC server, an Astro landing page, and shared UI, API, auth, and database packages.
@@ -62,7 +62,7 @@ A change is not done until it reaches every surface it touches. Before calling w
 
 - Drizzle table and enums.
 - Zod validation in `@suni/db/validation/*`, shared by the API and the form.
-- oRPC procedure and its access scoping (`protectedProcedure`, `scopedProcedure`, or `adminProcedure`, per the role note above).
+- oRPC procedure and its Better Auth permission check (`context.auth.api.userHasPermission`).
 - Hook in `apps/web/src/hooks/`. Every successful mutation refreshes all oRPC queries (see `apps/web/src/utils/orpc.ts`), so hooks never list query keys.
 - Route with loading, empty and error states.
 - Reverse actions: archive needs unarchive, and a way in needs a way out and a way to see it.
@@ -87,7 +87,6 @@ When the user corrects a repeated mistake, fix it and add a row here. If the rul
 | Rule | Enforced by |
 | --- | --- |
 | Hooks never list query keys to invalidate. | The `MutationCache` in `apps/web/src/utils/orpc.ts` |
-| Customer and branch reads hide seller identity from non-admins. | `suni/require-seller-scope` |
 | No unnecessary conditions or type assertions. | `pnpm run check:type-aware` (pre-push and CI) |
 | No manual memoization. | React Compiler plus a `no-restricted-imports` ban |
 | Effects only sync with systems outside React; each one says why in its suppression. | `suni/no-unreasoned-state-sync` |
