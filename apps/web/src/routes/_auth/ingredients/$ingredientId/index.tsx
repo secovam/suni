@@ -15,7 +15,7 @@ import {
   useGetIngredient,
   useSetIngredientArchived,
 } from "@/hooks/use-ingredients";
-import { useIsAdmin } from "@/hooks/use-is-admin";
+import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/ingredients/$ingredientId/")({
   loader: async ({ context: { queryClient }, params: { ingredientId } }) => {
@@ -45,40 +45,53 @@ export const Route = createFileRoute("/_auth/ingredients/$ingredientId/")({
 function RouteComponent() {
   const { ingredientId } = Route.useParams();
   const { data: ingredient } = useGetIngredient(ingredientId);
-  const canManage = useIsAdmin();
+  const role = Route.useRouteContext({ select: (ctx) => ctx.role });
+
+  const canUpdate = authClient.admin.checkRolePermission({
+    role,
+    permissions: { ingredient: ["update"] },
+  });
+
+  const canArchive = authClient.admin.checkRolePermission({
+    role,
+    permissions: { ingredient: ["archive"] },
+  });
+
   const router = useRouter();
   const [dialog, setDialog] = useState<"edit" | "status">();
   const statusButton = useRef<HTMLButtonElement>(null);
   const archive = useSetIngredientArchived();
   const isArchived = !!ingredient.archived;
+  const showEdit = canUpdate && !isArchived;
+
+  const archiveButton = canArchive ? (
+    <Button
+      onClick={() => setDialog("status")}
+      ref={statusButton}
+      variant="outline"
+    >
+      {isArchived ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />}
+      {isArchived ? "Desarchivar" : "Archivar"}
+    </Button>
+  ) : null;
+
+  const actions =
+    showEdit || canArchive ? (
+      <>
+        {showEdit ? (
+          <Button onClick={() => setDialog("edit")}>
+            <Pencil aria-hidden />
+            Editar
+          </Button>
+        ) : null}
+        {archiveButton}
+      </>
+    ) : undefined;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        actions={
-          canManage ? (
-            <>
-              {isArchived ? null : (
-                <Button onClick={() => setDialog("edit")}>
-                  <Pencil aria-hidden />
-                  Editar
-                </Button>
-              )}
-              <Button
-                onClick={() => setDialog("status")}
-                ref={statusButton}
-                variant="outline"
-              >
-                {isArchived ? (
-                  <ArchiveRestore aria-hidden />
-                ) : (
-                  <Archive aria-hidden />
-                )}
-                {isArchived ? "Desarchivar" : "Archivar"}
-              </Button>
-            </>
-          ) : undefined
-        }
+        actions={actions}
         description={null}
         icon={FlaskConical}
         title={ingredient.name}
@@ -92,31 +105,31 @@ function RouteComponent() {
       />
       <IngredientSummary ingredient={ingredient} />
       <IngredientPresentations
-        canManage={canManage && !isArchived}
+        canManage={canUpdate && !isArchived}
         ingredient={ingredient}
       />
       <IngredientOffers
-        canManage={canManage && !isArchived}
+        canManage={canUpdate && !isArchived}
         ingredient={ingredient}
       />
-      {canManage ? (
-        <>
-          <IngredientFormDialog
-            ingredient={ingredient}
-            onOpenChange={(open) => setDialog(open ? "edit" : undefined)}
-            // The breadcrumb reads the name from the loader, which mutations do not refresh.
-            onSuccess={() => router.invalidate()}
-            open={dialog === "edit"}
-          />
-          <ChangeStatusDialog
-            entity={ingredient}
-            finalFocus={statusButton}
-            mutation={archive}
-            noun="al ingrediente"
-            onOpenChange={(open) => setDialog(open ? "status" : undefined)}
-            open={dialog === "status"}
-          />
-        </>
+      {canUpdate ? (
+        <IngredientFormDialog
+          ingredient={ingredient}
+          onOpenChange={(open) => setDialog(open ? "edit" : undefined)}
+          // The breadcrumb reads the name from the loader, which mutations do not refresh.
+          onSuccess={() => router.invalidate()}
+          open={dialog === "edit"}
+        />
+      ) : null}
+      {canArchive ? (
+        <ChangeStatusDialog
+          entity={ingredient}
+          finalFocus={statusButton}
+          mutation={archive}
+          noun="al ingrediente"
+          onOpenChange={(open) => setDialog(open ? "status" : undefined)}
+          open={dialog === "status"}
+        />
       ) : null}
     </div>
   );

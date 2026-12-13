@@ -4,18 +4,19 @@ import { ChevronRight, Home } from "lucide-react";
 import { NAV_ENTRIES, isSection } from "@/components/nav-items";
 import type { NavLink } from "@/components/nav-items";
 import { PageHeader } from "@/components/page-header";
-import { useIsAdmin } from "@/hooks/use-is-admin";
+import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/dashboard")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const firstName = Route.useRouteContext({
-    select: (ctx) => ctx.session.user.name.split(" ")[0],
+  const { firstName, role } = Route.useRouteContext({
+    select: (ctx) => ({
+      firstName: ctx.session.user.name.split(" ")[0],
+      role: ctx.role,
+    }),
   });
-
-  const isAdmin = useIsAdmin();
 
   const shortcuts: (NavLink & { section?: string })[] = [];
 
@@ -25,7 +26,13 @@ function RouteComponent() {
       : [entry];
 
     for (const link of links) {
-      if (isAdmin || !link.adminOnly) {
+      if (
+        !link.permissions ||
+        authClient.admin.checkRolePermission({
+          role,
+          permissions: link.permissions,
+        })
+      ) {
         shortcuts.push(link);
       }
     }

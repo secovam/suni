@@ -15,12 +15,12 @@ import { SupplierOrderList } from "@/components/purchases/supplier-order-list";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { SupplierData } from "@/components/suppliers/supplier-data";
 import { SupplierIngredients } from "@/components/suppliers/supplier-ingredients";
-import { useIsAdmin } from "@/hooks/use-is-admin";
 import {
   supplierQueryOptions,
   useGetSupplier,
   useSetSupplierArchived,
 } from "@/hooks/use-suppliers";
+import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/suppliers/$supplierId/")({
   loader: async ({ context: { queryClient }, params: { supplierId } }) => {
@@ -54,47 +54,62 @@ const UPCOMING_TABS = [
 function RouteComponent() {
   const { supplierId } = Route.useParams();
   const { data: supplier } = useGetSupplier(supplierId);
-  const isAdmin = useIsAdmin();
+  const role = Route.useRouteContext({ select: (ctx) => ctx.role });
+
+  const canUpdate = authClient.admin.checkRolePermission({
+    role,
+    permissions: { supplier: ["update"] },
+  });
+
+  const canArchive = authClient.admin.checkRolePermission({
+    role,
+    permissions: { supplier: ["archive"] },
+  });
+
+  const canReadPurchases = authClient.admin.checkRolePermission({
+    role,
+    permissions: { purchase: ["read"] },
+  });
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const statusButton = useRef<HTMLButtonElement>(null);
   const archive = useSetSupplierArchived();
   const isArchived = !!supplier.archived;
+  const showEdit = canUpdate && !isArchived;
+
+  const archiveButton = canArchive ? (
+    <Button
+      onClick={() => setDialogOpen(true)}
+      ref={statusButton}
+      variant="outline"
+    >
+      {isArchived ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />}
+      {isArchived ? "Desarchivar" : "Archivar"}
+    </Button>
+  ) : null;
+
+  const actions =
+    showEdit || canArchive ? (
+      <>
+        {showEdit ? (
+          <Button
+            nativeButton={false}
+            render={
+              <Link params={{ supplierId }} to="/suppliers/$supplierId/edit" />
+            }
+          >
+            <Pencil aria-hidden />
+            Editar
+          </Button>
+        ) : null}
+        {archiveButton}
+      </>
+    ) : undefined;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        actions={
-          isAdmin ? (
-            <>
-              {isArchived ? null : (
-                <Button
-                  nativeButton={false}
-                  render={
-                    <Link
-                      params={{ supplierId }}
-                      to="/suppliers/$supplierId/edit"
-                    />
-                  }
-                >
-                  <Pencil aria-hidden />
-                  Editar
-                </Button>
-              )}
-              <Button
-                onClick={() => setDialogOpen(true)}
-                ref={statusButton}
-                variant="outline"
-              >
-                {isArchived ? (
-                  <ArchiveRestore aria-hidden />
-                ) : (
-                  <Archive aria-hidden />
-                )}
-                {isArchived ? "Desarchivar" : "Archivar"}
-              </Button>
-            </>
-          ) : undefined
-        }
+        actions={actions}
         description={
           <div className="flex items-center gap-2">
             <span className="tabular-nums">RFC {supplier.rfc}</span>
@@ -112,7 +127,7 @@ function RouteComponent() {
           >
             <TabsTrigger value="general">Datos generales</TabsTrigger>
             <TabsTrigger value="catalog">Catálogo de productos</TabsTrigger>
-            {isAdmin ? (
+            {canReadPurchases ? (
               <TabsTrigger value="orders">Órdenes de compra</TabsTrigger>
             ) : null}
             {UPCOMING_TABS.map(({ value, label }) => (
@@ -129,13 +144,13 @@ function RouteComponent() {
         <TabsContent value="catalog">
           <SupplierIngredients supplierId={supplierId} />
         </TabsContent>
-        {isAdmin ? (
+        {canReadPurchases ? (
           <TabsContent value="orders">
             <SupplierOrderList supplierId={supplierId} />
           </TabsContent>
         ) : null}
       </Tabs>
-      {isAdmin ? (
+      {canArchive ? (
         <ChangeStatusDialog
           entity={supplier}
           finalFocus={statusButton}

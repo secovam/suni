@@ -1,3 +1,5 @@
+import { roles } from "@suni/auth/permissions";
+import type { Role } from "@suni/auth/permissions";
 import { Button } from "@suni/ui/components/button";
 import { Separator } from "@suni/ui/components/separator";
 import {
@@ -24,7 +26,13 @@ export const Route = createFileRoute("/_auth")({
       });
     }
 
-    return { session };
+    // SAFETY: Checked membership in `roles` before narrowing to `Role`.
+    const role: Role =
+      session.user.role && session.user.role in roles
+        ? (session.user.role as Role)
+        : "user";
+
+    return { session, role };
   },
 });
 

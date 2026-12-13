@@ -4,10 +4,16 @@ import { Truck } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { SupplierForm } from "@/components/suppliers/supplier-form";
 import { supplierQueryOptions, useGetSupplier } from "@/hooks/use-suppliers";
+import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/suppliers/$supplierId/edit")({
   beforeLoad: ({ context, params: { supplierId } }) => {
-    if (context.session.user.role !== "admin") {
+    if (
+      !authClient.admin.checkRolePermission({
+        role: context.role,
+        permissions: { supplier: ["update"] },
+      })
+    ) {
       throw redirect({ to: "/suppliers/$supplierId", params: { supplierId } });
     }
   },

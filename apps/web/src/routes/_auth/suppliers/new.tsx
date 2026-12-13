@@ -3,10 +3,16 @@ import { Truck } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { SupplierForm } from "@/components/suppliers/supplier-form";
+import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/suppliers/new")({
   beforeLoad: ({ context }) => {
-    if (context.session.user.role !== "admin") {
+    if (
+      !authClient.admin.checkRolePermission({
+        role: context.role,
+        permissions: { supplier: ["create"] },
+      })
+    ) {
       throw redirect({ to: "/suppliers" });
     }
   },

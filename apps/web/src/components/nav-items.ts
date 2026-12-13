@@ -13,11 +13,15 @@ import {
   Users,
 } from "lucide-react";
 
+import type { authClient } from "@/lib/auth-client";
+
 export interface NavLink {
   to: NonNullable<LinkProps["to"]>;
   label: string;
   icon: LucideIcon;
-  adminOnly?: true;
+  permissions?: Parameters<
+    typeof authClient.admin.checkRolePermission
+  >[0]["permissions"];
 }
 
 export interface NavSection {
@@ -44,24 +48,50 @@ export const NAV_ENTRIES: NavEntry[] = [
         to: "/ingredients",
         label: "Ingredientes",
         icon: FlaskConical,
+        permissions: { ingredient: ["read"] },
       },
       {
         to: "/purchases",
         label: "Órdenes de compra",
         icon: ClipboardList,
-        adminOnly: true,
+        permissions: { purchase: ["read"] },
       },
-      { to: "/suppliers", label: "Proveedores", icon: Truck },
+      {
+        to: "/suppliers",
+        label: "Proveedores",
+        icon: Truck,
+        permissions: { supplier: ["read"] },
+      },
     ],
   },
-  { to: "/users", label: "Usuarios", icon: Users, adminOnly: true },
+  {
+    to: "/users",
+    label: "Usuarios",
+    icon: Users,
+    permissions: { user: ["list"] },
+  },
   {
     label: "Ventas",
     icon: DollarSign,
     items: [
-      { to: "/customers", label: "Clientes", icon: ContactRound },
-      { to: "/contacts", label: "Contactos", icon: Contact },
-      { to: "/branches", label: "Sucursales", icon: Building2 },
+      {
+        to: "/customers",
+        label: "Clientes",
+        icon: ContactRound,
+        permissions: { customer: ["read"] },
+      },
+      {
+        to: "/contacts",
+        label: "Contactos",
+        icon: Contact,
+        permissions: { contact: ["read"] },
+      },
+      {
+        to: "/branches",
+        label: "Sucursales",
+        icon: Building2,
+        permissions: { branch: ["read"] },
+      },
     ],
   },
 ];
