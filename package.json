@@ -36,7 +36,8 @@
     "fix": "ultracite fix",
     "knip": "knip",
     "check:type-aware": "oxlint -c oxlint-type-aware.config.ts",
-    "check:changed": "ultracite check && pnpm run check:type-aware && turbo run check-types --affected && knip",
+    "check:duplication": "jscpd",
+    "check:changed": "ultracite check && pnpm run check:type-aware && turbo run check-types --affected && knip && pnpm run check:duplication",
     "prepare": "test ! -e .git || lefthook install"
   },
   "devDependencies": {
@@ -47,6 +48,7 @@
     "@types/bun": "catalog:",
     "eslint-plugin-github": "6.1.2",
     "eslint-plugin-sonarjs": "^4.2.1",
+    "jscpd": "^5.4.3",
     "knip": "6.44.1",
     "lefthook": "^2.1.14",
     "oxfmt": "^0.70.0",
