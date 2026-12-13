@@ -124,6 +124,7 @@ export default defineConfig({
       // Catalog copy: products share features and applications word for word.
       files: ["apps/landing/src/data/**/*.ts"],
       rules: {
+        "max-lines": "off",
         "sonarjs/no-duplicate-string": "off",
       },
     },
@@ -174,7 +175,13 @@ export default defineConfig({
     "oxc/no-accumulating-spread": "error",
     // The QueryClient in apps/web/src/utils/orpc.ts invalidates every oRPC query after any mutation.
     "react-doctor/query-mutation-missing-invalidation": "off",
+    "max-lines": [
+      "error",
+      { max: 350, skipBlankLines: true, skipComments: true },
+    ],
+    "sonarjs/cognitive-complexity": ["error", 15],
     "suni/no-low-value-comments": "error",
+    "suni/no-silent-catch-fallback": "error",
     "suni/require-suppression-reason": "error",
     "no-restricted-imports": ["error", { paths: [REACT_HOOK_FORM_BAN] }],
     "anti-slop/no-array-filter-map": "error",
