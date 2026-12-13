@@ -1,13 +1,24 @@
 import { customer } from "@suni/db/schema/customers";
 import { customerSchema } from "@suni/db/validation/customers";
 
-import { scopedProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 
-export const create = scopedProcedure
+export const create = protectedProcedure
   .route({ method: "POST", path: "/" })
   .input(customerSchema)
-  .handler(async ({ input, context }) => {
-    const { userId } = context;
+  .handler(async ({ input, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    const { success } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { customer: ["create"] },
+      },
+    });
+
+    if (!success) {
+      throw errors.FORBIDDEN();
+    }
 
     const [created] = await context.db
       .insert(customer)

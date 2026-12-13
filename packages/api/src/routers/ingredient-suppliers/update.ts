@@ -9,14 +9,27 @@ import { ingredientSupplierUpdateSchema } from "@suni/db/validation/ingredient-s
 import { toBasePrice } from "@suni/db/validation/units";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 import { activeSupplierIdsSql } from "../../util/status";
 
-export const update = adminProcedure
+export const update = protectedProcedure
   .route({ method: "PATCH", path: "/{id}" })
   .input(ingredientSupplierUpdateSchema)
-  .handler(({ input, context, errors }) =>
-    context.db.transaction(async (tx) => {
+  .handler(async ({ input, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    const { success } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { ingredient: ["update"] },
+      },
+    });
+
+    if (!success) {
+      throw errors.FORBIDDEN();
+    }
+
+    return context.db.transaction(async (tx) => {
       // Keep repricing ordered with purchase creation, editing and sending.
       await tx.execute(sql`lock table ${purchase} in share row exclusive mode`);
 
@@ -26,7 +39,7 @@ export const update = adminProcedure
           price: sql`case when ${ingredient.unit} = 'piece'
           then ${toBasePrice(input.price, "piece")}::numeric
           else ${toBasePrice(input.price, "g")}::numeric end`,
-          modifiedBy: context.userId,
+          modifiedBy: userId,
         })
         .from(ingredient)
         .where(
@@ -76,5 +89,5 @@ export const update = adminProcedure
         );
 
       return { id: updated.id };
-    })
-  );
+    });
+  });

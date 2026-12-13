@@ -6,8 +6,21 @@ import { statusWhere } from "../../util/status";
 export const list = protectedProcedure
   .route({ method: "GET", path: "/" })
   .input(ingredientSupplierListSchema)
-  .handler(({ input, context }) =>
-    context.db.query.ingredientSupplier.findMany({
+  .handler(async ({ input, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    const { success } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { ingredient: ["read"] },
+      },
+    });
+
+    if (!success) {
+      throw errors.FORBIDDEN();
+    }
+
+    return context.db.query.ingredientSupplier.findMany({
       where: {
         AND: [
           statusWhere("ingredientSupplier", input.status),
@@ -44,5 +57,5 @@ export const list = protectedProcedure
         supplier: { columns: { id: true, name: true, archived: true } },
       },
       orderBy: { createdAt: "asc", id: "asc" },
-    })
-  );
+    });
+  });

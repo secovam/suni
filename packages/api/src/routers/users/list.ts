@@ -2,9 +2,9 @@ import { user } from "@suni/db/schema/auth";
 import { desc, ilike, or } from "drizzle-orm";
 import { z } from "zod";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 
-export const list = adminProcedure
+export const list = protectedProcedure
   .route({ method: "GET", path: "/" })
   .input(
     z.object({
@@ -13,7 +13,20 @@ export const list = adminProcedure
       search: z.string().trim().optional(),
     })
   )
-  .handler(async ({ input, context }) => {
+  .handler(async ({ input, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    const { success } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { user: ["list"] },
+      },
+    });
+
+    if (!success) {
+      throw errors.FORBIDDEN();
+    }
+
     const where = input.search
       ? or(
           ilike(user.name, `%${input.search}%`),

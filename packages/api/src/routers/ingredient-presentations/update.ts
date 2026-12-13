@@ -13,13 +13,26 @@ import {
 import { isWholeNumber } from "@suni/db/validation/units";
 import { and, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 import { isUniqueViolation } from "../../util/db-errors";
 
-export const update = adminProcedure
+export const update = protectedProcedure
   .route({ method: "PATCH", path: "/{id}" })
   .input(ingredientPresentationUpdateSchema)
   .handler(async ({ input: { id, ...fields }, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    const { success } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { ingredient: ["update"] },
+      },
+    });
+
+    if (!success) {
+      throw errors.FORBIDDEN();
+    }
+
     try {
       return await context.db.transaction(async (tx) => {
         // Keep repricing ordered with purchase creation, editing and sending.
@@ -29,7 +42,7 @@ export const update = adminProcedure
 
         const [updated] = await tx
           .update(ingredientPresentation)
-          .set({ ...fields, modifiedBy: context.userId })
+          .set({ ...fields, modifiedBy: userId })
           .from(ingredient)
           .where(
             and(

@@ -6,8 +6,19 @@ import { statusWhere } from "../../util/status";
 export const list = protectedProcedure
   .route({ method: "GET", path: "/" })
   .input(supplierListSchema)
-  .handler(({ input, context }) =>
-    context.db.query.supplier.findMany({
+  .handler(async ({ input, context, errors }) => {
+    const { success } = await context.auth.api.userHasPermission({
+      body: {
+        userId: context.session.user.id,
+        permissions: { supplier: ["read"] },
+      },
+    });
+
+    if (!success) {
+      throw errors.FORBIDDEN();
+    }
+
+    return context.db.query.supplier.findMany({
       where: statusWhere("supplier", input.status),
-    })
-  );
+    });
+  });

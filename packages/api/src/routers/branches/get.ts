@@ -1,23 +1,52 @@
 import { z } from "zod";
 
-import { scopedProcedure } from "../../index";
-import {
-  ownBranches,
-  sellerColumns,
-  sellerRelation,
-  withSeller,
-} from "../../util/scope";
+import { protectedProcedure } from "../../index";
 
-export const get = scopedProcedure
+export const get = protectedProcedure
   .route({ method: "GET", path: "/{id}" })
   .input(z.object({ id: z.string() }))
   .handler(async ({ input, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    const { success: canRead } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { branch: ["read"] },
+      },
+    });
+
+    if (!canRead) {
+      throw errors.FORBIDDEN();
+    }
+
+    const { success: canReadAll } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { branch: ["read:all"] },
+      },
+    });
+
+    if (canReadAll) {
+      const found = await context.db.query.branch.findFirst({
+        where: { id: input.id },
+        with: {
+          customer: { columns: { id: true, name: true, archived: true } },
+          seller: { columns: { id: true, name: true } },
+        },
+      });
+
+      if (!found) {
+        throw errors.NOT_FOUND({ message: "La sucursal no existe" });
+      }
+
+      return found;
+    }
+
     const found = await context.db.query.branch.findFirst({
-      where: { id: input.id, ...ownBranches(context) },
-      columns: sellerColumns(context),
+      where: { id: input.id, sellerId: userId },
+      columns: { sellerId: false, modifiedBy: false },
       with: {
         customer: { columns: { id: true, name: true, archived: true } },
-        ...sellerRelation(context),
       },
     });
 
@@ -25,5 +54,5 @@ export const get = scopedProcedure
       throw errors.NOT_FOUND({ message: "La sucursal no existe" });
     }
 
-    return withSeller(context, found);
+    return { ...found, seller: null };
   });

@@ -7,17 +7,30 @@ import {
 } from "@suni/db/validation/purchase-orders";
 import { and, eq } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 
-export const setStatus = adminProcedure
+export const setStatus = protectedProcedure
   .route({ method: "POST", path: "/{id}/status" })
   .input(purchaseStepSchema)
   .handler(async ({ input: { id, status }, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    const { success } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { purchase: ["update"] },
+      },
+    });
+
+    if (!success) {
+      throw errors.FORBIDDEN();
+    }
+
     const origin = PURCHASE_STEP_ORIGIN[status];
 
     const [updated] = await context.db
       .update(purchase)
-      .set({ status, modifiedBy: context.userId })
+      .set({ status, modifiedBy: userId })
       .where(and(eq(purchase.id, id), eq(purchase.status, origin)))
       .returning({ id: purchase.id });
 

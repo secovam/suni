@@ -1,17 +1,36 @@
 import { z } from "zod";
 
-import { scopedProcedure } from "../../index";
-import { ownContacts } from "../../util/scope";
+import { protectedProcedure } from "../../index";
 
-export const get = scopedProcedure
+export const get = protectedProcedure
   .route({ method: "GET", path: "/{id}" })
   .input(z.object({ id: z.string() }))
   .handler(async ({ input, context, errors }) => {
-    const { admin } = context;
+    const { id: userId } = context.session.user;
+
+    const { success: canRead } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { contact: ["read"] },
+      },
+    });
+
+    if (!canRead) {
+      throw errors.FORBIDDEN();
+    }
+
+    const { success: canReadAll } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { contact: ["read:all"] },
+      },
+    });
 
     const found = await context.db.query.contact.findFirst({
-      where: { id: input.id, ...ownContacts(context) },
-      columns: admin ? undefined : { modifiedBy: false },
+      where: canReadAll
+        ? { id: input.id }
+        : { id: input.id, branch: { sellerId: userId } },
+      columns: canReadAll ? undefined : { modifiedBy: false },
       with: {
         branch: { columns: { id: true, name: true, archived: true } },
         customer: { columns: { id: true, name: true, archived: true } },

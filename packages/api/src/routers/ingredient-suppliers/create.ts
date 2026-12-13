@@ -6,15 +6,28 @@ import { ingredientSupplierSchema } from "@suni/db/validation/ingredient-supplie
 import { toBasePrice } from "@suni/db/validation/units";
 import { and, eq, isNull } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 
 // A repeated pair is a conflict instead of an automatic unarchive: restoring
 // an offer is a deliberate action and must not silently overwrite its price.
-export const create = adminProcedure
+export const create = protectedProcedure
   .route({ method: "POST", path: "/" })
   .input(ingredientSupplierSchema)
-  .handler(({ input, context, errors }) =>
-    context.db.transaction(async (tx) => {
+  .handler(async ({ input, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    const { success } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { ingredient: ["create"] },
+      },
+    });
+
+    if (!success) {
+      throw errors.FORBIDDEN();
+    }
+
+    return context.db.transaction(async (tx) => {
       const { ingredientId, supplierId, expectedUnit, price } = input;
 
       const [parentIngredient] = await tx
@@ -56,7 +69,7 @@ export const create = adminProcedure
           ingredientId,
           supplierId,
           price: toBasePrice(price, expectedUnit),
-          modifiedBy: context.userId,
+          modifiedBy: userId,
         })
         .onConflictDoNothing()
         .returning({ id: ingredientSupplier.id });
@@ -69,5 +82,5 @@ export const create = adminProcedure
       }
 
       return created;
-    })
-  );
+    });
+  });

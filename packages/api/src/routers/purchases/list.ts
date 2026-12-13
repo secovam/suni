@@ -2,7 +2,7 @@ import type { purchase } from "@suni/db/schema/purchase-orders";
 import { purchaseSearchSchema } from "@suni/db/validation/purchase-orders";
 import { gte, lt, sql } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 import { summarizePurchase } from "./summary";
 
 // created_at holds UTC; convert Mexico City calendar bounds so created_at stays indexable.
@@ -22,10 +22,23 @@ function createdUntil(date: string) {
     );
 }
 
-export const list = adminProcedure
+export const list = protectedProcedure
   .route({ method: "GET", path: "/" })
   .input(purchaseSearchSchema)
-  .handler(async ({ input, context }) => {
+  .handler(async ({ input, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    const { success } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { purchase: ["read"] },
+      },
+    });
+
+    if (!success) {
+      throw errors.FORBIDDEN();
+    }
+
     const {
       supplierId,
       ingredientId,

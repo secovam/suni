@@ -8,6 +8,19 @@ export const get = protectedProcedure
   .route({ method: "GET", path: "/{id}" })
   .input(ingredientIdSchema)
   .handler(async ({ input, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    const { success } = await context.auth.api.userHasPermission({
+      body: {
+        userId,
+        permissions: { ingredient: ["read"] },
+      },
+    });
+
+    if (!success) {
+      throw errors.FORBIDDEN();
+    }
+
     const found = await context.db.query.ingredient.findFirst({
       where: { id: input.id },
       with: {
