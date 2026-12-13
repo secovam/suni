@@ -369,6 +369,9 @@ importers:
       '@suni/api':
         specifier: workspace:*
         version: link:../../packages/api
+      '@suni/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@suni/db':
         specifier: workspace:*
         version: link:../../packages/db
