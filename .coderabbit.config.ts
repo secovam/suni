@@ -139,7 +139,7 @@ export default defineConfig({
           name: "UI states, permissions, and Spanish copy",
           mode: "error",
           instructions:
-            "Fail if any data-fetching view or section lacks loading, empty, and error states, hides unrelated management actions when a secondary query fails, exposes admin-only UI without matching useIsAdmin checks, omits reverse actions (such as archive without unarchive), or introduces English UI copy or accessibility labels.",
+            "Fail if any data-fetching view or section lacks loading, empty, and error states, hides unrelated management actions when a secondary query fails, exposes UI without the `authClient.admin.checkRolePermission` check that matches its procedure's permission, omits reverse actions (such as archive without unarchive), or introduces English UI copy or accessibility labels.",
         },
       ],
     },
@@ -169,7 +169,7 @@ export default defineConfig({
       {
         path: WEB_COMPONENTS,
         instructions:
-          "UI copy and accessibility text (`aria-label`, `sr-only`, `title`) must be in Spanish. Match existing module UI patterns (`customers`, `ingredients`): reuse shared components (`EntityStatus`, `PageHeader`, `StatusTabs`, `@suni/ui/components/*`), prefer tables plus modal form dialogs over redundant `/new` and `/edit` routes when fitting existing modules, expose `breadcrumbLabel` on detail routes, and keep `nav-items.ts` alphabetically ordered. Every data-fetching view renders loading, empty, and error states; a secondary query failure must show its error without removing unrelated actions. Gate admin-only UI with `useIsAdmin` to match the API. Send user-entered form values and keep unit/price conversions in shared Zod schemas or the API. A flex container holding a wide table needs `min-w-0`, a dialog whose trigger can disappear on close sets `finalFocus`, and form controls/selects must announce hints and errors to screen readers.",
+          "UI copy and accessibility text (`aria-label`, `sr-only`, `title`) must be in Spanish. Match existing module UI patterns (`customers`, `ingredients`): reuse shared components (`EntityStatus`, `PageHeader`, `StatusTabs`, `@suni/ui/components/*`), prefer tables plus modal form dialogs over redundant `/new` and `/edit` routes when fitting existing modules, expose `breadcrumbLabel` on detail routes, and keep `nav-items.ts` alphabetically ordered. Every data-fetching view renders loading, empty, and error states; a secondary query failure must show its error without removing unrelated actions. Gate permissioned UI with `authClient.admin.checkRolePermission` (using `role` from the `/_auth` route context) for the same permission its procedure checks. Send user-entered form values and keep unit/price conversions in shared Zod schemas or the API. A flex container holding a wide table needs `min-w-0`, a dialog whose trigger can disappear on close sets `finalFocus`, and form controls/selects must announce hints and errors to screen readers.",
       },
     ],
   },
