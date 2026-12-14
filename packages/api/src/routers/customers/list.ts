@@ -14,6 +14,7 @@ export const list = protectedProcedure
     if (context.can({ customer: ["read:all"] })) {
       return context.db.query.customer.findMany({
         where: statusWhere("customer", input.status),
+        orderBy: { name: "asc", id: "asc" },
         with: { seller: { columns: { id: true, name: true } } },
       });
     }
@@ -22,6 +23,7 @@ export const list = protectedProcedure
       where: {
         AND: [statusWhere("customer", input.status), { sellerId: userId }],
       },
+      orderBy: { name: "asc", id: "asc" },
       columns: { sellerId: false, modifiedBy: false },
     });
 

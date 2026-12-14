@@ -26,6 +26,7 @@ export const list = protectedProcedure
           canReadAll ? {} : { branch: { sellerId: userId } },
         ],
       },
+      orderBy: { name: "asc", id: "asc" },
       columns: canReadAll ? undefined : { modifiedBy: false },
       with: {
         branch: { columns: { id: true, name: true, archived: true } },

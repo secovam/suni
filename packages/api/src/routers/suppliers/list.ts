@@ -10,5 +10,6 @@ export const list = protectedProcedure
   .handler(({ input, context }) =>
     context.db.query.supplier.findMany({
       where: statusWhere("supplier", input.status),
+      orderBy: { name: "asc", id: "asc" },
     })
   );

@@ -24,6 +24,7 @@ export const list = protectedProcedure
             { customerId: input.customerId },
           ],
         },
+        orderBy: { name: "asc", id: "asc" },
         with: {
           customer: { columns: { id: true, name: true, archived: true } },
           seller: { columns: { id: true, name: true } },
@@ -39,6 +40,7 @@ export const list = protectedProcedure
           { customerId: input.customerId },
         ],
       },
+      orderBy: { name: "asc", id: "asc" },
       columns: { sellerId: false, modifiedBy: false },
       with: {
         customer: { columns: { id: true, name: true, archived: true } },
