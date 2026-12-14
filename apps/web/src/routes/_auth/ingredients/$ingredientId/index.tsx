@@ -15,7 +15,6 @@ import {
   useGetIngredient,
   useSetIngredientArchived,
 } from "@/hooks/use-ingredients";
-import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/ingredients/$ingredientId/")({
   loader: async ({ context: { queryClient }, params: { ingredientId } }) => {
@@ -45,18 +44,9 @@ export const Route = createFileRoute("/_auth/ingredients/$ingredientId/")({
 function RouteComponent() {
   const { ingredientId } = Route.useParams();
   const { data: ingredient } = useGetIngredient(ingredientId);
-  const role = Route.useRouteContext({ select: (ctx) => ctx.role });
-
-  const canUpdate = authClient.admin.checkRolePermission({
-    role,
-    permissions: { ingredient: ["update"] },
-  });
-
-  const canArchive = authClient.admin.checkRolePermission({
-    role,
-    permissions: { ingredient: ["archive"] },
-  });
-
+  const can = Route.useRouteContext({ select: (ctx) => ctx.can });
+  const canUpdate = can({ ingredient: ["update"] });
+  const canArchive = can({ ingredient: ["archive"] });
   const router = useRouter();
   const [dialog, setDialog] = useState<"edit" | "status">();
   const statusButton = useRef<HTMLButtonElement>(null);

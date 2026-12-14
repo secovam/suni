@@ -3,8 +3,6 @@ import { cn } from "@suni/ui/lib/utils";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-import { authClient } from "@/lib/auth-client";
-
 interface CustomerDataProps {
   customer: AppRouterOutputs["customers"]["get"];
 }
@@ -27,12 +25,8 @@ function Field({
 }
 
 export function CustomerData({ customer }: CustomerDataProps) {
-  const role = useRouteContext({ from: "/_auth", select: (ctx) => ctx.role });
-
-  const canEditUsers = authClient.admin.checkRolePermission({
-    role,
-    permissions: { user: ["update"] },
-  });
+  const can = useRouteContext({ from: "/_auth", select: (ctx) => ctx.can });
+  const canEditUsers = can({ user: ["update"] });
 
   return (
     <section

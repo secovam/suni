@@ -1,17 +1,6 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-
-import { authClient } from "@/lib/auth-client";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_auth/branches")({
-  beforeLoad: ({ context }) => {
-    if (
-      !authClient.admin.checkRolePermission({
-        role: context.role,
-        permissions: { branch: ["read"] },
-      })
-    ) {
-      throw redirect({ to: "/dashboard" });
-    }
-  },
+  staticData: { permissions: { branch: ["read"] } },
   component: Outlet,
 });

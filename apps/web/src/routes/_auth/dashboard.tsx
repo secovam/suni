@@ -4,17 +4,16 @@ import { ChevronRight, Home } from "lucide-react";
 import { NAV_ENTRIES, isSection } from "@/components/nav-items";
 import type { NavLink } from "@/components/nav-items";
 import { PageHeader } from "@/components/page-header";
-import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/dashboard")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const { firstName, role } = Route.useRouteContext({
+  const { firstName, can } = Route.useRouteContext({
     select: (ctx) => ({
       firstName: ctx.session.user.name.split(" ")[0],
-      role: ctx.role,
+      can: ctx.can,
     }),
   });
 
@@ -26,13 +25,7 @@ function RouteComponent() {
       : [entry];
 
     for (const link of links) {
-      if (
-        !link.permissions ||
-        authClient.admin.checkRolePermission({
-          role,
-          permissions: link.permissions,
-        })
-      ) {
+      if (!link.permissions || can(link.permissions)) {
         shortcuts.push(link);
       }
     }

@@ -25,7 +25,6 @@ import {
   useListSuppliers,
   useSetSupplierArchived,
 } from "@/hooks/use-suppliers";
-import { authClient } from "@/lib/auth-client";
 
 /* oxlint-disable promise/prefer-await-to-then, github/no-then -- zod `.catch()` is not Promise.catch */
 const searchSchema = supplierListSchema.extend({
@@ -53,18 +52,9 @@ export const Route = createFileRoute("/_auth/suppliers/")({
 function RouteComponent() {
   const { name, status } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const role = Route.useRouteContext({ select: (ctx) => ctx.role });
-
-  const canCreate = authClient.admin.checkRolePermission({
-    role,
-    permissions: { supplier: ["create"] },
-  });
-
-  const canArchive = authClient.admin.checkRolePermission({
-    role,
-    permissions: { supplier: ["archive"] },
-  });
-
+  const can = Route.useRouteContext({ select: (ctx) => ctx.can });
+  const canCreate = can({ supplier: ["create"] });
+  const canArchive = can({ supplier: ["archive"] });
   const query = useListSuppliers({ status: "all" });
   const rowsByStatus = byStatus(matchingName(query.data ?? [], name));
   const suppliers = rowsByStatus[status];

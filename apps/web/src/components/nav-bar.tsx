@@ -20,7 +20,6 @@ import { useState } from "react";
 
 import { HOME_LINK, NAV_ENTRIES, isSection } from "@/components/nav-items";
 import type { NavLink, NavSection } from "@/components/nav-items";
-import { authClient } from "@/lib/auth-client";
 
 function isActive(pathname: string, to: string) {
   return pathname === to || pathname.startsWith(`${to}/`);
@@ -118,14 +117,9 @@ function NavLinkItem({ link, pathname }: { link: NavLink; pathname: string }) {
 
 export function NavMain() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const role = useRouteContext({ from: "/_auth", select: (ctx) => ctx.role });
+  const can = useRouteContext({ from: "/_auth", select: (ctx) => ctx.can });
 
-  const canSee = (link: NavLink) =>
-    !link.permissions ||
-    authClient.admin.checkRolePermission({
-      role,
-      permissions: link.permissions,
-    });
+  const canSee = (link: NavLink) => !link.permissions || can(link.permissions);
 
   return (
     <>

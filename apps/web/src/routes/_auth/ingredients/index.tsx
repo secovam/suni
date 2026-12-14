@@ -12,7 +12,6 @@ import { PageHeader } from "@/components/page-header";
 import { matchingName } from "@/components/shared/filters";
 import { StatusTabs } from "@/components/shared/status-tabs";
 import { useListIngredients } from "@/hooks/use-ingredients";
-import { authClient } from "@/lib/auth-client";
 
 /* oxlint-disable promise/prefer-await-to-then, github/no-then -- zod `.catch()` is not Promise.catch */
 const searchSchema = ingredientListSchema.extend({
@@ -40,13 +39,8 @@ export const Route = createFileRoute("/_auth/ingredients/")({
 function RouteComponent() {
   const { name, status } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const role = Route.useRouteContext({ select: (ctx) => ctx.role });
-
-  const canCreate = authClient.admin.checkRolePermission({
-    role,
-    permissions: { ingredient: ["create"] },
-  });
-
+  const can = Route.useRouteContext({ select: (ctx) => ctx.can });
+  const canCreate = can({ ingredient: ["create"] });
   const query = useListIngredients({ status });
   const ingredients = matchingName(query.data ?? [], name);
   const [creating, setCreating] = useState(false);

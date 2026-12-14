@@ -31,7 +31,6 @@ import { ArchiveMenuItem } from "@/components/shared/archive-menu-item";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { EntityStatus } from "@/components/shared/entity-grid";
 import { useSetIngredientArchived } from "@/hooks/use-ingredients";
-import { authClient } from "@/lib/auth-client";
 
 import {
   formatIngredientPrice,
@@ -115,13 +114,8 @@ export function IngredientTable({
   const [open, setOpen] = useState(false);
   const focus = useRef<HTMLDivElement>(null);
   const archive = useSetIngredientArchived();
-  const role = useRouteContext({ from: "/_auth", select: (ctx) => ctx.role });
-
-  const canManage = authClient.admin.checkRolePermission({
-    role,
-    permissions: { ingredient: ["update", "archive"] },
-  });
-
+  const can = useRouteContext({ from: "/_auth", select: (ctx) => ctx.can });
+  const canManage = can({ ingredient: ["update", "archive"] });
   const { query } = status;
 
   function show(kind: Action["kind"], ingredient: Ingredient) {

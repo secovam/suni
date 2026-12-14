@@ -1,17 +1,6 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-
-import { authClient } from "@/lib/auth-client";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_auth/purchases")({
-  beforeLoad: ({ context }) => {
-    if (
-      !authClient.admin.checkRolePermission({
-        role: context.role,
-        permissions: { purchase: ["read"] },
-      })
-    ) {
-      throw redirect({ to: "/dashboard" });
-    }
-  },
+  staticData: { permissions: { purchase: ["read"] } },
   component: Outlet,
 });

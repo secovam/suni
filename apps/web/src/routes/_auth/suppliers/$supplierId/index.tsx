@@ -20,7 +20,6 @@ import {
   useGetSupplier,
   useSetSupplierArchived,
 } from "@/hooks/use-suppliers";
-import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth/suppliers/$supplierId/")({
   loader: async ({ context: { queryClient }, params: { supplierId } }) => {
@@ -54,23 +53,10 @@ const UPCOMING_TABS = [
 function RouteComponent() {
   const { supplierId } = Route.useParams();
   const { data: supplier } = useGetSupplier(supplierId);
-  const role = Route.useRouteContext({ select: (ctx) => ctx.role });
-
-  const canUpdate = authClient.admin.checkRolePermission({
-    role,
-    permissions: { supplier: ["update"] },
-  });
-
-  const canArchive = authClient.admin.checkRolePermission({
-    role,
-    permissions: { supplier: ["archive"] },
-  });
-
-  const canReadPurchases = authClient.admin.checkRolePermission({
-    role,
-    permissions: { purchase: ["read"] },
-  });
-
+  const can = Route.useRouteContext({ select: (ctx) => ctx.can });
+  const canUpdate = can({ supplier: ["update"] });
+  const canArchive = can({ supplier: ["archive"] });
+  const canReadPurchases = can({ purchase: ["read"] });
   const [dialogOpen, setDialogOpen] = useState(false);
   const statusButton = useRef<HTMLButtonElement>(null);
   const archive = useSetSupplierArchived();

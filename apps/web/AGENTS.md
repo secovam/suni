@@ -27,7 +27,7 @@ See [package.json](package.json) for available scripts. From the repo root, run 
 - Build forms with TanStack Form (`@tanstack/react-form`) and the Zod schemas from `@suni/db/validation/*`. Do not use react-hook-form.
 - Use `Link` for buttons that only navigate.
 - Every page that fetches data renders loading, empty, and error states.
-- Hide navigation and actions the current user cannot use, matching the procedure each one calls (`authClient.admin.checkRolePermission` with `role` from `/_auth` route context).
+- Guard routes with `staticData: { permissions }` (checked centrally in `src/routes/_auth/route.tsx`) and hide UI actions with `can(permissions)` from `/_auth` route context.
 - Keep a component's props type, constants, and labels in the same file as the component.
 - The React Compiler is on. Do not use `useMemo`, `useCallback` or `memo`; lint rejects them.
 - A flex container that holds a wide table needs `min-w-0`, or the table stretches the page.
