@@ -1,6 +1,6 @@
 # Branches and contacts
 
-Branches (`Sucursales`) belong to a customer, and contacts (`Contactos`) belong to one branch of that customer. Both have list pages in the sidebar's `Ventas` section and appear as tabs on the customer detail page; contacts also appear on the branch detail page. Creating and editing happen in dialogs. Archiving a customer archives nothing in the database, but its branches and their contacts show and behave as archived until the customer is unarchived. A non-admin sees only the branches they created and the contacts under them.
+Branches (`Sucursales`) belong to a customer, and contacts (`Contactos`) belong to one branch of that customer. Both have list pages in the sidebar's `Ventas` section (roles with `branch:read` / `contact:read`: `sysadmin`, `sales_manager` and `salesperson`) and appear as tabs on the customer detail page; contacts also appear on the branch detail page. Creating and editing happen in dialogs. Archiving a customer archives nothing in the database, but its branches and their contacts show and behave as archived until the customer is unarchived. A `salesperson` sees only the branches they created and the contacts under them; `admin` has no access and is redirected to `/dashboard`.
 
 ## Sub-features
 

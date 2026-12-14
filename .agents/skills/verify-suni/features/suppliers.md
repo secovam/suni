@@ -1,24 +1,24 @@
 # Suppliers
 
-Suppliers (`Proveedores`) is a supplier directory in the sidebar's `Administración` section. Every signed-in user can list suppliers and open their detail pages. Only admins can create, edit, archive and unarchive, and only active suppliers can be edited. The form fills the address from the postal code, like the customer form.
+Suppliers (`Proveedores`) is a supplier directory in the sidebar's `Administración` section, accessible only to roles with `supplier:read` (`sysadmin` and `admin`). Users with access can list, view, create, edit, archive and unarchive suppliers; only active suppliers can be edited. Roles without `supplier:read` (`sales_manager`, `salesperson`) do not see `Proveedores` and are redirected to `/dashboard`. The form fills the address from the postal code, like the customer form.
 
 ## Sub-features
 
 - `suppliers-list` shows cards with the tabs `Activos`, `Archivados` and `Todos`, a search on the business name (`?name=`), and loading, empty (`No hay proveedores para mostrar`) and error states.
 - `suppliers-create` validates with the shared Zod schema, looks up the postal code, saves, and returns to the list.
-- `suppliers-detail` shows the name, `RFC <rfc>`, `Dirección fiscal` and `Teléfono` (with `ext. N` when set), an `Archivado` badge when archived, and the tab list `Secciones del proveedor`: `Datos generales`, `Catálogo de productos`, `Órdenes de compra` (admins only), and the disabled `Cotizaciones`, `Documentos Fiscales` and `Portal de facturación` with a `Pronto` badge. An unknown id shows `No se pudo cargar el proveedor. Puede que ya no exista.` and `Volver a proveedores`.
+- `suppliers-detail` shows the name, `RFC <rfc>`, `Dirección fiscal` and `Teléfono` (with `ext. N` when set), an `Archivado` badge when archived, and the tab list `Secciones del proveedor`: `Datos generales`, `Catálogo de productos`, `Órdenes de compra` (requires `purchase:read`), and the disabled `Cotizaciones`, `Documentos Fiscales` and `Portal de facturación` with a `Pronto` badge. An unknown id shows `No se pudo cargar el proveedor. Puede que ya no exista.` and `Volver a proveedores`.
 - `suppliers-catalog` lists in `Catálogo de productos` the ingredients this supplier offers, archived offers included, with the price (`$300.00 MXN / kg` or `Sin precio`) and a link to the ingredient. Empty: `Este proveedor aún no tiene ingredientes`. Offers are added from the ingredient page; see [Ingredients](./ingredients.md).
-- `suppliers-orders` (admins only) groups this supplier's purchase orders in `Órdenes de compra` into the collapsible sections `Borradores`, `Generadas`, `Enviadas`, `Confirmadas` and `Canceladas` (collapsed at first). Empty: `Este proveedor no tiene órdenes de compra.` See [Purchases](./purchases.md).
+- `suppliers-orders` (requires `purchase:read`) groups this supplier's purchase orders in `Órdenes de compra` into the collapsible sections `Borradores`, `Generadas`, `Enviadas`, `Confirmadas` and `Canceladas` (collapsed at first). Empty: `Este proveedor no tiene órdenes de compra.` See [Purchases](./purchases.md).
 - `suppliers-edit` changes a supplier and returns to its detail page.
 - `suppliers-archive` archives and unarchives from the detail page, the card menu, or the archived card's footer.
-- `suppliers-non-admin` shows the list and detail pages read-only, without the `Órdenes de compra` tab.
+- `suppliers-unauthorized` redirects roles without `supplier:read` (`sales_manager`, `salesperson`) from any `/suppliers` URL to `/dashboard`.
 
 ## How to get to it (user POV)
 
-- Sidebar section `Administración` (with `Ingredientes` and the admin-only `Órdenes de compra`), link `Proveedores`, goes to `/suppliers`. The dashboard card is the link `Proveedores Administración`.
-- `Nuevo proveedor` (admins only) goes to `/suppliers/new`.
+- Sidebar section `Administración` (with `Ingredientes` and `Órdenes de compra`), link `Proveedores`, goes to `/suppliers`. The dashboard card is the link `Proveedores Administración`.
+- `Nuevo proveedor` goes to `/suppliers/new`.
 - A card's title link or `Ver detalles` goes to `/suppliers/<id>`. The card menu `Acciones de <name>` offers `Editar` and `Archivar`. An archived card has a footer button `Desarchivar <name>`.
-- The detail page has `Editar` (`/suppliers/<id>/edit`) and `Archivar` or `Desarchivar` for admins.
+- The detail page has `Editar` (`/suppliers/<id>/edit`) and `Archivar` or `Desarchivar`.
 
 ## Driving it with agent-browser
 
@@ -36,14 +36,14 @@ Preconditions:
 - **Archive.** Run `$V ab find role button click --name "Archivar"` and `$V ab wait --text "Esto archivará al proveedor"`. The dialog title is `¿Quieres archivar al proveedor $SN?`. Confirm with `$V ab find role button click --name "Archivar"` and wait for `Proveedor archivado`. The page shows `Archivado`, `Editar` is gone, and the button is `Desarchivar`. Run `$V shot suppliers archived-detail`. Opening `/suppliers/<id>/edit` now ends on `/suppliers/<id>`.
 - **Unarchive.** Open `/suppliers?status=archived`, run `$V ab find role button click --name "Desarchivar $SN"` and `$V ab wait --text "Esto restaurará al proveedor"`, then confirm with `$V ab find role button click --name "Desarchivar"`. Wait for `Proveedor desarchivado`; `archived is null` returns `t`. Run `$V shot suppliers unarchived`.
 - **Card menu archive.** On `/suppliers`, run `$V ab find role button click --name "Acciones de $SN"`. The menu `Acciones` has `Editar` and `Archivar`. Archive through it so the run leaves the supplier archived.
-- **Non-admin.** In a user-role session (see [Users](./users.md)), `/suppliers?status=all` lists the supplier but has no `Nuevo proveedor`, no `Acciones de` menu and no `Desarchivar` footer. The detail page has no `Editar`, `Archivar`, `Desarchivar` or `Órdenes de compra` tab, but has `Catálogo de productos`. `/suppliers/new` ends on `/suppliers`, and `/suppliers/<id>/edit` ends on `/suppliers/<id>`.
+- **Unauthorized role.** In a `salesperson` or `sales_manager` session (see [Users](./users.md)), the sidebar and dashboard hide `Proveedores`, and opening `/suppliers`, `/suppliers/new` or `/suppliers/<id>` redirects to `/dashboard`.
 
 ## Gotchas
 
 - The `Administración` sidebar section is a toggle that stays open after you leave it (see [Driving conventions](./README.md#driving-conventions)).
 - Archiving a supplier does not archive its offers. On the ingredient page the offer shows `Proveedor archivado`, and its menu has only the disabled `Desarchiva primero el proveedor`.
 - In `Órdenes de compra`, a cancelled order sits in the collapsed `Canceladas` section; click `Canceladas <n>` before looking for it.
-- The sidebar link is not admin-only; only the actions are. The API enforces it too: `create`, `update` and `setArchived` are admin procedures.
+- Route access is guarded by `staticData: { permissions: { supplier: [...] } }`, and the API enforces `.meta({ permissions })` on every `suppliers.*` procedure.
 - The card menu button is named `Acciones de <name>`, not `Abrir menú` as on customer cards.
 - The list always fetches every status and filters in the browser, so tab counts update without a refetch.
 - `Colonia` is a react-select combobox; type and press `Enter`.

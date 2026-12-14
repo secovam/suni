@@ -1,6 +1,6 @@
 # Ingredients
 
-The ingredient catalog (`Catálogo de ingredientes`) lists the substances Suni buys from its suppliers. Every signed-in user can open the list and the detail pages. Only admins can create, edit, archive and unarchive ingredients, their presentations (named packages with a content and a price per package) and their supplier offers (an active supplier with an optional price per kg, L or pieza). Create and edit happen in dialogs. An ingredient's unit is locked once it has any offer or presentation. Archiving does not cascade in the database: an archived ingredient makes its presentations and offers read-only, and an archived supplier marks its offers `Proveedor archivado`.
+The ingredient catalog (`Catálogo de ingredientes`) lists the substances Suni buys from its suppliers and is restricted to roles with `ingredient:read` (`sysadmin` and `admin`). Users with access can list, view, create, edit, archive and unarchive ingredients, their presentations (named packages with a content and a price per package) and their supplier offers (an active supplier with an optional price per kg, L or pieza). Roles without `ingredient:read` (`sales_manager`, `salesperson`) do not see `Ingredientes` and are redirected to `/dashboard`. Create and edit happen in dialogs. An ingredient's unit is locked once it has any offer or presentation. Archiving does not cascade in the database: an archived ingredient makes its presentations and offers read-only, and an archived supplier marks its offers `Proveedor archivado`.
 
 ## Sub-features
 
@@ -12,7 +12,7 @@ The ingredient catalog (`Catálogo de ingredientes`) lists the substances Suni b
 - `ingredients-presentations` adds (`Agregar presentación`), edits and archives presentations with `Nombre de la presentación`, `Contenido (kg)` and `Precio por envase (MXN)`. The radios `Activas`, `Archivadas` and `Todas` filter them.
 - `ingredients-offers` adds a supplier (`Agregar proveedor`) with `Proveedor` and `Precio por kg (MXN)`. The menu `Acciones de <supplier>` has `Editar precio` and `Archivar` or `Desarchivar`. The cheapest active offer gets `Mejor precio`.
 - `ingredients-archive` archives and unarchives the ingredient from the detail page or the row menu `Acciones de <name>`.
-- `ingredients-non-admin` shows the list and the detail page without any of the buttons or menus above.
+- `ingredients-unauthorized` redirects roles without `ingredient:read` (`sales_manager`, `salesperson`) from any `/ingredients` URL to `/dashboard`.
 
 ## How to get to it (user POV)
 
@@ -39,7 +39,7 @@ Preconditions:
 - **Supplier catalog.** Click the `$SN` link in the offer and the tab `Catálogo de productos`. It shows `$IN` and `$300.00 MXN / kg`.
 - **Archive.** Back on the ingredient, click `Archivar`, wait for `Esto archivará al ingrediente`, confirm `Archivar`, and wait for `Ingrediente archivado`. Only `Desarchivar` is left: no `Editar`, `Agregar presentación`, `Agregar proveedor` or row menus. Open `/ingredients?status=archived&name=$R`, use `Acciones de $IN` → `Desarchivar`, confirm, and wait for `Ingrediente desarchivado`.
 - **Error page.** Open `/ingredients/xxxxxxxxxxxxxxxxxxxxxxxx` and wait for `No se pudo cargar el ingrediente`.
-- **Non-admin.** In a user-role session (see [Users](./users.md)), `/ingredients?status=all` has no `Nuevo ingrediente` and no `Acciones de` buttons, and the detail page has no `Editar`, `Archivar`, `Agregar presentación`, `Agregar proveedor` or `Acciones de` buttons.
+- **Unauthorized role.** In a `salesperson` or `sales_manager` session (see [Users](./users.md)), the sidebar and dashboard hide `Ingredientes`, and opening `/ingredients` or `/ingredients/<id>` redirects to `/dashboard`.
 
 ## Gotchas
 
