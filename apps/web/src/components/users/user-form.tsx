@@ -127,15 +127,13 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
 
             return (
               <fieldset className="space-y-2.5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <legend className="flex items-center gap-2 text-sm leading-none font-medium select-none">
-                    Rol y permisos
-                    <span className="text-destructive">*</span>
-                  </legend>
-                  <span className="text-muted-foreground text-xs">
-                    Elige un nivel de acceso
-                  </span>
-                </div>
+                <legend className="flex items-center gap-2 text-sm leading-none font-medium select-none">
+                  Rol y permisos
+                  <span className="text-destructive">*</span>
+                </legend>
+                <p className="text-muted-foreground text-xs">
+                  Elige un nivel de acceso
+                </p>
 
                 <div className="grid grid-cols-1 gap-2">
                   {ROLE_OPTIONS.map((option) => {

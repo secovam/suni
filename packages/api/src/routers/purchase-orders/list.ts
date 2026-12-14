@@ -24,7 +24,7 @@ export const list = protectedProcedure
         total: (table) =>
           sql<
             string | null
-          >`(select case when bool_or(${purchaseOrderItem.unitPrice} is null) then null else coalesce(sum(round(${purchaseOrderItem.quantity} * ${purchaseOrderItem.unitPrice}, 2)), 0)::numeric(18, 2)::text end from ${purchaseOrderItem} where ${purchaseOrderItem.purchaseOrderId} = ${table.id})`,
+          >`(select case when bool_or(${purchaseOrderItem.unitPrice} is null) then null else round(coalesce(sum(round(${purchaseOrderItem.quantity} * ${purchaseOrderItem.unitPrice}, 2)), 0.00), 2)::text end from ${purchaseOrderItem} where ${purchaseOrderItem.purchaseOrderId} = ${table.id})`,
       },
     });
 

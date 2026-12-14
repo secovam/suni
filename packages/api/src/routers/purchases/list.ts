@@ -70,7 +70,7 @@ export const list = protectedProcedure
         activeTotal: (table) =>
           sql<
             string | null
-          >`(select case when bool_or(${purchaseOrderItem.unitPrice} is null) then null else coalesce(sum(round(${purchaseOrderItem.quantity} * ${purchaseOrderItem.unitPrice}, 2)), 0)::numeric(18, 2)::text end from ${purchaseOrderItem} inner join ${purchaseOrder} on ${purchaseOrder.id} = ${purchaseOrderItem.purchaseOrderId} where ${purchaseOrderItem.purchaseId} = ${table.id} and ${purchaseOrder.cancelledAt} is null)`,
+          >`(select case when bool_or(${purchaseOrderItem.unitPrice} is null) then null else round(coalesce(sum(round(${purchaseOrderItem.quantity} * ${purchaseOrderItem.unitPrice}, 2)), 0.00), 2)::text end from ${purchaseOrderItem} inner join ${purchaseOrder} on ${purchaseOrder.id} = ${purchaseOrderItem.purchaseOrderId} where ${purchaseOrderItem.purchaseId} = ${table.id} and ${purchaseOrder.cancelledAt} is null)`,
       },
     });
 
