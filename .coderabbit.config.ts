@@ -145,7 +145,7 @@ export default defineConfig({
           name: "Guardrail integrity and AI diff hygiene",
           mode: "error",
           instructions:
-            "Fail if the PR edits or loosens a guardrail config (oxlint.config.ts, oxlint-type-aware.config.ts, knip.json, .jscpd.json, lefthook.yml, packages/config/tsconfig.base.json) without an explicit justification in the description, adds a package.json dependency without a stated need, swallows errors silently (empty or fallback-only catch) or adds unvalidated double casts (`as unknown as`), or leaves superseded or legacy files behind when it replaces an implementation.",
+            "Fail if the PR edits or loosens a guardrail config (oxlint.config.ts, oxlint-type-aware.config.ts, knip.json, .jscpd.json, lefthook.yml, packages/config/tsconfig.base.json) without explicit user approval and justification in the PR description, adds a package.json dependency without a stated need, swallows errors silently (empty or fallback-only catch) or adds unvalidated double casts (`as unknown as`), or leaves superseded or legacy files behind when it replaces an implementation.",
         },
       ],
     },

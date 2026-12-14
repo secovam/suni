@@ -3,9 +3,17 @@ import { defineRule, type ESTree } from "@oxlint/plugins";
 const isSilentFallback = (argument: ESTree.Expression | null) => {
   if (argument === null) return true;
   if (argument.type === "Literal")
-    return argument.value === null || argument.value === false;
+    return (
+      argument.value === null ||
+      argument.value === false ||
+      argument.value === ""
+    );
   if (argument.type === "Identifier") return argument.name === "undefined";
-  return argument.type === "ArrayExpression" && argument.elements.length === 0;
+  if (argument.type === "ArrayExpression")
+    return argument.elements.length === 0;
+  return (
+    argument.type === "ObjectExpression" && argument.properties.length === 0
+  );
 };
 
 export default defineRule({
