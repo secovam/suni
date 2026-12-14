@@ -22,8 +22,10 @@ export function useListUsers(params: AppRouterInputs["users"]["list"]) {
 export function useCreateUser() {
   return useMutation(
     orpc.users.create.mutationOptions({
-      onSuccess: () => {
-        toast.success("Usuario creado");
+      onSuccess: (_data, variables) => {
+        toast.success("Usuario creado", {
+          description: `Se creó el usuario de ${variables.name} con éxito.`,
+        });
       },
       onError: (error) => toast.error(error.message),
     })
@@ -33,8 +35,10 @@ export function useCreateUser() {
 export function useUpdateUser() {
   return useMutation(
     orpc.users.update.mutationOptions({
-      onSuccess: () => {
-        toast.success("Usuario actualizado");
+      onSuccess: (_data, variables) => {
+        toast.success("Usuario actualizado", {
+          description: `Se actualizó el usuario de ${variables.name} con éxito.`,
+        });
       },
       onError: (error) => toast.error(error.message),
     })
