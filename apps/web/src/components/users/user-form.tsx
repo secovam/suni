@@ -22,16 +22,20 @@ import { useCreateUser, useUpdateUser } from "@/hooks/use-users";
 
 const ROLE_OPTIONS = [
   {
-    value: "salesperson",
-    label: "Vendedor",
-    badge: null,
-    description: "Solo sus propios clientes, sucursales y contactos.",
-    icon: User,
-    modules: [
-      "Clientes (propios)",
-      "Sucursales (propias)",
-      "Contactos (propios)",
-    ],
+    value: "sysadmin",
+    label: "Administrador del sistema",
+    badge: "Acceso total",
+    description: "Control completo de todos los módulos y usuarios.",
+    icon: Shield,
+    modules: ["Administración", "Ventas (todo)", "Gestión de usuarios"],
+  },
+  {
+    value: "admin",
+    label: "Administrador",
+    badge: "Compras",
+    description: "Ingredientes, proveedores y órdenes de compra.",
+    icon: BriefcaseBusiness,
+    modules: ["Ingredientes", "Proveedores", "Órdenes de compra"],
   },
   {
     value: "sales_manager",
@@ -46,20 +50,16 @@ const ROLE_OPTIONS = [
     ],
   },
   {
-    value: "admin",
-    label: "Administrador",
-    badge: "Compras",
-    description: "Ingredientes, proveedores y órdenes de compra.",
-    icon: BriefcaseBusiness,
-    modules: ["Ingredientes", "Proveedores", "Órdenes de compra"],
-  },
-  {
-    value: "sysadmin",
-    label: "Administrador del sistema",
-    badge: "Acceso total",
-    description: "Control completo de todos los módulos y usuarios.",
-    icon: Shield,
-    modules: ["Administración", "Ventas (todo)", "Gestión de usuarios"],
+    value: "salesperson",
+    label: "Vendedor",
+    badge: null,
+    description: "Solo sus propios clientes, sucursales y contactos.",
+    icon: User,
+    modules: [
+      "Clientes (propios)",
+      "Sucursales (propias)",
+      "Contactos (propios)",
+    ],
   },
 ] as const;
 
@@ -107,7 +107,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
         form.handleSubmit();
       }}
     >
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
+      <div className="-m-1 min-h-0 flex-1 space-y-5 overflow-y-auto p-1">
         <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
           <form.AppField name="name">
             {(field) => (
@@ -154,7 +154,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
+                <div className="grid grid-cols-1 gap-2">
                   {ROLE_OPTIONS.map((option) => {
                     const Icon = option.icon;
                     const selected = field.state.value === option.value;
@@ -162,7 +162,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
                     return (
                       <label
                         className={cn(
-                          "group has-focus-visible:ring-ring relative flex cursor-pointer items-start gap-3 rounded-lg border p-2.5 text-left transition-colors has-focus-visible:ring-2 has-focus-visible:ring-offset-2 sm:p-3.5",
+                          "group has-focus-visible:ring-ring flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-left transition-colors has-focus-visible:ring-2 has-focus-visible:ring-offset-2",
                           selected
                             ? "border-primary bg-primary/5 ring-primary/20 ring-1"
                             : "border-border bg-card hover:border-foreground/30 hover:bg-muted/40"
@@ -184,7 +184,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
 
                         <div
                           className={cn(
-                            "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md transition-colors",
+                            "flex size-8 shrink-0 items-center justify-center rounded-md transition-colors",
                             selected
                               ? "bg-primary text-primary-foreground"
                               : "bg-muted text-foreground/75 group-hover:text-foreground"
@@ -193,7 +193,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
                           <Icon aria-hidden className="size-4" />
                         </div>
 
-                        <div className="min-w-0 flex-1 space-y-0.5 pr-7">
+                        <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="text-foreground text-sm leading-snug font-medium">
                               {option.label}
@@ -218,7 +218,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
                         <span
                           aria-hidden
                           className={cn(
-                            "absolute top-3 right-3 flex size-4 items-center justify-center rounded-full border transition-colors",
+                            "flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors",
                             selected
                               ? "border-primary bg-primary text-primary-foreground"
                               : "border-foreground/30 bg-background"
@@ -263,11 +263,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
         </form.Field>
       </div>
 
-      <div
-        className={cn(
-          "flex shrink-0 flex-col gap-2.5 border-t pt-4 sm:flex-row sm:items-center sm:justify-between"
-        )}
-      >
+      <div className="flex shrink-0 flex-col gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-between">
         {user ? (
           <div />
         ) : (
