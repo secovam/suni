@@ -12,12 +12,7 @@ export const setArchived = protectedProcedure
   .handler(async ({ input, context, errors }) => {
     const { id: userId } = context.session.user;
 
-    const { success: canReadAll } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { customer: ["read:all"] },
-      },
-    });
+    const canReadAll = context.can({ customer: ["read:all"] });
 
     const [updated] = await context.db
       .update(customer)

@@ -14,15 +14,9 @@ export const list = protectedProcedure
       status: z.enum(CUSTOMER_STATUSES).default("active"),
     })
   )
-  .handler(async ({ input, context }) => {
+  .handler(({ input, context }) => {
     const { id: userId } = context.session.user;
-
-    const { success: canReadAll } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { contact: ["read:all"] },
-      },
-    });
+    const canReadAll = context.can({ contact: ["read:all"] });
 
     return context.db.query.contact.findMany({
       where: {

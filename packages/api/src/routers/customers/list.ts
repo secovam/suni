@@ -11,14 +11,7 @@ export const list = protectedProcedure
   .handler(async ({ input, context }) => {
     const { id: userId } = context.session.user;
 
-    const { success: canReadAll } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { customer: ["read:all"] },
-      },
-    });
-
-    if (canReadAll) {
+    if (context.can({ customer: ["read:all"] })) {
       return context.db.query.customer.findMany({
         where: statusWhere("customer", input.status),
         with: { seller: { columns: { id: true, name: true } } },

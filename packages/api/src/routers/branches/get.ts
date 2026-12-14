@@ -9,14 +9,7 @@ export const get = protectedProcedure
   .handler(async ({ input, context, errors }) => {
     const { id: userId } = context.session.user;
 
-    const { success: canReadAll } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { branch: ["read:all"] },
-      },
-    });
-
-    if (canReadAll) {
+    if (context.can({ branch: ["read:all"] })) {
       const found = await context.db.query.branch.findFirst({
         where: { id: input.id },
         with: {

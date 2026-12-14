@@ -11,13 +11,7 @@ export const create = protectedProcedure
   .handler(async ({ input, context, errors }) => {
     const { id: userId } = context.session.user;
 
-    const { success: canReadAllCustomers } =
-      await context.auth.api.userHasPermission({
-        body: {
-          userId,
-          permissions: { customer: ["read:all"] },
-        },
-      });
+    const canReadAllCustomers = context.can({ customer: ["read:all"] });
 
     const parent = await context.db.query.customer.findFirst({
       where: {

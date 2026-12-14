@@ -15,12 +15,7 @@ export const update = protectedProcedure
     const { id, ...fields } = input;
     const { id: userId } = context.session.user;
 
-    const { success: canReadAll } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { contact: ["read:all"] },
-      },
-    });
+    const canReadAll = context.can({ contact: ["read:all"] });
 
     const [updated] = await context.db
       .update(contact)
