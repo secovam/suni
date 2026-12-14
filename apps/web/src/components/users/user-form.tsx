@@ -27,7 +27,6 @@ const ROLE_OPTIONS = [
     badge: "Acceso total",
     description: "Control completo de todos los módulos y usuarios.",
     icon: Shield,
-    modules: ["Administración", "Ventas (todo)", "Gestión de usuarios"],
   },
   {
     value: "admin",
@@ -35,7 +34,6 @@ const ROLE_OPTIONS = [
     badge: "Compras",
     description: "Ingredientes, proveedores y órdenes de compra.",
     icon: BriefcaseBusiness,
-    modules: ["Ingredientes", "Proveedores", "Órdenes de compra"],
   },
   {
     value: "sales_manager",
@@ -43,11 +41,6 @@ const ROLE_OPTIONS = [
     badge: null,
     description: "Toda la cartera comercial del equipo de Ventas.",
     icon: Users,
-    modules: [
-      "Todos los clientes",
-      "Todas las sucursales",
-      "Todos los contactos",
-    ],
   },
   {
     value: "salesperson",
@@ -55,11 +48,6 @@ const ROLE_OPTIONS = [
     badge: null,
     description: "Solo sus propios clientes, sucursales y contactos.",
     icon: User,
-    modules: [
-      "Clientes (propios)",
-      "Sucursales (propias)",
-      "Contactos (propios)",
-    ],
   },
 ] as const;
 
@@ -136,11 +124,6 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
         <form.Field name="role">
           {(field) => {
             const error = field.state.meta.errors[0]?.message;
-
-            const selectedRole =
-              ROLE_OPTIONS.find(
-                (option) => option.value === field.state.value
-              ) ?? ROLE_OPTIONS[0];
 
             return (
               <fieldset className="space-y-2.5">
@@ -231,21 +214,6 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
                       </label>
                     );
                   })}
-                </div>
-
-                <div className="bg-muted/35 flex flex-wrap items-center gap-2 rounded-lg border px-3.5 py-2.5">
-                  <span className="text-foreground text-xs font-semibold">
-                    Permisos de {selectedRole.label}:
-                  </span>
-                  {selectedRole.modules.map((moduleName) => (
-                    <span
-                      className="border-primary/20 bg-primary/5 text-foreground inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium"
-                      key={moduleName}
-                    >
-                      <Check aria-hidden className="text-primary size-3" />
-                      {moduleName}
-                    </span>
-                  ))}
                 </div>
 
                 {error ? (
