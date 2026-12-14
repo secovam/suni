@@ -1,9 +1,12 @@
+import {
+  purchaseOrder,
+  purchaseOrderItem,
+} from "@suni/db/schema/purchase-orders";
 import type { purchase } from "@suni/db/schema/purchase-orders";
 import { purchaseSearchSchema } from "@suni/db/validation/purchase-orders";
 import { gte, lt, sql } from "drizzle-orm";
 
 import { protectedProcedure } from "../../index";
-import { summarizePurchase } from "./summary";
 
 // created_at holds UTC; convert Mexico City calendar bounds so created_at stays indexable.
 function createdFrom(date: string) {
@@ -59,15 +62,30 @@ export const list = protectedProcedure
         orders: {
           columns: { supplierName: true, cancelledAt: true },
           orderBy: { supplierName: "asc" },
-          with: { items: { columns: { quantity: true, unitPrice: true } } },
         },
+      },
+      extras: {
+        itemCount: (table) =>
+          sql<number>`(select count(*)::int from ${purchaseOrderItem} where ${purchaseOrderItem.purchaseId} = ${table.id})`,
+        activeTotal: (table) =>
+          sql<
+            string | null
+          >`(select case when bool_or(${purchaseOrderItem.unitPrice} is null) then null else coalesce(sum(round(${purchaseOrderItem.quantity} * ${purchaseOrderItem.unitPrice}, 2)), 0)::numeric(18, 2)::text end from ${purchaseOrderItem} inner join ${purchaseOrder} on ${purchaseOrder.id} = ${purchaseOrderItem.purchaseOrderId} where ${purchaseOrderItem.purchaseId} = ${table.id} and ${purchaseOrder.cancelledAt} is null)`,
       },
     });
 
-    return purchases.map(({ orders, ...entry }) => ({
-      ...entry,
-      supplierNames: orders.map(({ supplierName }) => supplierName),
-      itemCount: orders.reduce((count, { items }) => count + items.length, 0),
-      ...summarizePurchase(orders),
-    }));
+    return purchases.map(({ orders, ...entry }) => {
+      const activeSupplierCount = orders.filter(
+        ({ cancelledAt }) => cancelledAt === null
+      ).length;
+
+      return {
+        ...entry,
+        supplierNames: orders.map(({ supplierName }) => supplierName),
+        supplierCount: orders.length,
+        activeSupplierCount,
+        partiallyCancelled:
+          activeSupplierCount > 0 && activeSupplierCount < orders.length,
+      };
+    });
   });
