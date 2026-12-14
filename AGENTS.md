@@ -4,7 +4,7 @@ Suni manufactures cleaning and sanitation products for homes and businesses. Thi
 
 - In these instructions, **the user** is the developer you work with. The people who use the app are **staff**.
 - Staff come from four areas: administration, production (plant), warehouse, and sales.
-- Access uses Better Auth's admin access control (`packages/auth/src/permissions.ts`), shared by `admin({ ac, roles })` on the server and `adminClient({ ac, roles })` on the client. Procedures declare `.meta({ permissions })` on `protectedProcedure` (enforced by `context.auth.api.userHasPermission`), and handlers that distinguish own vs. all records check `read:all`; UI routes and components check `authClient.admin.checkRolePermission` with `role` from the `/_auth` route context. Roles without `read:all` on customers, branches, or contacts reach only their own records. Until per-area roles exist, ask which permissions a new route or procedure should require.
+- Access uses Better Auth's admin access control (`packages/auth/src/permissions.ts`), shared by `admin({ ac, roles })` on the server and `adminClient({ ac, roles })` on the client. Procedures declare `.meta({ permissions })` on `protectedProcedure` (enforced synchronously via `context.can`, backed by `roles[role].authorize`), and handlers that distinguish own vs. all records call `context.can` with `read:all`. UI routes guard access with `staticData: { permissions }` (checked centrally in `apps/web/src/routes/_auth/route.tsx`) and components check `can(permissions)` from the `/_auth` route context. Roles without `read:all` on customers, branches, or contacts reach only their own records. Until per-area roles exist, ask which permissions a new route or procedure should require.
 - Built so far: auth, admin user management, sales (customers, their branches, and their contacts), and purchasing (suppliers, ingredients with their presentations and suppliers, purchases, and purchase orders).
 
 This is a TypeScript monorepo with a React/Vite web app, a Hono/oRPC server, an Astro landing page, and shared UI, API, auth, and database packages.
@@ -62,7 +62,7 @@ A change is not done until it reaches every surface it touches. Before calling w
 
 - Drizzle table and enums.
 - Zod validation in `@suni/db/validation/*`, shared by the API and the form.
-- oRPC procedure and its Better Auth permission check (`context.auth.api.userHasPermission`).
+- oRPC procedure with `.meta({ permissions })` on `protectedProcedure` (and `context.can` when branching on scope like `read:all`).
 - Hook in `apps/web/src/hooks/`. Every successful mutation refreshes all oRPC queries (see `apps/web/src/utils/orpc.ts`), so hooks never list query keys.
 - Route with loading, empty and error states.
 - Reverse actions: archive needs unarchive, and a way in needs a way out and a way to see it.

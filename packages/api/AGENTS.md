@@ -19,7 +19,7 @@ See [package.json](package.json) for available scripts. From the repo root, run 
 
 ## Conventions
 
-- Use `publicProcedure` for an open endpoint and `protectedProcedure` when a session is required. Declare required RBAC permissions with `.meta({ permissions })` so `protectedProcedure` checks them via `context.auth.api.userHasPermission` and throws `errors.FORBIDDEN()` when denied.
+- Use `publicProcedure` for an open endpoint and `protectedProcedure` when a session is required. Declare required RBAC permissions with `.meta({ permissions })` so `protectedProcedure` checks them synchronously via `context.can` (`roles[role].authorize`) and throws `errors.FORBIDDEN()` when denied; handlers that branch on scope (such as `read:all`) call `context.can` directly.
 - Create and update users through the Better Auth admin API (`context.auth.api` with `context.headers`) rather than writing auth tables directly.
 - Type web code with `AppRouterInputs` and `AppRouterOutputs` from `src/routers/index.ts` instead of redeclaring procedure shapes.
 - Put each procedure in its own file under `src/routers/<module>/` and set `prefix` and `tag` once on the router in `index.ts`.
