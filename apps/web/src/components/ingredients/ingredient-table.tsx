@@ -22,7 +22,7 @@ import {
   TableRow,
 } from "@suni/ui/components/table";
 import { cn } from "@suni/ui/lib/utils";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouteContext } from "@tanstack/react-router";
 import { FlaskConical, MoreVertical, Pencil } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ComponentProps } from "react";
@@ -31,7 +31,6 @@ import { ArchiveMenuItem } from "@/components/shared/archive-menu-item";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { EntityStatus } from "@/components/shared/entity-grid";
 import { useSetIngredientArchived } from "@/hooks/use-ingredients";
-import { useIsAdmin } from "@/hooks/use-is-admin";
 
 import {
   formatIngredientPrice,
@@ -115,7 +114,8 @@ export function IngredientTable({
   const [open, setOpen] = useState(false);
   const focus = useRef<HTMLDivElement>(null);
   const archive = useSetIngredientArchived();
-  const isAdmin = useIsAdmin();
+  const can = useRouteContext({ from: "/_auth", select: (ctx) => ctx.can });
+  const canManage = can({ ingredient: ["update", "archive"] });
   const { query } = status;
 
   function show(kind: Action["kind"], ingredient: Ingredient) {
@@ -156,7 +156,7 @@ export function IngredientTable({
                 <TableHead className="text-right" scope="col">
                   Mejor precio
                 </TableHead>
-                {isAdmin ? (
+                {canManage ? (
                   <TableHead className="w-12" scope="col">
                     <span className="sr-only">Acciones</span>
                   </TableHead>
@@ -212,7 +212,7 @@ export function IngredientTable({
                   <TableCell className="text-right whitespace-nowrap">
                     <PriceCell ingredient={ingredient} />
                   </TableCell>
-                  {isAdmin ? (
+                  {canManage ? (
                     <TableCell className="text-right">
                       <RowActions
                         ingredient={ingredient}

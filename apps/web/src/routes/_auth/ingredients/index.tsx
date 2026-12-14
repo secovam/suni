@@ -12,7 +12,6 @@ import { PageHeader } from "@/components/page-header";
 import { matchingName } from "@/components/shared/filters";
 import { StatusTabs } from "@/components/shared/status-tabs";
 import { useListIngredients } from "@/hooks/use-ingredients";
-import { useIsAdmin } from "@/hooks/use-is-admin";
 
 /* oxlint-disable promise/prefer-await-to-then, github/no-then -- zod `.catch()` is not Promise.catch */
 const searchSchema = ingredientListSchema.extend({
@@ -40,7 +39,8 @@ export const Route = createFileRoute("/_auth/ingredients/")({
 function RouteComponent() {
   const { name, status } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const isAdmin = useIsAdmin();
+  const can = Route.useRouteContext({ select: (ctx) => ctx.can });
+  const canCreate = can({ ingredient: ["create"] });
   const query = useListIngredients({ status });
   const ingredients = matchingName(query.data ?? [], name);
   const [creating, setCreating] = useState(false);
@@ -49,7 +49,7 @@ function RouteComponent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         actions={
-          isAdmin ? (
+          canCreate ? (
             <Button onClick={() => setCreating(true)}>
               <Plus aria-hidden />
               Nuevo ingrediente
@@ -77,7 +77,7 @@ function RouteComponent() {
           query={query}
         />
       </StatusTabs>
-      {isAdmin ? (
+      {canCreate ? (
         <IngredientFormDialog
           onOpenChange={setCreating}
           onSuccess={(ingredientId) =>

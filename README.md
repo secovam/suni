@@ -40,7 +40,7 @@ pnpm install
 Este proyecto usa PostgreSQL con Drizzle ORM.
 
 1. Asegúrate de tener una base de datos PostgreSQL disponible.
-2. Actualiza el archivo `apps/server/.env` con los datos de conexión de PostgreSQL.
+2. En desarrollo, `DATABASE_URL` ya tiene un valor por defecto en `.env.schema` en la raíz (compartido por `apps/server` y `packages/db`). Si usas otra conexión, defínela en un `.env` en la raíz del proyecto.
 3. Aplica el esquema a la base de datos:
 
 ```bash

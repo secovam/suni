@@ -20,4 +20,11 @@ export default defineConfig({
     "typescript/no-unnecessary-condition": "error",
     "typescript/no-unnecessary-type-assertion": "error",
   },
+  overrides: [
+    {
+      // tsc 7 rejects narrower AccessControl<typeof statement> for AdminClientOptions["ac"], while tsgolint accepts it.
+      files: ["apps/web/src/lib/auth-client.ts"],
+      rules: { "typescript/no-unnecessary-type-assertion": "off" },
+    },
+  ],
 });

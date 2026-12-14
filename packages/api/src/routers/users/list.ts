@@ -2,9 +2,10 @@ import { user } from "@suni/db/schema/auth";
 import { desc, ilike, or } from "drizzle-orm";
 import { z } from "zod";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 
-export const list = adminProcedure
+export const list = protectedProcedure
+  .meta({ permissions: { user: ["list"] } })
   .route({ method: "GET", path: "/" })
   .input(
     z.object({

@@ -1,9 +1,10 @@
 import { purchaseOrderIdSchema } from "@suni/db/validation/purchase-orders";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 import { orderStatus, orderTotal } from "../purchases/summary";
 
-export const get = adminProcedure
+export const get = protectedProcedure
+  .meta({ permissions: { purchase: ["read"] } })
   .route({ method: "GET", path: "/{id}" })
   .input(purchaseOrderIdSchema)
   .handler(async ({ input: { id }, context, errors }) => {

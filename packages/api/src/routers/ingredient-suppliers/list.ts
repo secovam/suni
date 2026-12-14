@@ -4,6 +4,7 @@ import { protectedProcedure } from "../../index";
 import { statusWhere } from "../../util/status";
 
 export const list = protectedProcedure
+  .meta({ permissions: { ingredient: ["read"] } })
   .route({ method: "GET", path: "/" })
   .input(ingredientSupplierListSchema)
   .handler(({ input, context }) =>

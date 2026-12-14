@@ -6,7 +6,7 @@ This directory is the maintained source for verifying what Suni users see. Read 
 
 - `$V up` printed `ready:` and `$V doctor` reports only `ok` lines. `V` is `.agents/skills/verify-suni/scripts/verify-suni.sh`, run from the repo root.
 - The dev database is shared and already holds data. Name every record you create `Verify Suni <run id>` (`cat /tmp/verify-suni/state/run_id`) so it is unique and easy to find.
-- Seeded users are admins. Admin-only behavior needs the admin, and user-role behavior needs a user created through [Users](./users.md).
+- The seeded user has the `sysadmin` role (full access). Testing scoped or restricted roles (`admin`, `sales_manager`, `salesperson`) needs a user created through [Users](./users.md).
 
 ## Driving conventions
 
@@ -36,7 +36,7 @@ Each feature file has an H1, one paragraph about user-visible behavior, then exa
 - [Sign in](./sign-in.md) covers the magic link request, the email in Mailpit, the session redirect, and the error page for used, expired and suspended links.
 - [Customers](./customers.md) covers the list with search and status tabs, creating with the postal code lookup, the detail page, editing, archiving and unarchiving, and seller scoping.
 - [Branches and contacts](./branches-contacts.md) covers creating branches and contacts under a customer, their list pages, the contact picker, and the archive cascade from the customer.
-- [Suppliers](./suppliers.md) covers the supplier directory, its admin-only create, edit and archive, the `Catálogo de productos` and `Órdenes de compra` tabs, and the read-only view for non-admins.
-- [Ingredients](./ingredients.md) covers the ingredient catalog, its presentations and supplier offers, the unit lock, and archiving.
-- [Purchases](./purchases.md) covers the admin-only `Órdenes de compra`: drafts, generated orders per supplier, sending, confirming, cancelling one order or the whole purchase, and the list filters.
-- [Users](./users.md) covers the admin user list, the create dialog, editing, suspending and reactivating, impersonation, and the non-admin session.
+- [Suppliers](./suppliers.md) covers the supplier directory (`sysadmin` and `admin`), create, edit and archive, the `Catálogo de productos` and `Órdenes de compra` tabs, and redirect for roles without `supplier:read`.
+- [Ingredients](./ingredients.md) covers the ingredient catalog (`sysadmin` and `admin`), its presentations and supplier offers, the unit lock, archiving, and redirect for roles without `ingredient:read`.
+- [Purchases](./purchases.md) covers `Órdenes de compra` (`sysadmin` and `admin`): drafts, generated orders per supplier, sending, confirming, cancelling one order or the whole purchase, list filters, and redirect for roles without `purchase:read`.
+- [Users](./users.md) covers the `sysadmin`-only user list, the create and edit dialogs, suspending and reactivating, impersonation, and scoped role sessions.

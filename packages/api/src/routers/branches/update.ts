@@ -3,17 +3,19 @@ import { branchSchema } from "@suni/db/validation/branches";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 
-import { scopedProcedure } from "../../index";
-import { ownBranchesSql } from "../../util/scope";
+import { protectedProcedure } from "../../index";
 import { activeCustomerIdsSql } from "../../util/status";
 
-export const update = scopedProcedure
+export const update = protectedProcedure
+  .meta({ permissions: { branch: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(branchSchema.extend({ id: z.string() }))
   .handler(async ({ input, context, errors }) => {
     const { id, ...fields } = input;
 
-    const { userId } = context;
+    const { id: userId } = context.session.user;
+
+    const canReadAll = context.can({ branch: ["read:all"] });
 
     const [updated] = await context.db
       .update(branch)
@@ -23,7 +25,7 @@ export const update = scopedProcedure
           eq(branch.id, id),
           isNull(branch.archived),
           inArray(branch.customerId, activeCustomerIdsSql(context.db)),
-          ownBranchesSql(context)
+          canReadAll ? undefined : eq(branch.sellerId, userId)
         )
       )
       .returning({ id: branch.id });

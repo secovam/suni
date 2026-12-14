@@ -1,9 +1,12 @@
+import { purchaseOrderItem } from "@suni/db/schema/purchase-orders";
 import { purchaseOrderListSchema } from "@suni/db/validation/purchase-orders";
+import { sql } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
-import { orderStatus, orderTotal } from "../purchases/summary";
+import { protectedProcedure } from "../../index";
+import { orderStatus } from "../purchases/summary";
 
-export const list = adminProcedure
+export const list = protectedProcedure
+  .meta({ permissions: { purchase: ["read"] } })
   .route({ method: "GET", path: "/" })
   .input(purchaseOrderListSchema)
   .handler(async ({ input: { supplierId }, context }) => {
@@ -14,14 +17,19 @@ export const list = adminProcedure
         purchase: {
           columns: { id: true, folio: true, status: true, createdAt: true },
         },
-        items: { columns: { quantity: true, unitPrice: true } },
+      },
+      extras: {
+        itemCount: (table) =>
+          sql<number>`(select count(*)::int from ${purchaseOrderItem} where ${purchaseOrderItem.purchaseOrderId} = ${table.id})`,
+        total: (table) =>
+          sql<
+            string | null
+          >`(select case when bool_or(${purchaseOrderItem.unitPrice} is null) then null else round(coalesce(sum(round(${purchaseOrderItem.quantity} * ${purchaseOrderItem.unitPrice}, 2)), 0.00), 2)::text end from ${purchaseOrderItem} where ${purchaseOrderItem.purchaseOrderId} = ${table.id})`,
       },
     });
 
-    return orders.map(({ items, ...order }) => ({
+    return orders.map((order) => ({
       ...order,
       status: orderStatus(order.purchase.status, order.cancelledAt),
-      itemCount: items.length,
-      total: orderTotal(items),
     }));
   });

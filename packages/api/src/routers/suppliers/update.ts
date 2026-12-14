@@ -5,15 +5,16 @@ import {
 } from "@suni/db/validation/suppliers";
 import { and, eq, isNull } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 
-export const update = adminProcedure
+export const update = protectedProcedure
+  .meta({ permissions: { supplier: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(supplierSchema.extend(supplierIdSchema.shape))
   .handler(async ({ input, context, errors }) => {
-    const { id, ...fields } = input;
+    const { id: userId } = context.session.user;
 
-    const { userId } = context;
+    const { id, ...fields } = input;
 
     const [updated] = await context.db
       .update(supplier)

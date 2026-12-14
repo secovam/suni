@@ -3,15 +3,18 @@ import { ingredient } from "@suni/db/schema/ingredients";
 import { ingredientUpdateSchema } from "@suni/db/validation/ingredients";
 import { and, eq, isNull, not, or } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 import { isUniqueViolation } from "../../util/db-errors";
 import { duplicateIngredientName } from "./errors";
 import { unitLockedSql } from "./unit-lock";
 
-export const update = adminProcedure
+export const update = protectedProcedure
+  .meta({ permissions: { ingredient: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(ingredientUpdateSchema)
   .handler(async ({ input, context, errors }) => {
+    const { id: userId } = context.session.user;
+
     const { id, ...fields } = input;
 
     try {
@@ -27,7 +30,7 @@ export const update = adminProcedure
 
         const [row] = await tx
           .update(ingredient)
-          .set({ ...fields, modifiedBy: context.userId })
+          .set({ ...fields, modifiedBy: userId })
           .where(
             and(
               eq(ingredient.id, id),

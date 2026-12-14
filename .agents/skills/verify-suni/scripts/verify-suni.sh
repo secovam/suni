@@ -86,10 +86,10 @@ cmd_up() {
 
   local seed_log="$STATE/seed.log"
   (cd "$ROOT" && pnpm run db:seed) >"$seed_log" 2>&1 || { cat "$seed_log"; die "seed failed"; }
-  # Varlock masks ADMIN_EMAIL in the seed output, so read the seeded admin back from the table.
+  # Varlock masks ADMIN_EMAIL in the seed output, so read the seeded sysadmin back from the table.
   docker exec suni-dev-postgres-1 psql -U postgres -d suni -tAc \
-    "select email from \"user\" where role = 'admin' and banned is not true order by created_at limit 1" >"$STATE/admin_email"
-  [[ -s "$STATE/admin_email" ]] || die "no active admin after seeding; see $seed_log"
+    "select email from \"user\" where role = 'sysadmin' and banned is not true order by created_at limit 1" >"$STATE/admin_email"
+  [[ -s "$STATE/admin_email" ]] || die "no active sysadmin after seeding; see $seed_log"
 
   date +%Y%m%d-%H%M%S >"$STATE/run_id"
   mkdir -p "$(evidence_dir)"

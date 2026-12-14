@@ -1,37 +1,42 @@
 import { branch } from "@suni/db/schema/branches";
+import { customer } from "@suni/db/schema/customers";
 import { createBranchSchema } from "@suni/db/validation/branches";
+import { and, eq, isNull } from "drizzle-orm";
 
-import { scopedProcedure } from "../../index";
-import { ownCustomers } from "../../util/scope";
-import { statusWhere } from "../../util/status";
+import { protectedProcedure } from "../../index";
 
-export const create = scopedProcedure
+export const create = protectedProcedure
+  .meta({ permissions: { branch: ["create"] } })
   .route({ method: "POST", path: "/" })
   .input(createBranchSchema)
-  .handler(async ({ input, context, errors }) => {
-    const { userId } = context;
+  .handler(({ input, context, errors }) => {
+    const { id: userId } = context.session.user;
+    const canReadAllCustomers = context.can({ customer: ["read:all"] });
 
-    const parent = await context.db.query.customer.findFirst({
-      where: {
-        AND: [
-          { id: input.customerId },
-          statusWhere("customer", "active"),
-          ownCustomers(context),
-        ],
-      },
-      columns: { id: true },
+    return context.db.transaction(async (tx) => {
+      const [parent] = await tx
+        .select({ id: customer.id })
+        .from(customer)
+        .where(
+          and(
+            eq(customer.id, input.customerId),
+            isNull(customer.archived),
+            canReadAllCustomers ? undefined : eq(customer.sellerId, userId)
+          )
+        )
+        .for("share");
+
+      if (!parent) {
+        throw errors.NOT_FOUND({
+          message: "El cliente no existe o está archivado",
+        });
+      }
+
+      const [created] = await tx
+        .insert(branch)
+        .values({ ...input, sellerId: userId, modifiedBy: userId })
+        .returning({ id: branch.id });
+
+      return created;
     });
-
-    if (!parent) {
-      throw errors.NOT_FOUND({
-        message: "El cliente no existe o está archivado",
-      });
-    }
-
-    const [created] = await context.db
-      .insert(branch)
-      .values({ ...input, sellerId: userId, modifiedBy: userId })
-      .returning({ id: branch.id });
-
-    return created;
   });

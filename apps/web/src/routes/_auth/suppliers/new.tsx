@@ -1,14 +1,13 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Truck } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { SupplierForm } from "@/components/suppliers/supplier-form";
 
 export const Route = createFileRoute("/_auth/suppliers/new")({
-  beforeLoad: ({ context }) => {
-    if (context.session.user.role !== "admin") {
-      throw redirect({ to: "/suppliers" });
-    }
+  staticData: {
+    permissions: { supplier: ["create"] },
+    redirectTo: "/suppliers",
   },
   component: RouteComponent,
 });

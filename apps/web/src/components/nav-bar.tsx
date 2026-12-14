@@ -14,13 +14,12 @@ import {
   SidebarSeparator,
   useSidebar,
 } from "@suni/ui/components/sidebar";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 import { HOME_LINK, NAV_ENTRIES, isSection } from "@/components/nav-items";
 import type { NavLink, NavSection } from "@/components/nav-items";
-import { useIsAdmin } from "@/hooks/use-is-admin";
 
 function isActive(pathname: string, to: string) {
   return pathname === to || pathname.startsWith(`${to}/`);
@@ -118,8 +117,9 @@ function NavLinkItem({ link, pathname }: { link: NavLink; pathname: string }) {
 
 export function NavMain() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isAdmin = useIsAdmin();
-  const canSee = (link: NavLink) => isAdmin || !link.adminOnly;
+  const can = useRouteContext({ from: "/_auth", select: (ctx) => ctx.can });
+
+  const canSee = (link: NavLink) => !link.permissions || can(link.permissions);
 
   return (
     <>

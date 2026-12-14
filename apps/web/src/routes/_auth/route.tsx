@@ -1,3 +1,5 @@
+import { roles } from "@suni/auth/permissions";
+import type { Role } from "@suni/auth/permissions";
 import { Button } from "@suni/ui/components/button";
 import { Separator } from "@suni/ui/components/separator";
 import {
@@ -7,15 +9,27 @@ import {
 } from "@suni/ui/components/sidebar";
 import { TooltipProvider } from "@suni/ui/components/tooltip";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+import type { LinkProps } from "@tanstack/react-router";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { DynamicBreadcrumb } from "@/components/dynamic-breadcrumb";
 import { useStopImpersonating } from "@/hooks/use-users";
 import { authClient } from "@/lib/auth-client";
 
+type Permissions = Parameters<
+  typeof authClient.admin.checkRolePermission
+>[0]["permissions"];
+
+declare module "@tanstack/react-router" {
+  interface StaticDataRouteOption {
+    permissions?: Permissions;
+    redirectTo?: NonNullable<LinkProps["to"]>;
+  }
+}
+
 export const Route = createFileRoute("/_auth")({
   component: AuthLayout,
-  beforeLoad: async () => {
+  beforeLoad: async ({ matches }) => {
     const { data: session } = await authClient.getSession();
 
     if (!session) {
@@ -24,7 +38,24 @@ export const Route = createFileRoute("/_auth")({
       });
     }
 
-    return { session };
+    // SAFETY: Checked membership in `roles` before narrowing to `Role`.
+    const role: Role =
+      session.user.role && session.user.role in roles
+        ? (session.user.role as Role)
+        : "salesperson";
+
+    const can = (permissions: Permissions) =>
+      authClient.admin.checkRolePermission({ role, permissions });
+
+    for (const match of matches) {
+      const { permissions, redirectTo } = match.staticData;
+
+      if (permissions && !can(permissions)) {
+        throw redirect({ to: redirectTo ?? "/dashboard" });
+      }
+    }
+
+    return { session, role, can };
   },
 });
 

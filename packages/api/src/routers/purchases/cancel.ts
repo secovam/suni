@@ -2,18 +2,21 @@ import { purchase, purchaseOrder } from "@suni/db/schema/purchase-orders";
 import { purchaseIdSchema } from "@suni/db/validation/purchase-orders";
 import { and, eq, isNull, ne } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 
-export const cancel = adminProcedure
+export const cancel = protectedProcedure
+  .meta({ permissions: { purchase: ["cancel"] } })
   .route({ method: "POST", path: "/{id}/cancel" })
   .input(purchaseIdSchema)
-  .handler(({ input: { id }, context, errors }) =>
-    context.db.transaction(async (tx) => {
+  .handler(({ input: { id }, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    return context.db.transaction(async (tx) => {
       const cancelledAt = new Date();
 
       const [cancelled] = await tx
         .update(purchase)
-        .set({ status: "cancelled", cancelledAt, modifiedBy: context.userId })
+        .set({ status: "cancelled", cancelledAt, modifiedBy: userId })
         .where(and(eq(purchase.id, id), ne(purchase.status, "cancelled")))
         .returning({ id: purchase.id });
 
@@ -41,5 +44,5 @@ export const cancel = adminProcedure
         );
 
       return cancelled;
-    })
-  );
+    });
+  });

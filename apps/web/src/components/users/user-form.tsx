@@ -1,20 +1,58 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
+import { roles } from "@suni/auth/permissions";
+import type { Role } from "@suni/auth/permissions";
 import { userSchema } from "@suni/db/validation/users";
+import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
+import { cn } from "@suni/ui/lib/utils";
 import { revalidateLogic } from "@tanstack/react-form";
-import { Loader2 } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  Check,
+  Loader2,
+  Mail,
+  Shield,
+  User,
+  Users,
+} from "lucide-react";
 import type { z } from "zod";
 
 import { useAppForm } from "@/components/form/use-app-form";
 import { useCreateUser, useUpdateUser } from "@/hooks/use-users";
 
 const ROLE_OPTIONS = [
-  { value: "admin", label: "Admin" },
-  { value: "user", label: "Usuario" },
+  {
+    value: "sysadmin",
+    label: "Administrador del sistema",
+    badge: "Acceso total",
+    description: "Control completo de todos los módulos y usuarios.",
+    icon: Shield,
+  },
+  {
+    value: "admin",
+    label: "Administrador",
+    badge: null,
+    description: "Ingredientes, proveedores y órdenes de compra.",
+    icon: BriefcaseBusiness,
+  },
+  {
+    value: "sales_manager",
+    label: "Gerente de ventas",
+    badge: null,
+    description: "Toda la cartera comercial del equipo de Ventas.",
+    icon: Users,
+  },
+  {
+    value: "salesperson",
+    label: "Vendedor",
+    badge: null,
+    description: "Solo sus propios clientes, sucursales y contactos.",
+    icon: User,
+  },
 ] as const;
 
 interface UserFormProps {
-  user?: AppRouterOutputs["users"]["get"];
+  user?: AppRouterOutputs["users"]["list"]["items"][number];
   onSuccess: () => void;
   onCancel: () => void;
 }
@@ -25,10 +63,14 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
 
   const submitting = createUser.isPending || updateUser.isPending;
 
+  // SAFETY: Checked membership in `roles` before narrowing to `Role`.
+  const initialRole: Role =
+    user?.role && user.role in roles ? (user.role as Role) : "salesperson";
+
   const defaultValues: z.input<typeof userSchema> = {
     name: user?.name ?? "",
     email: user?.email ?? "",
-    role: user?.role === "admin" ? "admin" : "user",
+    role: initialRole,
   };
 
   const form = useAppForm({
@@ -47,62 +89,167 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
 
   return (
     <form
-      className="@container space-y-4"
+      className="flex min-h-0 flex-1 flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         form.handleSubmit();
       }}
     >
-      <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
-        <form.AppField name="name">
-          {(field) => (
-            <field.TextField label="Nombre" placeholder="Juan Pérez" required />
-          )}
-        </form.AppField>
+      <div className="-m-1 min-h-0 flex-1 space-y-5 overflow-y-auto p-1">
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+          <form.AppField name="name">
+            {(field) => (
+              <field.TextField
+                autoComplete="name"
+                label="Nombre completo"
+                placeholder="Ej. María López"
+                required
+              />
+            )}
+          </form.AppField>
 
-        <form.AppField name="email">
-          {(field) => (
-            <field.TextField
-              label="Correo"
-              placeholder="correo@secovam.com"
-              required
-              type="email"
-            />
-          )}
-        </form.AppField>
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField
+                autoComplete="email"
+                label="Correo electrónico"
+                placeholder="Ej. maria.lopez@suni.com"
+                required
+                type="email"
+              />
+            )}
+          </form.AppField>
+        </div>
+
+        <form.Field name="role">
+          {(field) => {
+            const error = field.state.meta.errors[0]?.message;
+
+            return (
+              <fieldset className="space-y-2.5">
+                <legend className="flex items-center gap-2 text-sm leading-none font-medium select-none">
+                  Rol y permisos
+                  <span className="text-destructive">*</span>
+                </legend>
+                <p className="text-muted-foreground text-xs">
+                  Elige un nivel de acceso
+                </p>
+
+                <div className="grid grid-cols-1 gap-2">
+                  {ROLE_OPTIONS.map((option) => {
+                    const Icon = option.icon;
+                    const selected = field.state.value === option.value;
+
+                    return (
+                      <label
+                        className={cn(
+                          "group has-focus-visible:ring-ring flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-left transition-colors has-focus-visible:ring-2 has-focus-visible:ring-offset-2",
+                          selected
+                            ? "border-primary bg-primary/5 ring-primary/20 ring-1"
+                            : "border-border bg-card hover:border-foreground/30 hover:bg-muted/40"
+                        )}
+                        key={option.value}
+                      >
+                        <input
+                          aria-describedby={
+                            error ? "user-role-error" : undefined
+                          }
+                          checked={selected}
+                          className="sr-only"
+                          name={field.name}
+                          onBlur={field.handleBlur}
+                          onChange={() => field.handleChange(option.value)}
+                          type="radio"
+                          value={option.value}
+                        />
+
+                        <div
+                          className={cn(
+                            "flex size-8 shrink-0 items-center justify-center rounded-md transition-colors",
+                            selected
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted text-foreground/75 group-hover:text-foreground"
+                          )}
+                        >
+                          <Icon aria-hidden className="size-4" />
+                        </div>
+
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-foreground text-sm leading-snug font-medium">
+                              {option.label}
+                            </span>
+                            {option.badge ? (
+                              <Badge>{option.badge}</Badge>
+                            ) : null}
+                          </div>
+                          <p className="text-foreground/75 text-xs leading-relaxed">
+                            {option.description}
+                          </p>
+                        </div>
+
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                            selected
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-foreground/30 bg-background"
+                          )}
+                        >
+                          {selected ? (
+                            <Check className="size-2.5" strokeWidth={3} />
+                          ) : null}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+
+                {error ? (
+                  <p
+                    className="text-destructive text-sm"
+                    id="user-role-error"
+                    role="alert"
+                  >
+                    {error}
+                  </p>
+                ) : null}
+              </fieldset>
+            );
+          }}
+        </form.Field>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
-        <form.AppField name="role">
-          {(field) => (
-            <field.SelectField
-              label="Rol del usuario"
-              options={ROLE_OPTIONS}
-              placeholder="Selecciona el rol del usuario..."
-              required
-            />
-          )}
-        </form.AppField>
-      </div>
+      <div className="flex shrink-0 flex-col gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-between">
+        {user ? (
+          <div />
+        ) : (
+          <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
+            <Mail aria-hidden className="size-3.5 shrink-0" />
+            <span>Iniciará sesión con enlace mágico a su correo.</span>
+          </p>
+        )}
 
-      <div className="flex justify-end gap-4 pt-4">
-        <Button
-          className="w-full sm:w-auto"
-          disabled={submitting}
-          onClick={onCancel}
-          type="button"
-          variant="outline"
-        >
-          Cancelar
-        </Button>
-        <Button
-          className="w-full sm:w-auto"
-          disabled={submitting}
-          type="submit"
-        >
-          {submitting ? <Loader2 className="animate-spin" /> : null}
-          {user ? "Guardar" : "Crear"}
-        </Button>
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+          <Button
+            className="w-full sm:w-auto"
+            disabled={submitting}
+            onClick={onCancel}
+            type="button"
+            variant="outline"
+          >
+            Cancelar
+          </Button>
+          <Button
+            className="w-full sm:w-auto"
+            disabled={submitting}
+            type="submit"
+          >
+            {submitting ? <Loader2 className="animate-spin" /> : null}
+            {user ? "Guardar cambios" : "Crear usuario"}
+          </Button>
+        </div>
       </div>
     </form>
   );

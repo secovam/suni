@@ -5,13 +5,16 @@ import { ingredientPresentationSchema } from "@suni/db/validation/ingredient-pre
 import { isWholeNumber } from "@suni/db/validation/units";
 import { and, eq, isNull } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 
-export const create = adminProcedure
+export const create = protectedProcedure
+  .meta({ permissions: { ingredient: ["create"] } })
   .route({ method: "POST", path: "/" })
   .input(ingredientPresentationSchema)
-  .handler(({ input, context, errors }) =>
-    context.db.transaction(async (tx) => {
+  .handler(({ input, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    return context.db.transaction(async (tx) => {
       const [parent] = await tx
         .select({ id: ingredient.id, unit: ingredient.unit })
         .from(ingredient)
@@ -37,7 +40,7 @@ export const create = adminProcedure
 
       const [created] = await tx
         .insert(ingredientPresentation)
-        .values({ ...input, modifiedBy: context.userId })
+        .values({ ...input, modifiedBy: userId })
         .onConflictDoNothing()
         .returning({ id: ingredientPresentation.id });
 
@@ -48,5 +51,5 @@ export const create = adminProcedure
       }
 
       return created;
-    })
-  );
+    });
+  });

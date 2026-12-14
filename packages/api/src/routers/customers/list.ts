@@ -1,26 +1,31 @@
 import { CUSTOMER_STATUSES } from "@suni/db/schema/customer-enums";
 import { z } from "zod";
 
-import { scopedProcedure } from "../../index";
-import {
-  ownCustomers,
-  sellerColumns,
-  sellerRelation,
-  withSeller,
-} from "../../util/scope";
+import { protectedProcedure } from "../../index";
 import { statusWhere } from "../../util/status";
 
-export const list = scopedProcedure
+export const list = protectedProcedure
+  .meta({ permissions: { customer: ["read"] } })
   .route({ method: "GET", path: "/" })
   .input(z.object({ status: z.enum(CUSTOMER_STATUSES).default("active") }))
   .handler(async ({ input, context }) => {
+    const { id: userId } = context.session.user;
+
+    if (context.can({ customer: ["read:all"] })) {
+      return context.db.query.customer.findMany({
+        where: statusWhere("customer", input.status),
+        orderBy: { name: "asc", id: "asc" },
+        with: { seller: { columns: { id: true, name: true } } },
+      });
+    }
+
     const rows = await context.db.query.customer.findMany({
       where: {
-        AND: [statusWhere("customer", input.status), ownCustomers(context)],
+        AND: [statusWhere("customer", input.status), { sellerId: userId }],
       },
-      columns: sellerColumns(context),
-      with: sellerRelation(context),
+      orderBy: { name: "asc", id: "asc" },
+      columns: { sellerId: false, modifiedBy: false },
     });
 
-    return rows.map((row) => withSeller(context, row));
+    return rows.map((row) => ({ ...row, seller: null }));
   });

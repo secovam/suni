@@ -6,10 +6,9 @@ import { SupplierForm } from "@/components/suppliers/supplier-form";
 import { supplierQueryOptions, useGetSupplier } from "@/hooks/use-suppliers";
 
 export const Route = createFileRoute("/_auth/suppliers/$supplierId/edit")({
-  beforeLoad: ({ context, params: { supplierId } }) => {
-    if (context.session.user.role !== "admin") {
-      throw redirect({ to: "/suppliers/$supplierId", params: { supplierId } });
-    }
+  staticData: {
+    permissions: { supplier: ["update"] },
+    redirectTo: "/suppliers",
   },
   loader: async ({ context: { queryClient }, params: { supplierId } }) => {
     const supplier = await queryClient.query(supplierQueryOptions(supplierId));

@@ -127,7 +127,7 @@ const INVENTORY = [
 export async function seedIngredients(db: Database) {
   const admin = await db.query.user.findFirst({
     columns: { id: true },
-    where: { email: ENV.ADMIN_EMAIL.toLowerCase().trim(), role: "admin" },
+    where: { email: ENV.ADMIN_EMAIL.toLowerCase().trim(), role: "sysadmin" },
   });
 
   if (!admin) {

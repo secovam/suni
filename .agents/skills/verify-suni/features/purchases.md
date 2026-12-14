@@ -1,6 +1,6 @@
 # Purchases
 
-Purchases appear in the UI as `Órdenes de compra` and are admin-only, in the web app and on the API. A purchase (folio `CG-000123`) holds lines picked from the ingredient catalog; each line is one ingredient from one supplier, bought in the ingredient's unit (`Base`) or as one of its presentations. Saving splits the purchase into one purchase order per supplier (folio `OC-000123`). The status runs `Borrador` → `Generada` → `Enviada` → `Confirmada`, and `Cancelar compra` works from any status except `Cancelada`. A single order can be cancelled once the purchase is generated; if other orders stay active, the purchase shows `Cancelación parcial`. There is no delete and no way back from a cancellation.
+Purchases appear in the UI as `Órdenes de compra` and require `purchase:read` (`sysadmin` and `admin`), in the web app and on the API. A purchase (folio `CG-000123`) holds lines picked from the ingredient catalog; each line is one ingredient from one supplier, bought in the ingredient's unit (`Base`) or as one of its presentations. Saving splits the purchase into one purchase order per supplier (folio `OC-000123`). The status runs `Borrador` → `Generada` → `Enviada` → `Confirmada`, and `Cancelar compra` works from any status except `Cancelada`. A single order can be cancelled once the purchase is generated; if other orders stay active, the purchase shows `Cancelación parcial`. There is no delete and no way back from a cancellation.
 
 ## Sub-features
 
@@ -12,7 +12,7 @@ Purchases appear in the UI as `Órdenes de compra` and are admin-only, in the we
 - `purchases-edit` reopens a draft through `Editar borrador` at `/purchases/<id>/edit`, titled `Editar borrador de compra`. Any other status redirects to the detail page.
 - `purchases-status` sends (`Enviar orden`, `¿Enviar la compra?`, `Confirmar envío`, toast `Compra marcada como enviada`), confirms (`Confirmar compra`, `¿Confirmar la compra?`, toast `Compra confirmada`) and cancels (`Cancelar compra`, `¿Cancelar esta compra?`, toast `Compra cancelada`).
 - `purchase-order-detail` is `/purchases/<id>/orders/<orderId>`, described as `Orden OC-… de la compra CG-…`, with `Cancelar orden` (`¿Cancelar esta orden?`, toast `Orden cancelada`).
-- `purchases-non-admin` hides the sidebar link, the dashboard card and the supplier tab, and sends every `/purchases` URL to `/dashboard`.
+- `purchases-unauthorized` hides the sidebar link, the dashboard card and the supplier tab from roles without `purchase:read` (`sales_manager`, `salesperson`), and sends every `/purchases` URL to `/dashboard`.
 
 ## How to get to it (user POV)
 
@@ -40,7 +40,7 @@ Preconditions:
 - **Filters.** On `/purchases`, fill `Buscar por folio` with the folio (`?folio=`), click `Más recientes primero` (`?sortOrder=asc`), and run `$V ab find label "Filtrar por proveedor" fill "$SN2"` and `press Enter` (`?supplierId=`). The row shows `Compra con 2 proveedores` under `Confirmadas`. Click `Limpiar filtros`; the query string is empty.
 - **Cancel the purchase.** On the detail page, click `Cancelar compra`, wait for `¿Cancelar esta compra?`, confirm `Cancelar compra`, and wait for `Compra cancelada`. No action buttons are left. `$V sql "select status, cancelled_at is not null from purchase where notes='$N'"` returns `cancelled | t`. On `/purchases`, click `Canceladas 1` to see the row.
 - **Error page.** Open `/purchases/xxxxxxxxxxxxxxxxxxxxxxxx` and wait for `No se pudo cargar la compra`.
-- **Non-admin.** In a user-role session (see [Users](./users.md)), the sidebar and the dashboard have no `Órdenes de compra`, and `/purchases` ends on `/dashboard`.
+- **Unauthorized role.** In a `salesperson` or `sales_manager` session (see [Users](./users.md)), the sidebar and the dashboard have no `Órdenes de compra`, and `/purchases` ends on `/dashboard`.
 
 ## Gotchas
 

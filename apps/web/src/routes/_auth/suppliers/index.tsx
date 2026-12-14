@@ -21,7 +21,6 @@ import {
 import { StatusTabs } from "@/components/shared/status-tabs";
 import { SupplierCard } from "@/components/suppliers/supplier-card";
 import { SupplierFilters } from "@/components/suppliers/supplier-filters";
-import { useIsAdmin } from "@/hooks/use-is-admin";
 import {
   useListSuppliers,
   useSetSupplierArchived,
@@ -53,7 +52,9 @@ export const Route = createFileRoute("/_auth/suppliers/")({
 function RouteComponent() {
   const { name, status } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const isAdmin = useIsAdmin();
+  const can = Route.useRouteContext({ select: (ctx) => ctx.can });
+  const canCreate = can({ supplier: ["create"] });
+  const canArchive = can({ supplier: ["archive"] });
   const query = useListSuppliers({ status: "all" });
   const rowsByStatus = byStatus(matchingName(query.data ?? [], name));
   const suppliers = rowsByStatus[status];
@@ -69,7 +70,7 @@ function RouteComponent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         actions={
-          isAdmin ? (
+          canCreate ? (
             <Button nativeButton={false} render={<Link to="/suppliers/new" />}>
               <Plus aria-hidden />
               Nuevo proveedor
@@ -104,7 +105,7 @@ function RouteComponent() {
             <SupplierCard
               key={supplier.id}
               onChangeStatus={
-                isAdmin
+                canArchive
                   ? () => {
                       setTarget(supplier);
                       setDialogOpen(true);
@@ -116,7 +117,7 @@ function RouteComponent() {
           ))}
         </EntityGrid>
       </StatusTabs>
-      {isAdmin && target ? (
+      {canArchive && target ? (
         <ChangeStatusDialog
           entity={target}
           finalFocus={filtersRef}

@@ -3,18 +3,19 @@ import { APIError } from "@suni/auth";
 import { userSchema } from "@suni/db/validation/users";
 import { z } from "zod";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 import { toORPCError } from "./errors";
 
-export const update = adminProcedure
+export const update = protectedProcedure
+  .meta({ permissions: { user: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(userSchema.extend({ id: z.string() }))
   .handler(async ({ input, context }) => {
     const { id, ...data } = input;
 
-    if (id === context.session.user.id && data.role !== "admin") {
+    if (id === context.session.user.id && data.role !== "sysadmin") {
       throw new ORPCError("FORBIDDEN", {
-        message: "No puedes quitarte el rol de administrador",
+        message: "No puedes quitarte el rol de administrador del sistema",
       });
     }
 

@@ -6,6 +6,7 @@ import { withActiveOffers } from "./offers";
 import { unitLockedSql } from "./unit-lock";
 
 export const list = protectedProcedure
+  .meta({ permissions: { ingredient: ["read"] } })
   .route({ method: "GET", path: "/" })
   .input(ingredientListSchema)
   .handler(({ input, context }) =>

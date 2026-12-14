@@ -6,13 +6,16 @@ import {
 } from "@suni/db/validation/purchase-orders";
 import { eq, sql } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 
-export const cancel = adminProcedure
+export const cancel = protectedProcedure
+  .meta({ permissions: { purchase: ["cancel"] } })
   .route({ method: "POST", path: "/{id}/cancel" })
   .input(purchaseOrderIdSchema)
-  .handler(({ input: { id }, context, errors }) =>
-    context.db.transaction(async (tx) => {
+  .handler(({ input: { id }, context, errors }) => {
+    const { id: userId } = context.session.user;
+
+    return context.db.transaction(async (tx) => {
       const [parent] = await tx
         .select({
           id: purchase.id,
@@ -63,7 +66,7 @@ export const cancel = adminProcedure
       await tx
         .update(purchase)
         .set({
-          modifiedBy: context.userId,
+          modifiedBy: userId,
           status: sql`case when ${noRemainingOrders} then 'cancelled' else ${purchase.status} end`,
           cancelledAt: sql`case when ${noRemainingOrders} then ${cancelledAt.toISOString()}::timestamp else ${purchase.cancelledAt} end`,
         })
@@ -71,5 +74,5 @@ export const cancel = adminProcedure
         .returning({ id: purchase.id });
 
       return { id };
-    })
-  );
+    });
+  });

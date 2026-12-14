@@ -1,11 +1,11 @@
 import { CUSTOMER_STATUSES } from "@suni/db/schema/customer-enums";
 import { z } from "zod";
 
-import { scopedProcedure } from "../../index";
-import { ownContacts } from "../../util/scope";
+import { protectedProcedure } from "../../index";
 import { statusWhere } from "../../util/status";
 
-export const list = scopedProcedure
+export const list = protectedProcedure
+  .meta({ permissions: { contact: ["read"] } })
   .route({ method: "GET", path: "/" })
   .input(
     z.object({
@@ -14,19 +14,23 @@ export const list = scopedProcedure
       status: z.enum(CUSTOMER_STATUSES).default("active"),
     })
   )
-  .handler(({ input, context }) =>
-    context.db.query.contact.findMany({
+  .handler(({ input, context }) => {
+    const { id: userId } = context.session.user;
+    const canReadAll = context.can({ contact: ["read:all"] });
+
+    return context.db.query.contact.findMany({
       where: {
         AND: [
           statusWhere("contact", input.status),
           { customerId: input.customerId, branchId: input.branchId },
-          ownContacts(context),
+          canReadAll ? {} : { branch: { sellerId: userId } },
         ],
       },
-      columns: context.admin ? undefined : { modifiedBy: false },
+      orderBy: { name: "asc", id: "asc" },
+      columns: canReadAll ? undefined : { modifiedBy: false },
       with: {
         branch: { columns: { id: true, name: true, archived: true } },
         customer: { columns: { id: true, name: true, archived: true } },
       },
-    })
-  );
+    });
+  });

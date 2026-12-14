@@ -1,16 +1,16 @@
 # Customers
 
-Customers (`Clientes`) is the reference domain module, in the sidebar's `Ventas` section. A signed-in user lists customers as cards, searches them by name and switches status tabs. They create a customer with an address filled from the postal code, open its detail page, edit it, and archive or unarchive it. There is no delete. A non-admin sees only the customers whose seller they are. Branches and contacts live under a customer; see [Branches and contacts](./branches-contacts.md).
+Customers (`Clientes`) is the reference domain module, in the sidebar's `Ventas` section (roles with `customer:read`: `sysadmin`, `sales_manager` and `salesperson`). A user with access lists customers as cards, searches them by name and switches status tabs. They create a customer with an address filled from the postal code, open its detail page, edit it, and archive or unarchive it. There is no delete. Roles without `customer:read:all` (`salesperson`) see only the customers whose seller they are; `admin` has no access and is redirected to `/dashboard`. Branches and contacts live under a customer; see [Branches and contacts](./branches-contacts.md).
 
 ## Sub-features
 
 - `customers-list` shows cards in the status tabs `Activos`, `Archivados` and `Todos`, each with a count, plus loading, empty (`No hay clientes para mostrar`) and error states.
 - `customers-filter` searches by name (`?name=`, accents and case ignored) and switches status (`?status=archived|all`; the default `active` is not in the URL).
 - `customers-create` validates with the shared Zod schema, looks up the postal code, saves, and opens the detail page.
-- `customers-detail` shows the name, the RFC under it, `Dirección fiscal`, `Teléfono`, `Medio de adquisición` and `Vendedor` (admins only), the `Editar` and `Archivar` buttons, and the tabs `Sucursales`, `Contactos` and the disabled `Cotizaciones Pronto`, `Documentos Fiscales Pronto`, `Órdenes de Compra Pronto` and `Portal de facturación Pronto`.
+- `customers-detail` shows the name, the RFC under it, `Dirección fiscal`, `Teléfono`, `Medio de adquisición` and `Vendedor` (roles with `customer:read:all`), the `Editar` and `Archivar` buttons, and the tabs `Sucursales`, `Contactos` and the disabled `Cotizaciones Pronto`, `Documentos Fiscales Pronto`, `Órdenes de Compra Pronto` and `Portal de facturación Pronto`.
 - `customers-edit` changes a customer and returns to its detail page. Archived customers cannot be edited.
 - `customers-archive` archives or unarchives from the card menu, the archived card's footer, or the detail page, after a confirmation dialog.
-- `customers-scope` keeps a non-admin to their own customers: other customers are missing from the list, and their detail URL shows `No se pudo cargar el cliente.`.
+- `customers-scope` keeps a `salesperson` to their own customers: other customers are missing from the list, and their detail URL shows `No se pudo cargar el cliente.`.
 
 ## How to get to it (user POV)
 
@@ -39,7 +39,7 @@ Preconditions:
 - **Archive.** Run `$V ab find role menuitem click --name "Archivar"` and `$V ab wait --text "Esto archivará"`. The dialog title is `¿Quieres archivar al cliente $N?`. Run `$V shot customers archive-dialog`, then `$V ab find role button click --name "Archivar"`. With the search still applied, the `Activos` tab shows `No se encontraron clientes` and `Intenta con otros filtros de búsqueda`. `$V sql "select archived is not null from customer where name = '$N'"` returns `t`.
 - **Unarchive.** Run `$V ab find role tab click --name "Archivados 1"` and `$V ab wait --url "**status=archived*"`. The card shows `Archivado` and a footer button `Desarchivar $N`, and its menu holds only `Desarchivar`. Run `$V ab find role menuitem click --name "Desarchivar"` after opening the menu, or `$V ab find role button click --name "Desarchivar $N"`. Wait for `Esto restaurará`, run `$V shot customers unarchive-dialog`, and confirm with `$V ab find role button click --name "Desarchivar"`. The archived tab becomes `No se encontraron clientes`, and `archived is null` returns `t`.
 - **Archived detail.** Open the detail page and archive with the `Archivar` button. The banner `Este cliente está archivado. Desarchívalo para editarlo o agregarle sucursales y contactos.` appears, `Editar` and `Nueva Sucursal` disappear, and the button becomes `Desarchivar`. Run `$V shot customers archived-detail`. Leave it archived at the end of the run.
-- **Non-admin.** Sign in as a user-role account in a second session (see [Users](./users.md)). The admin's customers are missing from `/customers?status=all`, and their detail URL shows `No se pudo cargar el cliente.`. A customer that account creates is listed, and its card and detail page have no `Vendedor`. `$V sql` shows its `seller_id` is that user. Archive it before closing the session.
+- **Scoped seller.** Sign in as a `salesperson` account in a second session (see [Users](./users.md)). Other sellers' customers are missing from `/customers?status=all`, and their detail URL shows `No se pudo cargar el cliente.`. A customer that account creates is listed, and its card and detail page have no `Vendedor`. `$V sql` shows its `seller_id` is that user. Archive it before closing the session.
 
 ## Gotchas
 
@@ -47,7 +47,7 @@ Preconditions:
 - Before the postal code lookup, `Colonia` is disabled and `Municipio` and `Estado` read `Se llena con el código postal`, so `snapshot -i` shows `Medio de adquisición *` as the only combobox.
 - The postal code lookup calls the real SEPOMEX service. On a miss or an error, the status says `No encontramos ese código postal` or `No se pudo consultar el código postal`, and `Municipio` and `Estado` unlock for manual entry.
 - The `Ventas` sidebar section is a toggle that stays open after you leave it (see [Driving conventions](./README.md#driving-conventions)). Check `expanded` before clicking it.
-- The seller line on cards (`Vendedor:`) and in the detail page (`Vendedor`, a link to the user) only appears for admins.
+- The seller line on cards (`Vendedor:`) and in the detail page (`Vendedor`, plain text) only appears for roles with `customer:read:all` (`sysadmin` and `sales_manager`).
 - The RFC must match `^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$` and is not unique, so reusing `VSU010101AB1` is fine.
 - Card menus are hidden until hover on pointer devices. `find role button --name "Abrir menú"` still reaches them. With several cards, search by name first so only one menu matches.
 - The name search is bound to `?name=`. A second `fill` appends to the current value instead of replacing it. Click `Limpiar búsqueda` first; it only renders while the search has text. There is no other clear button.

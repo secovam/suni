@@ -13,9 +13,9 @@ const REACT_HOOK_FORM_BAN = {
 
 const WEB_RESTRICTED_PATTERNS = [
   {
-    group: ["@suni/auth", "@suni/auth/**"],
+    group: ["@suni/auth", "@suni/auth/**", "!@suni/auth/permissions"],
     message:
-      "@suni/auth is the server package. Use the client in @/lib/auth-client.",
+      "@suni/auth is the server package. Import permissions from @suni/auth/permissions or use @/lib/auth-client.",
   },
   {
     group: [
@@ -175,7 +175,6 @@ export default defineConfig({
     // The QueryClient in apps/web/src/utils/orpc.ts invalidates every oRPC query after any mutation.
     "react-doctor/query-mutation-missing-invalidation": "off",
     "suni/no-low-value-comments": "error",
-    "suni/require-seller-scope": "error",
     "suni/require-suppression-reason": "error",
     "no-restricted-imports": ["error", { paths: [REACT_HOOK_FORM_BAN] }],
     "anti-slop/no-array-filter-map": "error",

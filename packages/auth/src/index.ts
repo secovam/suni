@@ -8,6 +8,8 @@ import { createAuthMiddleware, isAPIError } from "better-auth/api";
 import { admin, magicLink } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 
+import { ac, roles } from "./permissions";
+
 const SECONDS_PER_DAY = 60 * 60 * 24;
 
 const SESSION_EXPIRES_IN_DAYS = 30;
@@ -89,7 +91,12 @@ export function createAuth(
       }),
     },
     plugins: [
-      admin(),
+      admin({
+        ac,
+        adminRoles: ["sysadmin"],
+        defaultRole: "salesperson",
+        roles,
+      }),
       magicLink({
         disableSignUp: true,
         expiresIn: MAGIC_LINK_EXPIRES_IN_SECONDS,

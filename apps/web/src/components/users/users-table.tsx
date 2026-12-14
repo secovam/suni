@@ -10,7 +10,6 @@ import {
   TableHeader,
   TableRow,
 } from "@suni/ui/components/table";
-import { Link } from "@tanstack/react-router";
 import {
   createColumnHelper,
   flexRender,
@@ -18,11 +17,19 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import type { PaginationState, RowData } from "@tanstack/react-table";
-import { LogIn, Pencil, Shield, User } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  BriefcaseBusiness,
+  LogIn,
+  Pencil,
+  Shield,
+  User,
+  Users,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { ActionTooltip } from "@/components/users/action-tooltip";
 import { ChangeUserStatusDialog } from "@/components/users/change-user-status-dialog";
+import { UserFormDialog } from "@/components/users/user-form-dialog";
 import { useImpersonateUser, useListUsers } from "@/hooks/use-users";
 
 type UserRow = AppRouterOutputs["users"]["list"]["items"][number];
@@ -33,25 +40,46 @@ declare module "@tanstack/react-table" {
   // The generic must match TanStack's declaration to merge with it.
   interface TableMeta<TData extends RowData> {
     currentUserId?: string;
+    onEdit?: (user: UserRow) => void;
   }
 }
 
 const columnHelper = createColumnHelper<UserRow>();
 
 function RoleBadge({ role }: { role: string | null }) {
-  if (role === "admin") {
-    return (
-      <Badge>
-        <Shield /> Admin
-      </Badge>
-    );
-  }
+  switch (role) {
+    case "sysadmin": {
+      return (
+        <Badge>
+          <Shield /> Administrador del sistema
+        </Badge>
+      );
+    }
 
-  return (
-    <Badge variant="secondary">
-      <User /> Usuario
-    </Badge>
-  );
+    case "admin": {
+      return (
+        <Badge variant="secondary">
+          <BriefcaseBusiness /> Administrador
+        </Badge>
+      );
+    }
+
+    case "sales_manager": {
+      return (
+        <Badge variant="secondary">
+          <Users /> Gerente de ventas
+        </Badge>
+      );
+    }
+
+    default: {
+      return (
+        <Badge variant="outline">
+          <User /> Vendedor
+        </Badge>
+      );
+    }
+  }
 }
 
 function StatusDot() {
@@ -87,8 +115,8 @@ function ImpersonateUserButton({
 
   if (user.id === currentUserId) {
     blockedReason = "No puedes suplantarte a ti mismo";
-  } else if (user.role === "admin") {
-    blockedReason = "No puedes suplantar a un administrador";
+  } else if (user.role === "sysadmin") {
+    blockedReason = "No puedes suplantar a un administrador del sistema";
   }
 
   return (
@@ -149,12 +177,9 @@ const columns = [
         <div className="flex items-center justify-end gap-1">
           <ActionTooltip label="Editar usuario">
             <Button
-              className="text-muted-foreground hover:text-foreground"
-              nativeButton={false}
-              render={
-                <Link params={{ userId: user.id }} to="/users/$userId/edit" />
-              }
+              onClick={() => table.options.meta?.onEdit?.(user)}
               size="icon-sm"
+              type="button"
               variant="ghost"
             >
               <Pencil className="size-4" />
@@ -203,6 +228,9 @@ export function UsersDataTable({ currentUserId }: UsersDataTableProps) {
 
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
+  const [editingUser, setEditingUser] = useState<UserRow>();
+  const [editOpen, setEditOpen] = useState(false);
+  const tableContainerRef = useRef<HTMLDivElement>(null);
 
   const users = useListUsers({
     limit: pagination.pageSize,
@@ -220,7 +248,13 @@ export function UsersDataTable({ currentUserId }: UsersDataTableProps) {
     data: users.data?.items ?? EMPTY,
     columns,
     manualPagination: true,
-    meta: { currentUserId },
+    meta: {
+      currentUserId,
+      onEdit: (target) => {
+        setEditingUser(target);
+        setEditOpen(true);
+      },
+    },
     pageCount,
     onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
@@ -239,7 +273,11 @@ export function UsersDataTable({ currentUserId }: UsersDataTableProps) {
   }
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div
+      className="flex w-full flex-col gap-6"
+      ref={tableContainerRef}
+      tabIndex={-1}
+    >
       <div className="flex items-center">
         <Input
           className="max-w-sm"
@@ -327,6 +365,14 @@ export function UsersDataTable({ currentUserId }: UsersDataTableProps) {
           </Button>
         </div>
       </div>
+      {editingUser ? (
+        <UserFormDialog
+          finalFocus={tableContainerRef}
+          onOpenChange={setEditOpen}
+          open={editOpen}
+          user={editingUser}
+        />
+      ) : null}
     </div>
   );
 }

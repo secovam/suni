@@ -3,16 +3,18 @@ import { customerSchema } from "@suni/db/validation/customers";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 
-import { scopedProcedure } from "../../index";
-import { ownCustomersSql } from "../../util/scope";
+import { protectedProcedure } from "../../index";
 
-export const update = scopedProcedure
+export const update = protectedProcedure
+  .meta({ permissions: { customer: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(customerSchema.extend({ id: z.string() }))
   .handler(async ({ input, context, errors }) => {
     const { id, ...fields } = input;
 
-    const { userId } = context;
+    const { id: userId } = context.session.user;
+
+    const canReadAll = context.can({ customer: ["read:all"] });
 
     const [updated] = await context.db
       .update(customer)
@@ -22,7 +24,7 @@ export const update = scopedProcedure
         and(
           eq(customer.id, id),
           isNull(customer.archived),
-          ownCustomersSql(context)
+          canReadAll ? undefined : eq(customer.sellerId, userId)
         )
       )
       .returning({ id: customer.id });

@@ -1,6 +1,5 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { cn } from "@suni/ui/lib/utils";
-import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 interface CustomerDataProps {
@@ -51,15 +50,7 @@ export function CustomerData({ customer }: CustomerDataProps) {
         <Field label="Medio de adquisición">{customer.acquisition}</Field>
 
         {customer.seller ? (
-          <Field label="Vendedor">
-            <Link
-              className="text-primary underline underline-offset-4 hover:decoration-2"
-              params={{ userId: customer.seller.id }}
-              to="/users/$userId/edit"
-            >
-              {customer.seller.name}
-            </Link>
-          </Field>
+          <Field label="Vendedor">{customer.seller.name}</Field>
         ) : null}
       </dl>
     </section>
