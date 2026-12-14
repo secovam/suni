@@ -31,7 +31,7 @@ const ROLE_OPTIONS = [
   {
     value: "admin",
     label: "Administrador",
-    badge: "Compras",
+    badge: null,
     description: "Ingredientes, proveedores y órdenes de compra.",
     icon: BriefcaseBusiness,
   },
@@ -182,15 +182,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
                               {option.label}
                             </span>
                             {option.badge ? (
-                              <Badge
-                                variant={
-                                  option.value === "sysadmin"
-                                    ? "default"
-                                    : "secondary"
-                                }
-                              >
-                                {option.badge}
-                              </Badge>
+                              <Badge>{option.badge}</Badge>
                             ) : null}
                           </div>
                           <p className="text-foreground/75 text-xs leading-relaxed">
