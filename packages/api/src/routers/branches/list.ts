@@ -5,6 +5,7 @@ import { protectedProcedure } from "../../index";
 import { statusWhere } from "../../util/status";
 
 export const list = protectedProcedure
+  .meta({ permissions: { branch: ["read"] } })
   .route({ method: "GET", path: "/" })
   .input(
     z.object({
@@ -12,19 +13,8 @@ export const list = protectedProcedure
       status: z.enum(CUSTOMER_STATUSES).default("active"),
     })
   )
-  .handler(async ({ input, context, errors }) => {
+  .handler(async ({ input, context }) => {
     const { id: userId } = context.session.user;
-
-    const { success: canRead } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { branch: ["read"] },
-      },
-    });
-
-    if (!canRead) {
-      throw errors.FORBIDDEN();
-    }
 
     const { success: canReadAll } = await context.auth.api.userHasPermission({
       body: {

@@ -8,22 +8,12 @@ import { protectedProcedure } from "../../index";
 import { activeBranchIdsSql } from "../../util/status";
 
 export const update = protectedProcedure
+  .meta({ permissions: { contact: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(contactSchema.extend({ id: z.string() }))
   .handler(async ({ input, context, errors }) => {
     const { id, ...fields } = input;
     const { id: userId } = context.session.user;
-
-    const { success: canUpdate } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { contact: ["update"] },
-      },
-    });
-
-    if (!canUpdate) {
-      throw errors.FORBIDDEN();
-    }
 
     const { success: canReadAll } = await context.auth.api.userHasPermission({
       body: {

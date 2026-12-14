@@ -8,21 +8,11 @@ import { and, eq, isNull } from "drizzle-orm";
 import { protectedProcedure } from "../../index";
 
 export const update = protectedProcedure
+  .meta({ permissions: { supplier: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(supplierSchema.extend(supplierIdSchema.shape))
   .handler(async ({ input, context, errors }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { supplier: ["update"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     const { id, ...fields } = input;
 

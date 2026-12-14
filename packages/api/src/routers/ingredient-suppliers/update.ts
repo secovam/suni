@@ -13,21 +13,11 @@ import { protectedProcedure } from "../../index";
 import { activeSupplierIdsSql } from "../../util/status";
 
 export const update = protectedProcedure
+  .meta({ permissions: { ingredient: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(ingredientSupplierUpdateSchema)
-  .handler(async ({ input, context, errors }) => {
+  .handler(({ input, context, errors }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { ingredient: ["update"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     return context.db.transaction(async (tx) => {
       // Keep repricing ordered with purchase creation, editing and sending.

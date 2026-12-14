@@ -9,21 +9,11 @@ import { duplicateIngredientName } from "./errors";
 import { unitLockedSql } from "./unit-lock";
 
 export const update = protectedProcedure
+  .meta({ permissions: { ingredient: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(ingredientUpdateSchema)
   .handler(async ({ input, context, errors }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { ingredient: ["update"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     const { id, ...fields } = input;
 

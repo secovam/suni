@@ -11,21 +11,11 @@ import { protectedProcedure } from "../../index";
 // A repeated pair is a conflict instead of an automatic unarchive: restoring
 // an offer is a deliberate action and must not silently overwrite its price.
 export const create = protectedProcedure
+  .meta({ permissions: { ingredient: ["create"] } })
   .route({ method: "POST", path: "/" })
   .input(ingredientSupplierSchema)
-  .handler(async ({ input, context, errors }) => {
+  .handler(({ input, context, errors }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { ingredient: ["create"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     return context.db.transaction(async (tx) => {
       const { ingredientId, supplierId, expectedUnit, price } = input;

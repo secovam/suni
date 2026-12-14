@@ -4,21 +4,11 @@ import { supplierSchema } from "@suni/db/validation/suppliers";
 import { protectedProcedure } from "../../index";
 
 export const create = protectedProcedure
+  .meta({ permissions: { supplier: ["create"] } })
   .route({ method: "POST", path: "/" })
   .input(supplierSchema)
-  .handler(async ({ input, context, errors }) => {
+  .handler(async ({ input, context }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { supplier: ["create"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     const [created] = await context.db
       .insert(supplier)

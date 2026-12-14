@@ -5,21 +5,11 @@ import { protectedProcedure } from "../../index";
 import { duplicateIngredientName } from "./errors";
 
 export const create = protectedProcedure
+  .meta({ permissions: { ingredient: ["create"] } })
   .route({ method: "POST", path: "/" })
   .input(ingredientSchema)
-  .handler(async ({ input, context, errors }) => {
+  .handler(async ({ input, context }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { ingredient: ["create"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     const [created] = await context.db
       .insert(ingredient)

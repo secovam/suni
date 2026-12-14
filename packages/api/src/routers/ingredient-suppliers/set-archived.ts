@@ -10,21 +10,11 @@ import {
 } from "../../util/status";
 
 export const setArchived = protectedProcedure
+  .meta({ permissions: { ingredient: ["archive"] } })
   .route({ method: "POST", path: "/{id}/archived" })
   .input(ingredientSupplierArchiveSchema)
   .handler(async ({ input, context, errors }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { ingredient: ["archive"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     const [updated] = await context.db
       .update(ingredientSupplier)

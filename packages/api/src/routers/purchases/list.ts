@@ -23,22 +23,10 @@ function createdUntil(date: string) {
 }
 
 export const list = protectedProcedure
+  .meta({ permissions: { purchase: ["read"] } })
   .route({ method: "GET", path: "/" })
   .input(purchaseSearchSchema)
-  .handler(async ({ input, context, errors }) => {
-    const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { purchase: ["read"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
-
+  .handler(async ({ input, context }) => {
     const {
       supplierId,
       ingredientId,

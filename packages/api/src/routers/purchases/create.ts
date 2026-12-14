@@ -6,21 +6,11 @@ import { protectedProcedure } from "../../index";
 import { prepareOrders, saveOrders } from "./write-orders";
 
 export const create = protectedProcedure
+  .meta({ permissions: { purchase: ["create"] } })
   .route({ method: "POST", path: "/" })
   .input(purchaseSaveSchema)
-  .handler(async ({ input: { items, ...fields }, context, errors }) => {
+  .handler(({ input: { items, ...fields }, context }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { purchase: ["create"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     return context.db.transaction(async (tx) => {
       // Validate items before inserting so a failed request does not burn a CG folio.

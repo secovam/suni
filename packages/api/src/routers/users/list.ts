@@ -5,6 +5,7 @@ import { z } from "zod";
 import { protectedProcedure } from "../../index";
 
 export const list = protectedProcedure
+  .meta({ permissions: { user: ["list"] } })
   .route({ method: "GET", path: "/" })
   .input(
     z.object({
@@ -13,20 +14,7 @@ export const list = protectedProcedure
       search: z.string().trim().optional(),
     })
   )
-  .handler(async ({ input, context, errors }) => {
-    const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { user: ["list"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
-
+  .handler(async ({ input, context }) => {
     const where = input.search
       ? or(
           ilike(user.name, `%${input.search}%`),

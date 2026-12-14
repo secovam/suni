@@ -4,22 +4,10 @@ import { protectedProcedure } from "../../index";
 import { orderStatus, orderTotal, summarizePurchase } from "./summary";
 
 export const get = protectedProcedure
+  .meta({ permissions: { purchase: ["read"] } })
   .route({ method: "GET", path: "/{id}" })
   .input(purchaseIdSchema)
   .handler(async ({ input: { id }, context, errors }) => {
-    const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { purchase: ["read"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
-
     const found = await context.db.query.purchase.findFirst({
       where: { id },
       with: {

@@ -3,21 +3,11 @@ import { z } from "zod";
 import { protectedProcedure } from "../../index";
 
 export const get = protectedProcedure
+  .meta({ permissions: { customer: ["read"] } })
   .route({ method: "GET", path: "/{id}" })
   .input(z.object({ id: z.string() }))
   .handler(async ({ input, context, errors }) => {
     const { id: userId } = context.session.user;
-
-    const { success: canRead } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { customer: ["read"] },
-      },
-    });
-
-    if (!canRead) {
-      throw errors.FORBIDDEN();
-    }
 
     const { success: canReadAll } = await context.auth.api.userHasPermission({
       body: {

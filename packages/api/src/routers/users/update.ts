@@ -7,22 +7,10 @@ import { protectedProcedure } from "../../index";
 import { toORPCError } from "./errors";
 
 export const update = protectedProcedure
+  .meta({ permissions: { user: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(userSchema.extend({ id: z.string() }))
-  .handler(async ({ input, context, errors }) => {
-    const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { user: ["update"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
-
+  .handler(async ({ input, context }) => {
     const { id, ...data } = input;
 
     if (id === context.session.user.id && data.role !== "admin") {

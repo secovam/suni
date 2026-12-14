@@ -5,21 +5,11 @@ import { protectedProcedure } from "../../index";
 import { statusWhere } from "../../util/status";
 
 export const create = protectedProcedure
+  .meta({ permissions: { branch: ["create"] } })
   .route({ method: "POST", path: "/" })
   .input(createBranchSchema)
   .handler(async ({ input, context, errors }) => {
     const { id: userId } = context.session.user;
-
-    const { success: canCreate } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { branch: ["create"] },
-      },
-    });
-
-    if (!canCreate) {
-      throw errors.FORBIDDEN();
-    }
 
     const { success: canReadAllCustomers } =
       await context.auth.api.userHasPermission({

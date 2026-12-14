@@ -17,21 +17,11 @@ import { protectedProcedure } from "../../index";
 import { isUniqueViolation } from "../../util/db-errors";
 
 export const update = protectedProcedure
+  .meta({ permissions: { ingredient: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(ingredientPresentationUpdateSchema)
   .handler(async ({ input: { id, ...fields }, context, errors }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { ingredient: ["update"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     try {
       return await context.db.transaction(async (tx) => {

@@ -5,21 +5,11 @@ import { and, eq, isNull, ne } from "drizzle-orm";
 import { protectedProcedure } from "../../index";
 
 export const cancel = protectedProcedure
+  .meta({ permissions: { purchase: ["cancel"] } })
   .route({ method: "POST", path: "/{id}/cancel" })
   .input(purchaseIdSchema)
-  .handler(async ({ input: { id }, context, errors }) => {
+  .handler(({ input: { id }, context, errors }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { purchase: ["cancel"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     return context.db.transaction(async (tx) => {
       const cancelledAt = new Date();

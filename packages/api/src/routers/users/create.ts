@@ -6,22 +6,10 @@ import { protectedProcedure } from "../../index";
 import { toORPCError } from "./errors";
 
 export const create = protectedProcedure
+  .meta({ permissions: { user: ["create"] } })
   .route({ method: "POST", path: "/" })
   .input(userSchema.extend({ role: z.enum(USER_ROLES).default("user") }))
-  .handler(async ({ input, context, errors }) => {
-    const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { user: ["create"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
-
+  .handler(async ({ input, context }) => {
     try {
       const { user } = await context.auth.api.createUser({
         body: { ...input, data: { emailVerified: true } },

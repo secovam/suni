@@ -7,21 +7,11 @@ import { protectedProcedure } from "../../index";
 import { writeOrders } from "./write-orders";
 
 export const update = protectedProcedure
+  .meta({ permissions: { purchase: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(purchaseUpdateSchema)
-  .handler(async ({ input: { id, items, ...fields }, context, errors }) => {
+  .handler(({ input: { id, items, ...fields }, context, errors }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { purchase: ["update"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     return context.db.transaction(async (tx) => {
       const [updated] = await tx

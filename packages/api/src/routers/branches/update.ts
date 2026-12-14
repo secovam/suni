@@ -7,23 +7,13 @@ import { protectedProcedure } from "../../index";
 import { activeCustomerIdsSql } from "../../util/status";
 
 export const update = protectedProcedure
+  .meta({ permissions: { branch: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(branchSchema.extend({ id: z.string() }))
   .handler(async ({ input, context, errors }) => {
     const { id, ...fields } = input;
 
     const { id: userId } = context.session.user;
-
-    const { success: canUpdate } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { branch: ["update"] },
-      },
-    });
-
-    if (!canUpdate) {
-      throw errors.FORBIDDEN();
-    }
 
     const { success: canReadAll } = await context.auth.api.userHasPermission({
       body: {

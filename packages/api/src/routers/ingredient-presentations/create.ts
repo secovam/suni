@@ -8,21 +8,11 @@ import { and, eq, isNull } from "drizzle-orm";
 import { protectedProcedure } from "../../index";
 
 export const create = protectedProcedure
+  .meta({ permissions: { ingredient: ["create"] } })
   .route({ method: "POST", path: "/" })
   .input(ingredientPresentationSchema)
-  .handler(async ({ input, context, errors }) => {
+  .handler(({ input, context, errors }) => {
     const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { ingredient: ["create"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
 
     return context.db.transaction(async (tx) => {
       const [parent] = await tx

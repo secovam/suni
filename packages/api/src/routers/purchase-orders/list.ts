@@ -4,22 +4,10 @@ import { protectedProcedure } from "../../index";
 import { orderStatus, orderTotal } from "../purchases/summary";
 
 export const list = protectedProcedure
+  .meta({ permissions: { purchase: ["read"] } })
   .route({ method: "GET", path: "/" })
   .input(purchaseOrderListSchema)
-  .handler(async ({ input: { supplierId }, context, errors }) => {
-    const { id: userId } = context.session.user;
-
-    const { success } = await context.auth.api.userHasPermission({
-      body: {
-        userId,
-        permissions: { purchase: ["read"] },
-      },
-    });
-
-    if (!success) {
-      throw errors.FORBIDDEN();
-    }
-
+  .handler(async ({ input: { supplierId }, context }) => {
     const orders = await context.db.query.purchaseOrder.findMany({
       where: { supplierId },
       orderBy: { folio: "desc" },
