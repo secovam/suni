@@ -64,18 +64,12 @@ const ROLE_OPTIONS = [
 ] as const;
 
 interface UserFormProps {
-  user?: AppRouterOutputs["users"]["get"];
-  layout?: "dialog" | "page";
+  user?: AppRouterOutputs["users"]["list"]["items"][number];
   onSuccess: () => void;
   onCancel: () => void;
 }
 
-export function UserForm({
-  user,
-  layout = "page",
-  onSuccess,
-  onCancel,
-}: UserFormProps) {
+export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
 
@@ -105,23 +99,15 @@ export function UserForm({
     },
   });
 
-  const isDialog = layout === "dialog";
-
   return (
     <form
-      className={isDialog ? "flex min-h-0 flex-1 flex-col gap-4" : "space-y-6"}
+      className="flex min-h-0 flex-1 flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         form.handleSubmit();
       }}
     >
-      <div
-        className={
-          isDialog
-            ? "min-h-0 flex-1 space-y-5 overflow-y-auto pr-1"
-            : "space-y-6"
-        }
-      >
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
         <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
           <form.AppField name="name">
             {(field) => (

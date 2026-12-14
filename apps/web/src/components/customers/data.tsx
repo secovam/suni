@@ -1,6 +1,5 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { cn } from "@suni/ui/lib/utils";
-import { Link, useRouteContext } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 interface CustomerDataProps {
@@ -25,9 +24,6 @@ function Field({
 }
 
 export function CustomerData({ customer }: CustomerDataProps) {
-  const can = useRouteContext({ from: "/_auth", select: (ctx) => ctx.can });
-  const canEditUsers = can({ user: ["update"] });
-
   return (
     <section
       aria-label="Datos del cliente"
@@ -54,19 +50,7 @@ export function CustomerData({ customer }: CustomerDataProps) {
         <Field label="Medio de adquisición">{customer.acquisition}</Field>
 
         {customer.seller ? (
-          <Field label="Vendedor">
-            {canEditUsers ? (
-              <Link
-                className="text-primary underline underline-offset-4 hover:decoration-2"
-                params={{ userId: customer.seller.id }}
-                to="/users/$userId/edit"
-              >
-                {customer.seller.name}
-              </Link>
-            ) : (
-              customer.seller.name
-            )}
-          </Field>
+          <Field label="Vendedor">{customer.seller.name}</Field>
         ) : null}
       </dl>
     </section>
