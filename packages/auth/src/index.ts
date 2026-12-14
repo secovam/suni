@@ -91,7 +91,12 @@ export function createAuth(
       }),
     },
     plugins: [
-      admin({ ac, roles }),
+      admin({
+        ac,
+        adminRoles: ["sysadmin"],
+        defaultRole: "salesperson",
+        roles,
+      }),
       magicLink({
         disableSignUp: true,
         expiresIn: MAGIC_LINK_EXPIRES_IN_SECONDS,

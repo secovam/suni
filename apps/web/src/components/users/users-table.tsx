@@ -18,7 +18,14 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import type { PaginationState, RowData } from "@tanstack/react-table";
-import { LogIn, Pencil, Shield, User } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  LogIn,
+  Pencil,
+  Shield,
+  User,
+  Users,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { ActionTooltip } from "@/components/users/action-tooltip";
@@ -39,19 +46,39 @@ declare module "@tanstack/react-table" {
 const columnHelper = createColumnHelper<UserRow>();
 
 function RoleBadge({ role }: { role: string | null }) {
-  if (role === "admin") {
-    return (
-      <Badge>
-        <Shield /> Admin
-      </Badge>
-    );
-  }
+  switch (role) {
+    case "sysadmin": {
+      return (
+        <Badge>
+          <Shield /> Administrador del sistema
+        </Badge>
+      );
+    }
 
-  return (
-    <Badge variant="secondary">
-      <User /> Usuario
-    </Badge>
-  );
+    case "admin": {
+      return (
+        <Badge variant="secondary">
+          <BriefcaseBusiness /> Administrador
+        </Badge>
+      );
+    }
+
+    case "sales_manager": {
+      return (
+        <Badge variant="secondary">
+          <Users /> Gerente de ventas
+        </Badge>
+      );
+    }
+
+    default: {
+      return (
+        <Badge variant="outline">
+          <User /> Vendedor
+        </Badge>
+      );
+    }
+  }
 }
 
 function StatusDot() {
@@ -87,8 +114,8 @@ function ImpersonateUserButton({
 
   if (user.id === currentUserId) {
     blockedReason = "No puedes suplantarte a ti mismo";
-  } else if (user.role === "admin") {
-    blockedReason = "No puedes suplantar a un administrador";
+  } else if (user.role === "sysadmin") {
+    blockedReason = "No puedes suplantar a un administrador del sistema";
   }
 
   return (

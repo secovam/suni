@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_auth")({
     const role: Role =
       session.user.role && session.user.role in roles
         ? (session.user.role as Role)
-        : "user";
+        : "salesperson";
 
     return { session, role };
   },

@@ -1,4 +1,6 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
+import { roles } from "@suni/auth/permissions";
+import type { Role } from "@suni/auth/permissions";
 import { userSchema } from "@suni/db/validation/users";
 import { Button } from "@suni/ui/components/button";
 import { revalidateLogic } from "@tanstack/react-form";
@@ -9,8 +11,10 @@ import { useAppForm } from "@/components/form/use-app-form";
 import { useCreateUser, useUpdateUser } from "@/hooks/use-users";
 
 const ROLE_OPTIONS = [
-  { value: "admin", label: "Admin" },
-  { value: "user", label: "Usuario" },
+  { value: "sysadmin", label: "Administrador del sistema" },
+  { value: "admin", label: "Administrador" },
+  { value: "sales_manager", label: "Gerente de ventas" },
+  { value: "salesperson", label: "Vendedor" },
 ] as const;
 
 interface UserFormProps {
@@ -25,10 +29,14 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
 
   const submitting = createUser.isPending || updateUser.isPending;
 
+  // SAFETY: Checked membership in `roles` before narrowing to `Role`.
+  const initialRole: Role =
+    user?.role && user.role in roles ? (user.role as Role) : "salesperson";
+
   const defaultValues: z.input<typeof userSchema> = {
     name: user?.name ?? "",
     email: user?.email ?? "",
-    role: user?.role === "admin" ? "admin" : "user",
+    role: initialRole,
   };
 
   const form = useAppForm({

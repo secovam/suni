@@ -13,9 +13,9 @@ export const update = protectedProcedure
   .handler(async ({ input, context }) => {
     const { id, ...data } = input;
 
-    if (id === context.session.user.id && data.role !== "admin") {
+    if (id === context.session.user.id && data.role !== "sysadmin") {
       throw new ORPCError("FORBIDDEN", {
-        message: "No puedes quitarte el rol de administrador",
+        message: "No puedes quitarte el rol de administrador del sistema",
       });
     }
 

@@ -8,7 +8,7 @@ import { toORPCError } from "./errors";
 export const create = protectedProcedure
   .meta({ permissions: { user: ["create"] } })
   .route({ method: "POST", path: "/" })
-  .input(userSchema.extend({ role: z.enum(USER_ROLES).default("user") }))
+  .input(userSchema.extend({ role: z.enum(USER_ROLES).default("salesperson") }))
   .handler(async ({ input, context }) => {
     try {
       const { user } = await context.auth.api.createUser({

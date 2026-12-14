@@ -17,7 +17,7 @@ export async function createAdminUser(db: Database) {
     .limit(1);
 
   if (existing) {
-    if (existing.role === "admin") {
+    if (existing.role === "sysadmin") {
       console.log("ℹ️  Admin user already exists, skipping");
 
       return;
@@ -25,7 +25,7 @@ export async function createAdminUser(db: Database) {
 
     await db
       .update(user)
-      .set({ role: "admin" })
+      .set({ role: "sysadmin" })
       .where(eq(user.id, existing.id));
 
     console.log(`✅ Existing user promoted to admin (ID: ${existing.id})`);
@@ -42,7 +42,7 @@ export async function createAdminUser(db: Database) {
     emailVerified: true,
     id: userId,
     name: ENV.ADMIN_NAME,
-    role: "admin",
+    role: "sysadmin",
   });
 
   console.log(`✅ Admin user created with ID: ${userId}`);

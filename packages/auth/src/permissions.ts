@@ -14,7 +14,7 @@ export const statement = {
 export const ac = createAccessControl(statement);
 
 export const roles = {
-  admin: ac.newRole({
+  sysadmin: ac.newRole({
     ...adminAc.statements,
     customer: ["read", "read:all", "create", "update", "archive"],
     branch: ["read", "read:all", "create", "update", "archive"],
@@ -23,12 +23,20 @@ export const roles = {
     supplier: ["read", "create", "update", "archive"],
     purchase: ["read", "create", "update", "cancel"],
   }),
-  user: ac.newRole({
+  admin: ac.newRole({
+    ingredient: ["read", "create", "update", "archive"],
+    supplier: ["read", "create", "update", "archive"],
+    purchase: ["read", "create", "update", "cancel"],
+  }),
+  sales_manager: ac.newRole({
+    customer: ["read", "read:all", "create", "update", "archive"],
+    branch: ["read", "read:all", "create", "update", "archive"],
+    contact: ["read", "read:all", "create", "update", "archive"],
+  }),
+  salesperson: ac.newRole({
     customer: ["read", "create", "update", "archive"],
     branch: ["read", "create", "update", "archive"],
     contact: ["read", "create", "update", "archive"],
-    ingredient: ["read"],
-    supplier: ["read"],
   }),
 } as const;
 
