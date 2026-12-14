@@ -76,7 +76,9 @@ export function createAuth(
         ) {
           const errorURL = new URL(
             decodeURIComponent(
-              ctx.query?.errorCallbackURL ?? ctx.query?.callbackURL ?? "/"
+              ctx.query?.["errorCallbackURL"] ??
+                ctx.query?.["callbackURL"] ??
+                "/"
             ),
             ctx.context.baseURL
           );

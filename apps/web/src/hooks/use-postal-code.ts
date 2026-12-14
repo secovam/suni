@@ -88,8 +88,8 @@ export function useAddressLookup(zip: string) {
 
     try {
       found = await queryClient.query(postalCodeQueryOptions(value));
+      // oxlint-disable-next-line suni/no-silent-catch-fallback -- `hint` shows the lookup error under the field
     } catch {
-      // `hint` shows the error under the field.
       return;
     }
 

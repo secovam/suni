@@ -98,6 +98,9 @@ When the user corrects a repeated mistake, fix it and add a row here. If the rul
 | Forms use TanStack Form; the web never imports server packages. | `no-restricted-imports` |
 | Ordinary child edits require an active entity and active parents in the same `UPDATE ... WHERE`. Restore/unarchive may target an archived entity but must still check that its parents are active. | Review only |
 | UI copy and accessibility text (`aria-label`, `sr-only`, `title`) are in Spanish. | Review only |
+| Guardrail configs (`oxlint.config.ts`, `oxlint-type-aware.config.ts`, `knip.json`, `.jscpd.json`, `lefthook.yml`, `packages/config/tsconfig.base.json`) are never edited or loosened without explicit user approval. | Review and CodeRabbit |
+| A `catch` never swallows an error by returning an empty fallback. | `suni/no-silent-catch-fallback` |
+| Files stay under the line ceiling and duplication stays under the budget. | `max-lines` and `pnpm run check:duplication` (CI) |
 
 ## Context files
 
