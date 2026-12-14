@@ -2,9 +2,10 @@
 
 Suni manufactures cleaning and sanitation products for homes and businesses. This repo is Suni's internal operations system: inventory, orders, production, and related operations. It also holds Suni's public website, a static Astro site in `apps/landing`.
 
-- Users are staff from four areas: administration, production (plant), warehouse, and sales.
-- Access will be role-based, so each area sees only its own part of the system. The per-area role system is not built yet. Today Better Auth's admin plugin gives each user the `user` or `admin` role: `protectedProcedure` checks for a session, `scopedProcedure` adds `context.userId` and `context.admin` for handlers that branch on the role, and `adminProcedure` also requires `admin`. Non-admin sellers reach only their own customers and branches and the contacts under them. Until per-area roles exist, ask how a new route or procedure should be scoped instead of adding ad hoc role checks.
-- Built so far: auth, admin user management, and the sales modules for customers, their branches, and their contacts.
+- In these instructions, **the user** is the developer you work with. The people who use the app are **staff**.
+- Staff come from four areas: administration, production (plant), warehouse, and sales.
+- Access will be role-based, so each area sees only its own part of the system. The per-area role system is not built yet. Today Better Auth's admin plugin gives each staff member the `user` or `admin` role: `protectedProcedure` checks for a session, `scopedProcedure` adds `context.userId` and `context.admin` for handlers that branch on the role, and `adminProcedure` also requires `admin`. Non-admin sellers reach only their own customers and branches and the contacts under them. Until per-area roles exist, ask how a new route or procedure should be scoped instead of adding ad hoc role checks.
+- Built so far: auth, admin user management, sales (customers, their branches, and their contacts), and purchasing (suppliers, ingredients with their presentations and suppliers, purchases, and purchase orders).
 
 This is a TypeScript monorepo with a React/Vite web app, a Hono/oRPC server, an Astro landing page, and shared UI, API, auth, and database packages.
 
@@ -16,7 +17,7 @@ This is a TypeScript monorepo with a React/Vite web app, a Hono/oRPC server, an 
 
 ## New features
 
-When asked to build a new feature, you MUST first run a questioning session using the `grill-with-docs` skill before planning or writing code. Do not skip this session for new features. Code reviews and bug fixes do not require it.
+Before planning or writing code for a new feature, run a questioning session with the `grill-with-docs` skill, so that you and the user reason through what will be built and agree on it first. Code reviews and bug fixes don't need one.
 
 ## New domain module
 
@@ -38,8 +39,6 @@ When the user asks for tests (see [Verification by change](docs/agents/testing.m
 Read the guide relevant to the files you change:
 
 - [Code quality and tooling](docs/agents/code-quality.md)
-- [TypeScript and JavaScript](docs/agents/typescript.md)
-- [React and accessibility](docs/agents/react-accessibility.md)
 - [Security and performance](docs/agents/security-performance.md)
 - [Verification by change](docs/agents/testing.md)
 
@@ -47,8 +46,15 @@ Choose context by task:
 
 - Routes and queries: [web app](apps/web/AGENTS.md) and [API package](packages/api/AGENTS.md).
 - Auth, sessions, or environment values: [server](apps/server/AGENTS.md), [auth](packages/auth/AGENTS.md), and [database](packages/db/AGENTS.md).
-- Shared components or styles: [UI package](packages/ui/AGENTS.md) and [React guidance](docs/agents/react-accessibility.md).
+- Shared components or styles: [UI package](packages/ui/AGENTS.md).
 - Public website copy, products, or images: [landing](apps/landing/AGENTS.md).
+
+## Shared dev environment
+
+Every checkout on this machine shares the dev database, the Docker services in `docker-compose.dev.yml`, and the portless name `suni`.
+
+- Stop only processes you started, by the PID you captured. Never kill by name or pattern.
+- Leave the Docker services running (`pnpm run services:down` only on request); other work uses them.
 
 ## Hit every surface
 
@@ -60,7 +66,7 @@ A change is not done until it reaches every surface it touches. Before calling w
 - Hook in `apps/web/src/hooks/`. Every successful mutation refreshes all oRPC queries (see `apps/web/src/utils/orpc.ts`), so hooks never list query keys.
 - Route with loading, empty and error states.
 - Reverse actions: archive needs unarchive, and a way in needs a way out and a way to see it.
-- Nav items and actions hidden from users who cannot use them.
+- Nav items and actions hidden from staff who cannot use them.
 - Migration or `.env.schema` change needed? The user generates migrations, never you.
 - Docs, only if existing guidance became inaccurate. Follow [Documentation](#documentation).
 
@@ -76,7 +82,7 @@ Most code changes need no doc change. Agents can read the code.
 
 ## Rules and what enforces them
 
-When the operator corrects a repeated mistake, fix it and add a row here. If the rule was already here with no enforcer, that is a repeat: enforce it in the same change. Drop a row once its mistake can no longer be written.
+When the user corrects a repeated mistake, fix it and add a row here. If the rule was already here with no enforcer, that is a repeat: enforce it in the same change. Drop a row once its mistake can no longer be written.
 
 | Rule | Enforced by |
 | --- | --- |

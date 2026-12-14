@@ -2,8 +2,6 @@ import { defineConfig } from "@coderabbitai/config";
 
 const SOURCE_FILES = "{apps,packages}/**/*.{ts,tsx}";
 
-const REACT_FILES = "{apps/web,packages/ui}/src/**/*.tsx";
-
 const WEB_FILES = "apps/web/src/**/*.{ts,tsx}";
 
 const WEB_COMPONENTS = "apps/web/src/**/*.tsx";
@@ -19,6 +17,8 @@ const DB_SCHEMA_AND_VALIDATION = "packages/db/src/{schema,validation}/**/*.ts";
 const SERVER_FILES = "apps/server/src/**/*.ts";
 
 const AUTH_FILES = "packages/auth/src/**/*.ts";
+
+const LANDING_FILES = "apps/landing/src/**/*.{astro,ts}";
 
 const DOC_FILES = "{**/AGENTS.md,docs/agents/**/*.md}";
 
@@ -56,7 +56,7 @@ const DOC_RULES = [
   },
   {
     files: "docs/agents/react-accessibility.md",
-    applyTo: REACT_FILES,
+    applyTo: WEB_COMPONENTS,
     instructions:
       "Hold changed code to the rules in docs/agents/react-accessibility.md.",
   },
@@ -88,6 +88,18 @@ const DOC_RULES = [
     applyTo: AUTH_FILES,
     instructions:
       "Hold auth changes to the conventions in packages/auth/AGENTS.md.",
+  },
+  {
+    files: "apps/landing/AGENTS.md",
+    applyTo: LANDING_FILES,
+    instructions:
+      "Hold landing changes to the conventions in apps/landing/AGENTS.md.",
+  },
+  {
+    files: "docs/agents/testing.md",
+    applyTo: SOURCE_FILES,
+    instructions:
+      "Hold changed tests to docs/agents/testing.md. Request tests only as those rules allow; do not ask for unit tests.",
   },
 ] as const;
 
