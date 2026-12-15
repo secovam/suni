@@ -26,11 +26,11 @@ import type { PurchaseView } from "./purchase-status-view";
 type Purchase = AppRouterOutputs["purchases"]["list"][number];
 
 const COLUMNS =
-  "md:grid-cols-[7rem_minmax(0,1fr)_7.5rem_6.5rem_8.5rem_10.5rem]";
+  "@4xl:grid-cols-[7rem_minmax(0,1fr)_7.5rem_6.5rem_8.5rem_10.5rem]";
 
 // The "Todas" tab mixes statuses, so it adds a status column.
 const COLUMNS_WITH_STATUS =
-  "md:grid-cols-[7rem_minmax(0,1fr)_7.5rem_6.5rem_8.5rem_7rem_10.5rem]";
+  "@4xl:grid-cols-[7rem_minmax(0,1fr)_7.5rem_6.5rem_8.5rem_7rem_10.5rem]";
 
 const dateFormat = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "medium",
@@ -57,7 +57,7 @@ function PurchaseRow({
 
   return (
     <li className={cn(ROW_GRID, showStatus ? COLUMNS_WITH_STATUS : COLUMNS)}>
-      <div className="order-1 flex items-center gap-2 md:order-none">
+      <div className="order-1 flex items-center gap-2 @4xl:order-none">
         <Link
           className={ROW_LINK}
           params={{ purchaseId: purchase.id }}
@@ -66,12 +66,12 @@ function PurchaseRow({
           {purchase.folio}
         </Link>
         {showStatus ? (
-          <span className="md:hidden">
+          <span className="@4xl:hidden">
             <PurchaseStatus status={purchase.status} />
           </span>
         ) : null}
       </div>
-      <p className="order-3 col-span-2 flex min-w-0 items-baseline gap-1.5 text-sm md:order-none md:col-span-1">
+      <p className="order-3 col-span-2 flex min-w-0 items-baseline gap-1.5 text-sm @4xl:order-none @4xl:col-span-1">
         <span className="min-w-0 truncate">{first ?? "Sin proveedores"}</span>
         {others.length > 0 ? (
           <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
@@ -90,17 +90,17 @@ function PurchaseRow({
           </span>
         ) : null}
       </p>
-      <p className="text-muted-foreground order-4 text-xs md:order-none md:text-sm">
+      <p className="text-muted-foreground order-4 text-xs @4xl:order-none @4xl:text-sm">
         {date}
-        <span className="md:hidden">
+        <span className="@4xl:hidden">
           {" "}
           · {purchaseItemCount(purchase.itemCount)}
         </span>
       </p>
-      <p className="text-muted-foreground hidden text-sm tabular-nums md:block">
+      <p className="text-muted-foreground hidden text-sm tabular-nums @4xl:block">
         {purchaseItemCount(purchase.itemCount)}
       </p>
-      <p className="order-2 text-right text-sm font-semibold tabular-nums md:order-none">
+      <p className="order-2 text-right text-sm font-semibold tabular-nums @4xl:order-none">
         {purchase.status === "cancelled" || purchase.itemCount === 0 ? (
           <>
             <span aria-hidden className="text-muted-foreground font-normal">
@@ -113,7 +113,7 @@ function PurchaseRow({
         )}
       </p>
       {showStatus ? (
-        <div className="hidden md:block">
+        <div className="hidden @4xl:block">
           <PurchaseStatus status={purchase.status} />
         </div>
       ) : null}

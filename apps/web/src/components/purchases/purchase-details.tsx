@@ -72,9 +72,10 @@ export function OrderLines({
   totalLabel: string;
 }) {
   return (
-    <>
+    // The card's width, not the viewport's, decides whether the fixed columns fit.
+    <div className="@container">
       {/* The inset lines the first column up with the card header's text. */}
-      <div className="hidden px-2 md:block">
+      <div className="hidden px-2 @2xl:block">
         <Table aria-label="Partidas de la orden" className="table-fixed">
           {/* Fixed widths line the columns up across every order on the page. */}
           <colgroup>
@@ -129,7 +130,7 @@ export function OrderLines({
           </TableFooter>
         </Table>
       </div>
-      <ul aria-label="Partidas de la orden" className="divide-y md:hidden">
+      <ul aria-label="Partidas de la orden" className="divide-y @2xl:hidden">
         {items.map((item) => (
           <li
             className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 px-4 py-3 text-sm"
@@ -147,13 +148,13 @@ export function OrderLines({
           </li>
         ))}
       </ul>
-      <p className="bg-muted/50 flex justify-between border-t px-4 py-3 text-sm font-medium md:hidden">
+      <p className="bg-muted/50 flex justify-between border-t px-4 py-3 text-sm font-medium @2xl:hidden">
         {totalLabel}
         <span className="font-semibold tabular-nums">
           {purchaseAmount(total)}
         </span>
       </p>
-    </>
+    </div>
   );
 }
 

@@ -12,7 +12,7 @@ import type { PurchaseView } from "./purchase-status-view";
 
 type Order = AppRouterOutputs["purchaseOrders"]["list"][number];
 
-const COLUMNS = "md:grid-cols-[7rem_9rem_7.5rem_minmax(0,1fr)_8.5rem_8rem]";
+const COLUMNS = "@4xl:grid-cols-[7rem_9rem_7.5rem_minmax(0,1fr)_8.5rem_8rem]";
 
 const dateFormat = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "medium",
@@ -23,29 +23,29 @@ function SupplierOrderRow({ order }: { order: Order }) {
   return (
     <li className={`${ROW_GRID} ${COLUMNS}`}>
       <Link
-        className={`${ROW_LINK} order-1 md:order-none`}
+        className={`${ROW_LINK} order-1 @4xl:order-none`}
         params={{ purchaseId: order.purchaseId, orderId: order.id }}
         to="/purchases/$purchaseId/orders/$orderId"
       >
         {order.folio}
       </Link>
-      <p className="text-muted-foreground order-3 text-xs whitespace-nowrap md:order-none md:text-sm">
+      <p className="text-muted-foreground order-3 text-xs whitespace-nowrap @4xl:order-none @4xl:text-sm">
         Compra {order.purchase.folio}
       </p>
-      <p className="text-muted-foreground order-5 text-xs md:order-none md:text-sm">
+      <p className="text-muted-foreground order-5 text-xs @4xl:order-none @4xl:text-sm">
         {dateFormat.format(order.purchase.createdAt)}
-        <span className="md:hidden">
+        <span className="@4xl:hidden">
           {" "}
           · {purchaseItemCount(order.itemCount)}
         </span>
       </p>
-      <p className="text-muted-foreground hidden text-sm tabular-nums md:block">
+      <p className="text-muted-foreground hidden text-sm tabular-nums @4xl:block">
         {purchaseItemCount(order.itemCount)}
       </p>
-      <p className="order-2 text-right text-sm font-semibold tabular-nums md:order-none">
+      <p className="order-2 text-right text-sm font-semibold tabular-nums @4xl:order-none">
         {purchaseAmount(order.total)}
       </p>
-      <div className="order-4 justify-self-end md:order-none md:justify-self-start">
+      <div className="order-4 justify-self-end @4xl:order-none @4xl:justify-self-start">
         <PurchaseStatus status={order.status} />
       </div>
     </li>

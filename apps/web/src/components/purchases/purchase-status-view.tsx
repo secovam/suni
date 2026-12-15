@@ -63,7 +63,7 @@ function LoadingRows() {
         <div className="flex items-center gap-4 px-4 py-3.5" key={index}>
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-4 flex-1" />
-          <Skeleton className="hidden h-4 w-20 md:block" />
+          <Skeleton className="hidden h-4 w-20 @4xl:block" />
           <Skeleton className="h-4 w-20" />
         </div>
       ))}
@@ -132,7 +132,7 @@ function Rows<T extends { id: string; status: Status }>({
     <div
       aria-busy={query.isPlaceholderData}
       className={cn(
-        "transition-opacity",
+        "overflow-hidden rounded-b-xl transition-opacity",
         query.isPlaceholderData && "opacity-50"
       )}
       // Stale rows stay visible while filters load; block pointer and keyboard on them.
@@ -177,7 +177,7 @@ export function PurchaseStatusView<T extends { id: string; status: Status }>({
           ))}
         </TabsList>
       </div>
-      <TabsContent className="mt-0" value={props.view}>
+      <TabsContent className="@container mt-0" value={props.view}>
         {toolbar}
         <Rows {...props} />
       </TabsContent>

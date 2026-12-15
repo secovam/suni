@@ -30,7 +30,7 @@ function RouteComponent() {
         icon={ClipboardList}
         title="Órdenes de compra"
       />
-      <div className="bg-card min-w-0 overflow-hidden rounded-xl border">
+      <div className="bg-card min-w-0 rounded-xl border">
         <PurchaseList
           filters={filters}
           onViewChange={(view) =>
