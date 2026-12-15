@@ -12,7 +12,7 @@ import type { PurchaseView } from "./purchase-status-view";
 
 type Order = AppRouterOutputs["purchaseOrders"]["list"][number];
 
-const COLUMNS = "md:grid-cols-[7rem_7rem_minmax(0,1fr)_6.5rem_8.5rem_8rem]";
+const COLUMNS = "md:grid-cols-[7rem_9rem_7.5rem_minmax(0,1fr)_8.5rem_8rem]";
 
 const dateFormat = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "medium",
@@ -29,7 +29,7 @@ function SupplierOrderRow({ order }: { order: Order }) {
       >
         {order.folio}
       </Link>
-      <p className="text-muted-foreground order-3 text-xs md:order-none md:text-sm">
+      <p className="text-muted-foreground order-3 text-xs whitespace-nowrap md:order-none md:text-sm">
         Compra {order.purchase.folio}
       </p>
       <p className="text-muted-foreground order-5 text-xs md:order-none md:text-sm">

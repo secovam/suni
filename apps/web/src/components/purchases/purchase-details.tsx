@@ -197,10 +197,13 @@ export function OrderCard({
               <PurchaseStatus status={order.status} />
             ) : null}
           </div>
-          <p className="text-muted-foreground text-xs">
-            {order.folio} · RFC {order.supplierRfc} ·{" "}
-            {purchaseItemCount(order.items.length)}
-            {cancelled ? ` · ${purchaseAmount(order.total)} excluidos` : null}
+          <p className="text-muted-foreground flex flex-wrap gap-x-1 text-xs [&>span]:whitespace-nowrap">
+            <span>{order.folio} ·</span>
+            <span>RFC {order.supplierRfc} ·</span>
+            <span>{purchaseItemCount(order.items.length)}</span>
+            {cancelled ? (
+              <span>· {purchaseAmount(order.total)} excluidos</span>
+            ) : null}
           </p>
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
