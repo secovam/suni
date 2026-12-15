@@ -51,12 +51,14 @@ const STEP_COPY = {
 interface ActionProps {
   purchase: Purchase;
   finalFocus: RefObject<HTMLElement | null>;
+  quiet?: boolean;
 }
 
 function PurchaseStepButton({
   purchase,
   step,
   finalFocus,
+  quiet,
 }: ActionProps & { step: Step }) {
   const setStatus = useSetPurchaseStatus();
   const copy = STEP_COPY[step];
@@ -73,18 +75,20 @@ function PurchaseStepButton({
       finalFocus={finalFocus}
       onConfirm={() => setStatus.mutate({ id: purchase.id, status: step })}
       pending={setStatus.isPending}
+      quiet={quiet}
       title={copy.title}
       trigger={
         <>
           <copy.icon aria-hidden />
           {copy.trigger}
+          <span className="sr-only"> {purchase.folio}</span>
         </>
       }
     />
   );
 }
 
-export function PurchaseActions({ purchase, finalFocus }: ActionProps) {
+export function PurchaseActions({ purchase, finalFocus, quiet }: ActionProps) {
   const action = purchaseAction(purchase.status);
 
   if (action === "edit") {
@@ -98,9 +102,10 @@ export function PurchaseActions({ purchase, finalFocus }: ActionProps) {
           />
         }
         size="sm"
-        variant="outline"
+        variant={quiet ? "outline" : "default"}
       >
         Editar borrador
+        <span className="sr-only"> {purchase.folio}</span>
       </Button>
     );
   }
@@ -109,6 +114,7 @@ export function PurchaseActions({ purchase, finalFocus }: ActionProps) {
     <PurchaseStepButton
       finalFocus={finalFocus}
       purchase={purchase}
+      quiet={quiet}
       step={action}
     />
   ) : null;

@@ -25,7 +25,13 @@ export function formatIngredientPrice({
 }
 
 export function formatIngredientQuantity(quantity: string, unit: Unit) {
-  return `${quantityFormat.format(Number(fromBaseQuantity(quantity, unit)))} ${DISPLAY_UNITS[unit]}`;
+  const value = Number(fromBaseQuantity(quantity, unit));
+
+  // kg and L are symbols; "pieza" is a word and takes a plural.
+  const label =
+    unit === "piece" && value !== 1 ? "piezas" : DISPLAY_UNITS[unit];
+
+  return `${quantityFormat.format(value)} ${label}`;
 }
 
 // Stored prices always carry six decimals, so comparing them as integers is exact.

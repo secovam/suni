@@ -1,14 +1,18 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, Truck } from "lucide-react";
+import { useState } from "react";
 
 import { useListPurchaseOrders } from "@/hooks/use-purchase-orders";
 
 import { purchaseAmount, purchaseItemCount } from "./purchase-display";
+import { ROW_GRID, ROW_LINK, RowHeader } from "./purchase-row";
 import { PurchaseStatus } from "./purchase-status";
-import { PurchaseStatusGroups } from "./purchase-status-groups";
+import { PurchaseStatusView } from "./purchase-status-view";
+import type { PurchaseView } from "./purchase-status-view";
 
 type Order = AppRouterOutputs["purchaseOrders"]["list"][number];
+
+const COLUMNS = "md:grid-cols-[7rem_7rem_minmax(0,1fr)_6.5rem_8.5rem_8rem]";
 
 const dateFormat = new Intl.DateTimeFormat("es-MX", {
   dateStyle: "medium",
@@ -17,47 +21,68 @@ const dateFormat = new Intl.DateTimeFormat("es-MX", {
 
 function SupplierOrderRow({ order }: { order: Order }) {
   return (
-    <li className="bg-card hover:border-primary/30 rounded-lg border transition-colors">
+    <li className={`${ROW_GRID} ${COLUMNS}`}>
       <Link
-        className="flex flex-wrap items-start justify-between gap-3 p-3"
+        className={`${ROW_LINK} order-1 md:order-none`}
         params={{ purchaseId: order.purchaseId, orderId: order.id }}
         to="/purchases/$purchaseId/orders/$orderId"
       >
-        <div className="flex min-w-0 gap-3">
-          <span className="bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-lg">
-            <Truck aria-hidden className="size-4" />
-          </span>
-          <div className="min-w-0 space-y-1">
-            <p className="text-primary text-sm font-semibold">
-              Orden {order.folio}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              Compra {order.purchase.folio}
-            </p>
-            <p className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
-              <CalendarDays aria-hidden className="size-3.5" />
-              {dateFormat.format(order.purchase.createdAt)} ·{" "}
-              {purchaseItemCount(order.itemCount)}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold tabular-nums">
-            {purchaseAmount(order.total)}
-          </span>
-          <PurchaseStatus status={order.status} />
-        </div>
+        {order.folio}
       </Link>
+      <p className="text-muted-foreground order-3 text-xs md:order-none md:text-sm">
+        Compra {order.purchase.folio}
+      </p>
+      <p className="text-muted-foreground order-5 text-xs md:order-none md:text-sm">
+        {dateFormat.format(order.purchase.createdAt)}
+        <span className="md:hidden">
+          {" "}
+          · {purchaseItemCount(order.itemCount)}
+        </span>
+      </p>
+      <p className="text-muted-foreground hidden text-sm tabular-nums md:block">
+        {purchaseItemCount(order.itemCount)}
+      </p>
+      <p className="order-2 text-right text-sm font-semibold tabular-nums md:order-none">
+        {purchaseAmount(order.total)}
+      </p>
+      <div className="order-4 justify-self-end md:order-none md:justify-self-start">
+        <PurchaseStatus status={order.status} />
+      </div>
     </li>
   );
 }
 
 export function SupplierOrderList({ supplierId }: { supplierId: string }) {
+  const [view, setView] = useState<PurchaseView>("all");
+
   return (
-    <PurchaseStatusGroups
-      emptyText="Este proveedor no tiene órdenes de compra."
-      query={useListPurchaseOrders({ supplierId })}
-      renderEntry={(order) => <SupplierOrderRow key={order.id} order={order} />}
-    />
+    <div className="bg-card overflow-hidden rounded-xl border">
+      <PurchaseStatusView
+        empty={{
+          title: "Sin órdenes de compra",
+          description:
+            "Las órdenes que se generen para este proveedor aparecerán aquí.",
+        }}
+        header={
+          <RowHeader
+            className={COLUMNS}
+            columns={[
+              { label: "Orden" },
+              { label: "Compra" },
+              { label: "Fecha" },
+              { label: "Partidas" },
+              { label: "Total", end: true },
+              { label: "Estado" },
+            ]}
+          />
+        }
+        onViewChange={setView}
+        query={useListPurchaseOrders({ supplierId })}
+        renderEntry={(order) => (
+          <SupplierOrderRow key={order.id} order={order} />
+        )}
+        view={view}
+      />
+    </div>
   );
 }

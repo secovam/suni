@@ -8,6 +8,7 @@ import {
   linesCents,
   toBaseQuantity,
 } from "@suni/db/validation/units";
+import type { PricedLine } from "@suni/db/validation/units";
 
 import { formatMxn } from "@/utils/format-money";
 
@@ -50,7 +51,21 @@ export function estimatePurchaseTotal(
   );
 }
 
+const dateTimeFormat = new Intl.DateTimeFormat("es-MX", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "America/Mexico_City",
+});
+
+export function formatDateTime(date: Date) {
+  return dateTimeFormat.format(date);
+}
+
 export function purchaseItemCount(count: number) {
+  if (count === 0) {
+    return "Sin partidas";
+  }
+
   return count === 1 ? "1 partida" : `${count} partidas`;
 }
 
@@ -61,12 +76,17 @@ export type BadgeStatus = Status | "partial";
 export const PURCHASE_STATUS_COLOR = {
   draft: "bg-muted text-muted-foreground",
   generated: "bg-primary/10 text-primary",
-  sent: "bg-accent text-accent-foreground",
+  sent: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300",
   confirmed:
     "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
   cancelled: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
   partial: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300",
 } satisfies Record<BadgeStatus, string>;
+
+/** "Pendiente" while the line has no price. */
+export function lineAmount(item: PricedLine) {
+  return purchaseAmount(formatCents(linesCents([item])));
+}
 
 /** The one thing staff can do next: edit a draft, or move it a step forward. */
 export function purchaseAction(status: Status) {
