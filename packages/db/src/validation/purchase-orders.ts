@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { PURCHASE_STATUSES } from "../schema/purchase-enums";
 import type { PurchaseStatus } from "../schema/purchase-enums";
 import { ID_LENGTH } from "./ids";
 import { ingredientPresentationArchiveSchema } from "./ingredient-presentations";
@@ -118,6 +119,12 @@ export const purchaseSearchSchema = z.object({
   dateFrom: z.iso.date().optional(),
   dateTo: z.iso.date().optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),
+});
+
+// The list page's URL: the API filters plus the status tab. The tab filters on
+// the client until `purchases.list` paginates and takes a status itself.
+export const purchaseViewSchema = purchaseSearchSchema.extend({
+  status: z.enum(PURCHASE_STATUSES).optional(),
 });
 
 export const purchaseOrderListSchema = z.object({

@@ -19,6 +19,8 @@ interface ConfirmActionButtonProps {
   description: ReactNode;
   confirmLabel: string;
   destructive?: boolean;
+  /** Outline trigger for rows where the action repeats on every entry. */
+  quiet?: boolean;
   pending: boolean;
   onConfirm: () => void;
   /** The trigger disappears once the status changes, so focus needs a place to land. */
@@ -31,6 +33,7 @@ export function ConfirmActionButton({
   description,
   confirmLabel,
   destructive = false,
+  quiet = false,
   pending,
   onConfirm,
   finalFocus,
@@ -55,7 +58,7 @@ export function ConfirmActionButton({
             disabled={pending}
             size="sm"
             type="button"
-            variant={destructive ? "outline" : "default"}
+            variant={destructive || quiet ? "outline" : "default"}
           />
         }
       >
