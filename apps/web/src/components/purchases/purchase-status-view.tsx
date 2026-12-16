@@ -10,16 +10,12 @@ import {
   EmptyTitle,
 } from "@suni/ui/components/empty";
 import { Skeleton } from "@suni/ui/components/skeleton";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@suni/ui/components/tabs";
 import { cn } from "@suni/ui/lib/utils";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { ClipboardList } from "lucide-react";
 import type { ReactNode } from "react";
+
+import { CountedTabs } from "@/components/shared/status-tabs";
 
 type Status = AppRouterOutputs["purchases"]["get"]["status"];
 
@@ -34,7 +30,10 @@ const VIEW_LABELS = {
   cancelled: "Canceladas",
 } satisfies Record<PurchaseView, string>;
 
-const VIEWS = ["all", ...PURCHASE_STATUSES] as const;
+const VIEW_OPTIONS = (["all", ...PURCHASE_STATUSES] as const).map((view) => ({
+  value: view,
+  label: VIEW_LABELS[view],
+}));
 
 interface EmptyCopy {
   title: string;
@@ -144,6 +143,23 @@ function Rows<T extends { id: string; status: Status }>({
   );
 }
 
+function countViews(entries: { status: Status }[]) {
+  const counts: Record<PurchaseView, number> = {
+    all: entries.length,
+    draft: 0,
+    generated: 0,
+    sent: 0,
+    confirmed: 0,
+    cancelled: 0,
+  };
+
+  for (const entry of entries) {
+    counts[entry.status] += 1;
+  }
+
+  return counts;
+}
+
 /** Status is the list's view: one tab per status, each a flat list by date. */
 export function PurchaseStatusView<T extends { id: string; status: Status }>({
   onViewChange,
@@ -153,34 +169,15 @@ export function PurchaseStatusView<T extends { id: string; status: Status }>({
   const { data } = props.query;
 
   return (
-    <Tabs
-      onValueChange={(next: PurchaseView) => onViewChange(next)}
+    <CountedTabs
+      counts={data ? countViews(data) : undefined}
+      onValueChange={onViewChange}
+      options={VIEW_OPTIONS}
+      inCard
       value={props.view}
     >
-      {/* The fade hints that more tabs scroll in on phones. */}
-      <div className="after:from-card relative after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-10 after:bg-linear-to-l after:to-transparent md:after:hidden">
-        <TabsList
-          aria-label="Estado"
-          className="[scrollbar-width:none] overflow-x-auto"
-        >
-          {VIEWS.map((view) => (
-            <TabsTrigger key={view} value={view}>
-              {VIEW_LABELS[view]}
-              {data ? (
-                <span className="text-muted-foreground text-xs tabular-nums">
-                  {view === "all"
-                    ? data.length
-                    : data.filter((entry) => entry.status === view).length}
-                </span>
-              ) : null}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
-      <TabsContent className="@container mt-0" value={props.view}>
-        {toolbar}
-        <Rows {...props} />
-      </TabsContent>
-    </Tabs>
+      {toolbar}
+      <Rows {...props} />
+    </CountedTabs>
   );
 }

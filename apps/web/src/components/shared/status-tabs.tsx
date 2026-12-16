@@ -5,6 +5,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@suni/ui/components/tabs";
+import { cn } from "@suni/ui/lib/utils";
 import type { ReactNode } from "react";
 
 import type { StatusFilter } from "./filters";
@@ -23,6 +24,67 @@ interface StatusControlProps {
   gender?: keyof typeof LABELS;
 }
 
+interface CountedTabsProps<S extends string> {
+  value: S;
+  onValueChange: (value: S) => void;
+  options: readonly { value: S; label: string }[];
+  /** Omitted while loading, so no tab shows a false zero. */
+  counts?: Record<S, number>;
+  /**
+   * Tabs sit at the top of a card: they scroll with a faded edge on phones and
+   * the panel starts flush, as a container for its rows' layout.
+   */
+  inCard?: boolean;
+  children: ReactNode;
+}
+
+/** The view of a list as tabs with counts; StatusTabs is its archive-status case. */
+export function CountedTabs<S extends string>({
+  value,
+  onValueChange,
+  options,
+  counts,
+  inCard = false,
+  children,
+}: CountedTabsProps<S>) {
+  return (
+    <Tabs onValueChange={(next: S) => onValueChange(next)} value={value}>
+      <div
+        className={cn(
+          inCard &&
+            "after:from-card relative after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-10 after:bg-linear-to-l after:to-transparent md:after:hidden"
+        )}
+      >
+        <TabsList
+          aria-label="Estado"
+          className={cn(inCard && "[scrollbar-width:none] overflow-x-auto")}
+        >
+          {options.map((option) => (
+            <TabsTrigger key={option.value} value={option.value}>
+              {option.label}
+              {counts ? (
+                <span className="text-muted-foreground text-xs tabular-nums">
+                  {counts[option.value]}
+                </span>
+              ) : null}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+      <TabsContent
+        className={cn(inCard ? "@container mt-0" : "mt-4")}
+        value={value}
+      >
+        {inCard ? (
+          children
+        ) : (
+          <div className="flex flex-col gap-4">{children}</div>
+        )}
+      </TabsContent>
+    </Tabs>
+  );
+}
+
 /** The status is the list's view, so it is a tab with its count, not one more filter. */
 export function StatusTabs({
   value,
@@ -32,26 +94,17 @@ export function StatusTabs({
   children,
 }: StatusControlProps & { children: ReactNode }) {
   return (
-    <Tabs
-      onValueChange={(next: StatusFilter) => onValueChange(next)}
+    <CountedTabs
+      counts={counts}
+      onValueChange={onValueChange}
+      options={CUSTOMER_STATUSES.map((status) => ({
+        value: status,
+        label: LABELS[gender][status],
+      }))}
       value={value}
     >
-      <TabsList aria-label="Estado">
-        {CUSTOMER_STATUSES.map((status) => (
-          <TabsTrigger key={status} value={status}>
-            {LABELS[gender][status]}
-            {counts ? (
-              <span className="text-muted-foreground text-xs tabular-nums">
-                {counts[status]}
-              </span>
-            ) : null}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      <TabsContent className="mt-4" value={value}>
-        <div className="flex flex-col gap-4">{children}</div>
-      </TabsContent>
-    </Tabs>
+      {children}
+    </CountedTabs>
   );
 }
 
