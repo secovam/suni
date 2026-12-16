@@ -109,6 +109,8 @@ function Rows<T extends { id: string; status: Status }>({
     );
   }
 
+  // Filtered here on purpose: the tab counts need every status, and the list
+  // procedures don't paginate yet. Move to a server `status` input with pagination.
   const entries =
     view === "all"
       ? query.data
