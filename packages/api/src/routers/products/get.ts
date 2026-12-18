@@ -1,8 +1,9 @@
 import { productIdSchema } from "@suni/db/validation/products";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 
-export const get = adminProcedure
+export const get = protectedProcedure
+  .meta({ permissions: { product: ["read"] } })
   .route({ method: "GET", path: "/{id}" })
   .input(productIdSchema)
   .handler(async ({ input, context, errors }) => {

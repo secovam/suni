@@ -1,10 +1,6 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_auth/products")({
-  beforeLoad: ({ context }) => {
-    if (context.session.user.role !== "admin") {
-      throw redirect({ to: "/dashboard" });
-    }
-  },
+  staticData: { permissions: { product: ["read"] } },
   component: Outlet,
 });

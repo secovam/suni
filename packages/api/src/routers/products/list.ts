@@ -1,9 +1,10 @@
 import { productListSchema } from "@suni/db/validation/products";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 import { statusWhere } from "../../util/status";
 
-export const list = adminProcedure
+export const list = protectedProcedure
+  .meta({ permissions: { product: ["read"] } })
   .route({ method: "GET", path: "/" })
   .input(productListSchema)
   .handler(({ input, context }) =>

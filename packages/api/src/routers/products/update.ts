@@ -2,18 +2,19 @@ import { product } from "@suni/db/schema/products";
 import { productUpdateSchema } from "@suni/db/validation/products";
 import { and, eq, isNull } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 import { isUniqueViolation } from "../../util/db-errors";
 import { duplicateProductName } from "./errors";
 
-export const update = adminProcedure
+export const update = protectedProcedure
+  .meta({ permissions: { product: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(productUpdateSchema)
   .handler(async ({ input: { id, name }, context, errors }) => {
     try {
       const [updated] = await context.db
         .update(product)
-        .set({ name, modifiedBy: context.userId })
+        .set({ name, modifiedBy: context.session.user.id })
         .where(and(eq(product.id, id), isNull(product.archived)))
         .returning({ id: product.id });
 

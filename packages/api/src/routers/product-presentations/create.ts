@@ -4,9 +4,10 @@ import { product } from "@suni/db/schema/products";
 import { productPresentationSchema } from "@suni/db/validation/product-presentations";
 import { and, eq, isNull } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 
-export const create = adminProcedure
+export const create = protectedProcedure
+  .meta({ permissions: { product: ["create"] } })
   .route({ method: "POST", path: "/" })
   .input(productPresentationSchema)
   .handler(({ input, context, errors }) =>
@@ -25,7 +26,7 @@ export const create = adminProcedure
 
       const [created] = await tx
         .insert(productPresentation)
-        .values({ ...input, modifiedBy: context.userId })
+        .values({ ...input, modifiedBy: context.session.user.id })
         .onConflictDoNothing()
         .returning({ id: productPresentation.id });
 

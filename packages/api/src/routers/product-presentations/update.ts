@@ -3,18 +3,19 @@ import { productPresentation } from "@suni/db/schema/product-presentations";
 import { productPresentationUpdateSchema } from "@suni/db/validation/product-presentations";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 import { isUniqueViolation } from "../../util/db-errors";
 import { activeParentIds } from "./active-parent";
 
-export const update = adminProcedure
+export const update = protectedProcedure
+  .meta({ permissions: { product: ["update"] } })
   .route({ method: "PATCH", path: "/{id}" })
   .input(productPresentationUpdateSchema)
   .handler(async ({ input: { id, ...fields }, context, errors }) => {
     try {
       const [updated] = await context.db
         .update(productPresentation)
-        .set({ ...fields, modifiedBy: context.userId })
+        .set({ ...fields, modifiedBy: context.session.user.id })
         .where(
           and(
             eq(productPresentation.id, id),

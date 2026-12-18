@@ -2,10 +2,11 @@ import { product } from "@suni/db/schema/products";
 import { productArchiveSchema } from "@suni/db/validation/products";
 import { eq } from "drizzle-orm";
 
-import { adminProcedure } from "../../index";
+import { protectedProcedure } from "../../index";
 import { archivedValue } from "../../util/status";
 
-export const setArchived = adminProcedure
+export const setArchived = protectedProcedure
+  .meta({ permissions: { product: ["archive"] } })
   .route({ method: "POST", path: "/{id}/archived" })
   .input(productArchiveSchema)
   .handler(async ({ input, context, errors }) => {
@@ -13,7 +14,7 @@ export const setArchived = adminProcedure
       .update(product)
       .set({
         archived: archivedValue(product.archived, input.archived),
-        modifiedBy: context.userId,
+        modifiedBy: context.session.user.id,
       })
       .where(eq(product.id, input.id))
       .returning({ id: product.id });

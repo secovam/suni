@@ -7,6 +7,7 @@ export const statement = {
   branch: ["read", "read:all", "create", "update", "archive"],
   contact: ["read", "read:all", "create", "update", "archive"],
   ingredient: ["read", "create", "update", "archive"],
+  product: ["read", "create", "update", "archive"],
   supplier: ["read", "create", "update", "archive"],
   purchase: ["read", "create", "update", "cancel"],
 } as const;
@@ -20,11 +21,13 @@ export const roles = {
     branch: ["read", "read:all", "create", "update", "archive"],
     contact: ["read", "read:all", "create", "update", "archive"],
     ingredient: ["read", "create", "update", "archive"],
+    product: ["read", "create", "update", "archive"],
     supplier: ["read", "create", "update", "archive"],
     purchase: ["read", "create", "update", "cancel"],
   }),
   admin: ac.newRole({
     ingredient: ["read", "create", "update", "archive"],
+    product: ["read", "create", "update", "archive"],
     supplier: ["read", "create", "update", "archive"],
     purchase: ["read", "create", "update", "cancel"],
   }),
