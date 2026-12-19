@@ -1,14 +1,5 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { Badge } from "@suni/ui/components/badge";
-import { Button } from "@suni/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@suni/ui/components/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -19,13 +10,13 @@ import {
 } from "@suni/ui/components/table";
 import { cn } from "@suni/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
-import { Package, MoreVertical, Pencil } from "lucide-react";
+import { Package } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
-import { ArchiveMenuItem } from "@/components/shared/archive-menu-item";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { EntityStatus } from "@/components/shared/entity-grid";
+import { RowActionsMenu } from "@/components/shared/row-actions-menu";
 import { useSetProductArchived } from "@/hooks/use-products";
 
 import { ProductFormDialog } from "./product-form-dialog";
@@ -42,44 +33,6 @@ interface ProductTableProps extends Pick<
   "copy" | "hasFilters" | "query"
 > {
   products: Product[];
-}
-
-function RowActions({
-  product,
-  onEdit,
-  onChangeStatus,
-}: {
-  product: Product;
-  onEdit: () => void;
-  onChangeStatus: () => void;
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button className="relative z-10" size="icon-sm" variant="ghost" />
-        }
-      >
-        <span className="sr-only">Acciones de {product.name}</span>
-        <MoreVertical aria-hidden className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-          {product.archived ? null : (
-            <DropdownMenuItem onClick={onEdit}>
-              <Pencil aria-hidden className="mr-2 size-4" />
-              Editar
-            </DropdownMenuItem>
-          )}
-          <ArchiveMenuItem
-            isOwnArchived={!!product.archived}
-            onClick={onChangeStatus}
-          />
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
 }
 
 export function ProductTable({ products, ...status }: ProductTableProps) {
@@ -152,8 +105,9 @@ export function ProductTable({ products, ...status }: ProductTableProps) {
                   </div>
                 </TableCell>
                 <TableCell className="text-right">
-                  <RowActions
-                    product={product}
+                  <RowActionsMenu
+                    archived={!!product.archived}
+                    name={product.name}
                     onChangeStatus={() => show("status", product)}
                     onEdit={() => show("edit", product)}
                   />

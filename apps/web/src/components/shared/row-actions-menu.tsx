@@ -18,6 +18,7 @@ interface RowActionsMenuProps {
   onChangeStatus: () => void;
 }
 
+// `relative z-10` keeps the trigger above the full-row link in entity tables.
 export function RowActionsMenu({
   name,
   archived,
@@ -26,7 +27,11 @@ export function RowActionsMenu({
 }: RowActionsMenuProps) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" />}>
+      <DropdownMenuTrigger
+        render={
+          <Button className="relative z-10" size="icon-sm" variant="ghost" />
+        }
+      >
         <span className="sr-only">Acciones de {name}</span>
         <MoreVertical aria-hidden className="size-4" />
       </DropdownMenuTrigger>
