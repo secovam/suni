@@ -1,9 +1,8 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { productSchema } from "@suni/db/validation/products";
-import { Button } from "@suni/ui/components/button";
-import { DialogFooter } from "@suni/ui/components/dialog";
 import { revalidateLogic } from "@tanstack/react-form";
 
+import { DialogForm } from "@/components/form/dialog-form";
 import { useAppForm } from "@/components/form/use-app-form";
 import { useCreateProduct, useUpdateProduct } from "@/hooks/use-products";
 
@@ -41,12 +40,10 @@ export function ProductForm({
   });
 
   return (
-    <form
-      className="grid gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        form.handleSubmit();
-      }}
+    <DialogForm
+      onCancel={onCancel}
+      onSubmit={() => form.handleSubmit()}
+      saving={saving}
     >
       <form.AppField name="name">
         {(field) => (
@@ -57,14 +54,6 @@ export function ProductForm({
           />
         )}
       </form.AppField>
-      <DialogFooter>
-        <Button onClick={onCancel} type="button" variant="outline">
-          Cancelar
-        </Button>
-        <Button disabled={saving} type="submit">
-          {saving ? "Guardando…" : "Guardar"}
-        </Button>
-      </DialogFooter>
-    </form>
+    </DialogForm>
   );
 }

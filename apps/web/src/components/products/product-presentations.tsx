@@ -10,14 +10,6 @@ import {
   DialogTitle,
 } from "@suni/ui/components/dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@suni/ui/components/dropdown-menu";
-import {
   Table,
   TableBody,
   TableCell,
@@ -25,13 +17,12 @@ import {
   TableHeader,
   TableRow,
 } from "@suni/ui/components/table";
-import { MoreVertical, Pencil } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { ArchiveMenuItem } from "@/components/shared/archive-menu-item";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { byStatus } from "@/components/shared/filters";
 import type { StatusFilter } from "@/components/shared/filters";
+import { RowActionsMenu } from "@/components/shared/row-actions-menu";
 import { StatusSegmented } from "@/components/shared/status-tabs";
 import { useSetProductPresentationArchived } from "@/hooks/use-product-presentations";
 import { formatMxn } from "@/utils/format-money";
@@ -138,37 +129,14 @@ export function ProductPresentations({ product }: { product: Product }) {
                 </TableCell>
                 <TableCell>{formatMxn(presentation.price)}</TableCell>
                 <TableCell className="text-right">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={<Button size="icon-sm" variant="ghost" />}
-                    >
-                      <span className="sr-only">
-                        Acciones de {presentation.name}
-                      </span>
-                      <MoreVertical aria-hidden className="size-4" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuGroup>
-                        <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                        {presentation.archived ? null : (
-                          <DropdownMenuItem
-                            onClick={() =>
-                              setAction({ kind: "edit", presentation })
-                            }
-                          >
-                            <Pencil aria-hidden className="mr-2 size-4" />
-                            Editar
-                          </DropdownMenuItem>
-                        )}
-                        <ArchiveMenuItem
-                          isOwnArchived={!!presentation.archived}
-                          onClick={() =>
-                            setAction({ kind: "status", presentation })
-                          }
-                        />
-                      </DropdownMenuGroup>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <RowActionsMenu
+                    archived={!!presentation.archived}
+                    name={presentation.name}
+                    onChangeStatus={() =>
+                      setAction({ kind: "status", presentation })
+                    }
+                    onEdit={() => setAction({ kind: "edit", presentation })}
+                  />
                 </TableCell>
               </TableRow>
             ))}

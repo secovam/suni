@@ -4,10 +4,13 @@ import {
   PRODUCT_UNIT_LABELS,
 } from "@suni/db/schema/product-enums";
 import { productPresentationSchema } from "@suni/db/validation/product-presentations";
-import { Button } from "@suni/ui/components/button";
-import { DialogFooter } from "@suni/ui/components/dialog";
 import { revalidateLogic } from "@tanstack/react-form";
 
+import { DialogForm } from "@/components/form/dialog-form";
+import {
+  PRESENTATION_FIELDS,
+  PresentationFields,
+} from "@/components/form/presentation-fields";
 import { useAppForm } from "@/components/form/use-app-form";
 import {
   useCreateProductPresentation,
@@ -71,42 +74,17 @@ export function ProductPresentationForm({
   });
 
   return (
-    <form
-      className="grid gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        form.handleSubmit();
-      }}
+    <DialogForm
+      onCancel={onClose}
+      onSubmit={() => form.handleSubmit()}
+      saving={saving}
     >
-      <form.AppField name="name">
-        {(field) => (
-          <field.TextField
-            label="Nombre de la presentación"
-            disabled={saving}
-            required
-          />
-        )}
-      </form.AppField>
-      <form.AppField name="content">
-        {(field) => (
-          <field.TextField
-            label="Contenido"
-            inputMode="decimal"
-            disabled={saving}
-            required
-          />
-        )}
-      </form.AppField>
-      <form.AppField name="price">
-        {(field) => (
-          <field.TextField
-            label="Precio por envase (MXN)"
-            inputMode="decimal"
-            disabled={saving}
-            required
-          />
-        )}
-      </form.AppField>
+      <PresentationFields
+        contentLabel="Contenido"
+        disabled={saving}
+        fields={PRESENTATION_FIELDS}
+        form={form}
+      />
       <form.AppField name="unit">
         {(field) => (
           <field.SelectField
@@ -126,14 +104,6 @@ export function ProductPresentationForm({
           />
         )}
       </form.AppField>
-      <DialogFooter>
-        <Button onClick={onClose} type="button" variant="outline">
-          Cancelar
-        </Button>
-        <Button disabled={saving} type="submit">
-          {saving ? "Guardando…" : "Guardar"}
-        </Button>
-      </DialogFooter>
-    </form>
+    </DialogForm>
   );
 }
