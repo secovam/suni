@@ -2,7 +2,6 @@ import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 import { fromBaseQuantity } from "@suni/db/validation/units";
 import { Badge } from "@suni/ui/components/badge";
-import { Button } from "@suni/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -23,8 +22,8 @@ import { useRef, useState } from "react";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { byStatus } from "@/components/shared/filters";
 import type { StatusFilter } from "@/components/shared/filters";
+import { PresentationsHeader } from "@/components/shared/presentations-header";
 import { RowActionsMenu } from "@/components/shared/row-actions-menu";
-import { StatusSegmented } from "@/components/shared/status-tabs";
 import { useSetIngredientPresentationArchived } from "@/hooks/use-ingredient-presentations";
 import { formatMxn } from "@/utils/format-money";
 
@@ -69,33 +68,15 @@ export function IngredientPresentations({
       aria-labelledby="ingredient-presentations"
       className="bg-card min-w-0 rounded-xl border p-4"
     >
-      <div
-        className="mb-4 flex flex-wrap items-center justify-between gap-3"
-        ref={focus}
-        tabIndex={-1}
-      >
-        <h2 id="ingredient-presentations" className="font-semibold">
-          Presentaciones
-        </h2>
-        {canManage ? (
-          <Button
-            onClick={() => show({ kind: "create" })}
-            size="sm"
-            type="button"
-          >
-            Agregar presentación
-          </Button>
-        ) : null}
-      </div>
-      {ingredient.presentations.length > 0 ? (
-        <div className="mb-4">
-          <StatusSegmented
-            gender="feminine"
-            onValueChange={setStatus}
-            value={status}
-          />
-        </div>
-      ) : null}
+      <PresentationsHeader
+        canManage={canManage}
+        focusRef={focus}
+        hasPresentations={ingredient.presentations.length > 0}
+        headingId="ingredient-presentations"
+        onCreate={() => show({ kind: "create" })}
+        onStatusChange={setStatus}
+        status={status}
+      />
       {presentations.length === 0 ? (
         <p className="text-muted-foreground text-sm">
           {ingredient.presentations.length === 0

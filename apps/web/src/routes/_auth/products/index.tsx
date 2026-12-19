@@ -39,6 +39,8 @@ export const Route = createFileRoute("/_auth/products/")({
 function RouteComponent() {
   const { name, status } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const can = Route.useRouteContext({ select: (ctx) => ctx.can });
+  const canCreate = can({ product: ["create"] });
   const query = useListProducts({ status });
   const products = matchingName(query.data ?? [], name);
   const [creating, setCreating] = useState(false);
@@ -47,10 +49,12 @@ function RouteComponent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         actions={
-          <Button onClick={() => setCreating(true)}>
-            <Plus aria-hidden />
-            Nuevo producto
-          </Button>
+          canCreate ? (
+            <Button onClick={() => setCreating(true)}>
+              <Plus aria-hidden />
+              Nuevo producto
+            </Button>
+          ) : undefined
         }
         description="Consulta y administra productos y sus presentaciones."
         icon={Package}
@@ -73,16 +77,18 @@ function RouteComponent() {
           query={query}
         />
       </StatusTabs>
-      <ProductFormDialog
-        onOpenChange={setCreating}
-        onSuccess={(productId) =>
-          navigate({
-            to: "/products/$productId",
-            params: { productId },
-          })
-        }
-        open={creating}
-      />
+      {canCreate ? (
+        <ProductFormDialog
+          onOpenChange={setCreating}
+          onSuccess={(productId) =>
+            navigate({
+              to: "/products/$productId",
+              params: { productId },
+            })
+          }
+          open={creating}
+        />
+      ) : null}
     </div>
   );
 }

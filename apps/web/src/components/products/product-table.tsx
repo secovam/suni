@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@suni/ui/components/table";
 import { cn } from "@suni/ui/lib/utils";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouteContext } from "@tanstack/react-router";
 import { Package } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ComponentProps } from "react";
@@ -40,6 +40,8 @@ export function ProductTable({ products, ...status }: ProductTableProps) {
   const [open, setOpen] = useState(false);
   const focus = useRef<HTMLDivElement>(null);
   const archive = useSetProductArchived();
+  const can = useRouteContext({ from: "/_auth", select: (ctx) => ctx.can });
+  const canManage = can({ product: ["update", "archive"] });
   const { query } = status;
 
   function show(kind: Action["kind"], product: Product) {
@@ -47,76 +49,78 @@ export function ProductTable({ products, ...status }: ProductTableProps) {
     setOpen(true);
   }
 
-  if (query.isPending || query.isError || products.length === 0) {
-    return (
-      <EntityStatus
-        {...status}
-        icon={Package}
-        isEmpty={products.length === 0}
-      />
-    );
-  }
-
   return (
     <div className="min-w-0" ref={focus} tabIndex={-1}>
-      <div
-        aria-busy={query.isPlaceholderData}
-        className={cn(
-          "bg-card overflow-hidden rounded-xl border transition-opacity",
-          query.isPlaceholderData && "opacity-50"
-        )}
-        // Stale rows stay visible while the new filter loads; block pointer and keyboard on them.
-        inert={query.isPlaceholderData}
-      >
-        <Table aria-label="Productos">
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">
-                <span className="ml-2">Productos</span>
-              </TableHead>
-              <TableHead className="w-12" scope="col">
-                <span className="sr-only">Acciones</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {products.map((product) => (
-              // The name link stretches over the row; the menu sits above it.
-              <TableRow className="relative" key={product.id}>
-                <TableCell>
-                  <div className="ml-2 flex items-center gap-3">
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <Link
-                          className={cn(
-                            "font-medium wrap-break-word whitespace-normal after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:outline-none",
-                            product.archived && "text-muted-foreground"
-                          )}
-                          params={{ productId: product.id }}
-                          to="/products/$productId"
-                        >
-                          {product.name}
-                        </Link>
-                        {product.archived ? (
-                          <Badge variant="secondary">Archivado</Badge>
-                        ) : null}
+      {query.isPending || query.isError || products.length === 0 ? (
+        <EntityStatus
+          {...status}
+          icon={Package}
+          isEmpty={products.length === 0}
+        />
+      ) : (
+        <div
+          aria-busy={query.isPlaceholderData}
+          className={cn(
+            "bg-card overflow-hidden rounded-xl border transition-opacity",
+            query.isPlaceholderData && "opacity-50"
+          )}
+          // Stale rows stay visible while the new filter loads; block pointer and keyboard on them.
+          inert={query.isPlaceholderData}
+        >
+          <Table aria-label="Productos">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">
+                  <span className="ml-2">Productos</span>
+                </TableHead>
+                {canManage ? (
+                  <TableHead className="w-12" scope="col">
+                    <span className="sr-only">Acciones</span>
+                  </TableHead>
+                ) : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {products.map((product) => (
+                // The name link stretches over the row; the menu sits above it.
+                <TableRow className="relative" key={product.id}>
+                  <TableCell>
+                    <div className="ml-2 flex items-center gap-3">
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <Link
+                            className={cn(
+                              "font-medium wrap-break-word whitespace-normal after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:outline-none",
+                              product.archived && "text-muted-foreground"
+                            )}
+                            params={{ productId: product.id }}
+                            to="/products/$productId"
+                          >
+                            {product.name}
+                          </Link>
+                          {product.archived ? (
+                            <Badge variant="secondary">Archivado</Badge>
+                          ) : null}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </TableCell>
-                <TableCell className="text-right">
-                  <RowActionsMenu
-                    archived={!!product.archived}
-                    name={product.name}
-                    onChangeStatus={() => show("status", product)}
-                    onEdit={() => show("edit", product)}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                  </TableCell>
+                  {canManage ? (
+                    <TableCell className="text-right">
+                      <RowActionsMenu
+                        archived={!!product.archived}
+                        name={product.name}
+                        onChangeStatus={() => show("status", product)}
+                        onEdit={() => show("edit", product)}
+                      />
+                    </TableCell>
+                  ) : null}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
       {action?.kind === "edit" ? (
         <ProductFormDialog
           finalFocus={focus}

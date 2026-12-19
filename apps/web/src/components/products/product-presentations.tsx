@@ -2,7 +2,6 @@ import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { PRODUCT_UNIT_LABELS } from "@suni/db/schema/product-enums";
 import { fromBaseQuantity } from "@suni/db/validation/units";
 import { Badge } from "@suni/ui/components/badge";
-import { Button } from "@suni/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -22,8 +21,8 @@ import { useRef, useState } from "react";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { byStatus } from "@/components/shared/filters";
 import type { StatusFilter } from "@/components/shared/filters";
+import { PresentationsHeader } from "@/components/shared/presentations-header";
 import { RowActionsMenu } from "@/components/shared/row-actions-menu";
-import { StatusSegmented } from "@/components/shared/status-tabs";
 import { useSetProductPresentationArchived } from "@/hooks/use-product-presentations";
 import { formatMxn } from "@/utils/format-money";
 
@@ -43,7 +42,13 @@ const EMPTY_MESSAGES = {
   all: "Este producto todavía no tiene presentaciones.",
 } satisfies Record<StatusFilter, string>;
 
-export function ProductPresentations({ product }: { product: Product }) {
+export function ProductPresentations({
+  product,
+  canManage,
+}: {
+  product: Product;
+  canManage: boolean;
+}) {
   const [action, setAction] = useState<Action>();
   const [status, setStatus] = useState<StatusFilter>("active");
   const focus = useRef<HTMLDivElement>(null);
@@ -56,31 +61,15 @@ export function ProductPresentations({ product }: { product: Product }) {
       aria-labelledby="product-presentations"
       className="bg-card rounded-xl border p-4"
     >
-      <div
-        className="mb-4 flex flex-wrap items-center justify-between gap-3"
-        ref={focus}
-        tabIndex={-1}
-      >
-        <h2 id="product-presentations" className="font-semibold">
-          Presentaciones
-        </h2>
-        <Button
-          onClick={() => setAction({ kind: "create" })}
-          size="sm"
-          type="button"
-        >
-          Agregar presentación
-        </Button>
-      </div>
-      {product.presentations.length > 0 ? (
-        <div className="mb-4">
-          <StatusSegmented
-            gender="feminine"
-            onValueChange={setStatus}
-            value={status}
-          />
-        </div>
-      ) : null}
+      <PresentationsHeader
+        canManage={canManage}
+        focusRef={focus}
+        hasPresentations={product.presentations.length > 0}
+        headingId="product-presentations"
+        onCreate={() => setAction({ kind: "create" })}
+        onStatusChange={setStatus}
+        status={status}
+      />
       {presentations.length === 0 ? (
         <p className="text-muted-foreground text-sm">
           {product.presentations.length === 0
@@ -94,9 +83,11 @@ export function ProductPresentations({ product }: { product: Product }) {
               <TableHead scope="col">Presentación</TableHead>
               <TableHead scope="col">Contenido</TableHead>
               <TableHead scope="col">Precio (MXN)</TableHead>
-              <TableHead className="w-12" scope="col">
-                <span className="sr-only">Acciones</span>
-              </TableHead>
+              {canManage ? (
+                <TableHead className="w-12" scope="col">
+                  <span className="sr-only">Acciones</span>
+                </TableHead>
+              ) : null}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -128,16 +119,18 @@ export function ProductPresentations({ product }: { product: Product }) {
                   {PRODUCT_UNIT_LABELS[presentation.unit]}
                 </TableCell>
                 <TableCell>{formatMxn(presentation.price)}</TableCell>
-                <TableCell className="text-right">
-                  <RowActionsMenu
-                    archived={!!presentation.archived}
-                    name={presentation.name}
-                    onChangeStatus={() =>
-                      setAction({ kind: "status", presentation })
-                    }
-                    onEdit={() => setAction({ kind: "edit", presentation })}
-                  />
-                </TableCell>
+                {canManage ? (
+                  <TableCell className="text-right">
+                    <RowActionsMenu
+                      archived={!!presentation.archived}
+                      name={presentation.name}
+                      onChangeStatus={() =>
+                        setAction({ kind: "status", presentation })
+                      }
+                      onEdit={() => setAction({ kind: "edit", presentation })}
+                    />
+                  </TableCell>
+                ) : null}
               </TableRow>
             ))}
           </TableBody>
@@ -166,7 +159,10 @@ export function ProductPresentations({ product }: { product: Product }) {
             }
           }}
         >
-          <DialogContent finalFocus={focus}>
+          <DialogContent
+            className="max-h-[90dvh] overflow-y-auto"
+            finalFocus={focus}
+          >
             <DialogHeader>
               <DialogTitle>
                 {editing ? "Editar presentación" : "Agregar presentación"}

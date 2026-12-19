@@ -17,7 +17,7 @@ export function ProductFilters() {
         })
       }
       search={name}
-      searchLabel="Buscar por nombre del producto..."
+      searchLabel="Buscar por nombre del producto"
     />
   );
 }

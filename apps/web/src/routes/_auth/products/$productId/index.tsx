@@ -1,12 +1,13 @@
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { Archive, ArchiveRestore, Pencil, Package } from "lucide-react";
+import { Pencil, Package } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { PageHeader } from "@/components/page-header";
 import { ProductFormDialog } from "@/components/products/product-form-dialog";
 import { ProductPresentations } from "@/components/products/product-presentations";
+import { ArchiveToggleButton } from "@/components/shared/archive-toggle-button";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import {
   productQueryOptions,
@@ -40,36 +41,39 @@ export const Route = createFileRoute("/_auth/products/$productId/")({
 function RouteComponent() {
   const { productId } = Route.useParams();
   const { data: product } = useGetProduct(productId);
+  const can = Route.useRouteContext({ select: (ctx) => ctx.can });
+  const canUpdate = can({ product: ["update"] });
+  const canArchive = can({ product: ["archive"] });
   const router = useRouter();
   const [dialog, setDialog] = useState<"edit" | "status">();
   const statusButton = useRef<HTMLButtonElement>(null);
   const archive = useSetProductArchived();
   const isArchived = !!product.archived;
+  const showEdit = canUpdate && !isArchived;
+
+  const archiveButton = canArchive ? (
+    <ArchiveToggleButton
+      archived={isArchived}
+      onClick={() => setDialog("status")}
+      ref={statusButton}
+    />
+  ) : null;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         actions={
-          <>
-            {isArchived ? null : (
-              <Button onClick={() => setDialog("edit")}>
-                <Pencil aria-hidden />
-                Editar
-              </Button>
-            )}
-            <Button
-              onClick={() => setDialog("status")}
-              ref={statusButton}
-              variant="outline"
-            >
-              {isArchived ? (
-                <ArchiveRestore aria-hidden />
-              ) : (
-                <Archive aria-hidden />
-              )}
-              {isArchived ? "Desarchivar" : "Archivar"}
-            </Button>
-          </>
+          showEdit || canArchive ? (
+            <>
+              {showEdit ? (
+                <Button onClick={() => setDialog("edit")}>
+                  <Pencil aria-hidden />
+                  Editar
+                </Button>
+              ) : null}
+              {archiveButton}
+            </>
+          ) : undefined
         }
         description={
           isArchived ? <Badge variant="secondary">Archivado</Badge> : undefined
@@ -82,7 +86,7 @@ function RouteComponent() {
           Desarchiva el producto para ver sus presentaciones.
         </p>
       ) : (
-        <ProductPresentations product={product} />
+        <ProductPresentations canManage={canUpdate} product={product} />
       )}
       <ProductFormDialog
         product={product}
