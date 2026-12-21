@@ -29,5 +29,5 @@ export const get = protectedProcedure
       throw errors.NOT_FOUND({ message: "El producto no existe" });
     }
 
-    return found.archived ? { ...found, presentations: [] } : found;
+    return found;
   });

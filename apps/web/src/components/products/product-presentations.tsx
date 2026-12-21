@@ -1,6 +1,5 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { PRODUCT_UNIT_LABELS } from "@suni/db/schema/product-enums";
-import { fromBaseQuantity } from "@suni/db/validation/units";
 import { Badge } from "@suni/ui/components/badge";
 import {
   Dialog,
@@ -31,6 +30,10 @@ import { ProductPresentationForm } from "./product-presentation-form";
 type Product = AppRouterOutputs["products"]["get"];
 
 type Presentation = Product["presentations"][number];
+
+const contentFormatter = new Intl.NumberFormat("es-MX", {
+  maximumFractionDigits: 3,
+});
 
 type Action =
   | { kind: "create" }
@@ -107,15 +110,13 @@ export function ProductPresentations({
                       />
                     ) : null}
                     {presentation.name}
+                    {presentation.archived ? (
+                      <Badge variant="secondary">Archivada</Badge>
+                    ) : null}
                   </div>
-                  {presentation.archived ? (
-                    <Badge className="ml-2" variant="secondary">
-                      Archivada
-                    </Badge>
-                  ) : null}
                 </TableCell>
                 <TableCell>
-                  {fromBaseQuantity(presentation.content, "piece")}{" "}
+                  {contentFormatter.format(Number(presentation.content))}{" "}
                   {PRODUCT_UNIT_LABELS[presentation.unit]}
                 </TableCell>
                 <TableCell>{formatMxn(presentation.price)}</TableCell>

@@ -81,13 +81,10 @@ function RouteComponent() {
         icon={Package}
         title={product.name}
       />
-      {isArchived ? (
-        <p className="text-muted-foreground text-sm">
-          Desarchiva el producto para ver sus presentaciones.
-        </p>
-      ) : (
-        <ProductPresentations canManage={canUpdate} product={product} />
-      )}
+      <ProductPresentations
+        canManage={canUpdate && !isArchived}
+        product={product}
+      />
       <ProductFormDialog
         product={product}
         onOpenChange={(open) => setDialog(open ? "edit" : undefined)}

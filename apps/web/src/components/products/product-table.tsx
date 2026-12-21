@@ -85,24 +85,20 @@ export function ProductTable({ products, ...status }: ProductTableProps) {
                 // The name link stretches over the row; the menu sits above it.
                 <TableRow className="relative" key={product.id}>
                   <TableCell>
-                    <div className="ml-2 flex items-center gap-3">
-                      <div className="flex min-w-0 flex-col gap-0.5">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <Link
-                            className={cn(
-                              "font-medium wrap-break-word whitespace-normal after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:outline-none",
-                              product.archived && "text-muted-foreground"
-                            )}
-                            params={{ productId: product.id }}
-                            to="/products/$productId"
-                          >
-                            {product.name}
-                          </Link>
-                          {product.archived ? (
-                            <Badge variant="secondary">Archivado</Badge>
-                          ) : null}
-                        </div>
-                      </div>
+                    <div className="ml-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                      <Link
+                        className={cn(
+                          "font-medium wrap-break-word whitespace-normal after:absolute after:inset-0 hover:underline focus-visible:underline focus-visible:outline-none",
+                          product.archived && "text-muted-foreground"
+                        )}
+                        params={{ productId: product.id }}
+                        to="/products/$productId"
+                      >
+                        {product.name}
+                      </Link>
+                      {product.archived ? (
+                        <Badge variant="secondary">Archivado</Badge>
+                      ) : null}
                     </div>
                   </TableCell>
                   {canManage ? (
