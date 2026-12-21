@@ -2,7 +2,6 @@ import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 import { fromBaseQuantity } from "@suni/db/validation/units";
 import { Badge } from "@suni/ui/components/badge";
-import { Button } from "@suni/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -11,14 +10,6 @@ import {
   DialogTitle,
 } from "@suni/ui/components/dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@suni/ui/components/dropdown-menu";
-import {
   Table,
   TableBody,
   TableCell,
@@ -26,14 +17,13 @@ import {
   TableHeader,
   TableRow,
 } from "@suni/ui/components/table";
-import { MoreVertical, Pencil } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { ArchiveMenuItem } from "@/components/shared/archive-menu-item";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { byStatus } from "@/components/shared/filters";
 import type { StatusFilter } from "@/components/shared/filters";
-import { StatusSegmented } from "@/components/shared/status-tabs";
+import { PresentationsHeader } from "@/components/shared/presentations-header";
+import { RowActionsMenu } from "@/components/shared/row-actions-menu";
 import { useSetIngredientPresentationArchived } from "@/hooks/use-ingredient-presentations";
 import { formatMxn } from "@/utils/format-money";
 
@@ -78,33 +68,15 @@ export function IngredientPresentations({
       aria-labelledby="ingredient-presentations"
       className="bg-card min-w-0 rounded-xl border p-4"
     >
-      <div
-        className="mb-4 flex flex-wrap items-center justify-between gap-3"
-        ref={focus}
-        tabIndex={-1}
-      >
-        <h2 id="ingredient-presentations" className="font-semibold">
-          Presentaciones
-        </h2>
-        {canManage ? (
-          <Button
-            onClick={() => show({ kind: "create" })}
-            size="sm"
-            type="button"
-          >
-            Agregar presentación
-          </Button>
-        ) : null}
-      </div>
-      {ingredient.presentations.length > 0 ? (
-        <div className="mb-4">
-          <StatusSegmented
-            gender="feminine"
-            onValueChange={setStatus}
-            value={status}
-          />
-        </div>
-      ) : null}
+      <PresentationsHeader
+        canManage={canManage}
+        focusRef={focus}
+        hasPresentations={ingredient.presentations.length > 0}
+        headingId="ingredient-presentations"
+        onCreate={() => show({ kind: "create" })}
+        onStatusChange={setStatus}
+        status={status}
+      />
       {presentations.length === 0 ? (
         <p className="text-muted-foreground text-sm">
           {ingredient.presentations.length === 0
@@ -143,37 +115,14 @@ export function IngredientPresentations({
                 <TableCell>{formatMxn(presentation.price)} MXN</TableCell>
                 {canManage ? (
                   <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        render={<Button size="icon-sm" variant="ghost" />}
-                      >
-                        <span className="sr-only">
-                          Acciones de {presentation.name}
-                        </span>
-                        <MoreVertical aria-hidden className="size-4" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuGroup>
-                          <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                          {presentation.archived ? null : (
-                            <DropdownMenuItem
-                              onClick={() =>
-                                show({ kind: "edit", presentation })
-                              }
-                            >
-                              <Pencil aria-hidden className="mr-2 size-4" />
-                              Editar
-                            </DropdownMenuItem>
-                          )}
-                          <ArchiveMenuItem
-                            isOwnArchived={!!presentation.archived}
-                            onClick={() =>
-                              show({ kind: "status", presentation })
-                            }
-                          />
-                        </DropdownMenuGroup>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <RowActionsMenu
+                      archived={!!presentation.archived}
+                      name={presentation.name}
+                      onChangeStatus={() =>
+                        show({ kind: "status", presentation })
+                      }
+                      onEdit={() => show({ kind: "edit", presentation })}
+                    />
                   </TableCell>
                 ) : null}
               </TableRow>

@@ -1,7 +1,7 @@
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { Archive, ArchiveRestore, Pencil, FlaskConical } from "lucide-react";
+import { Pencil, FlaskConical } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { IngredientFormDialog } from "@/components/ingredients/ingredient-form-dialog";
@@ -9,6 +9,7 @@ import { IngredientOffers } from "@/components/ingredients/ingredient-offers";
 import { IngredientPresentations } from "@/components/ingredients/ingredient-presentations";
 import { IngredientSummary } from "@/components/ingredients/ingredient-summary";
 import { PageHeader } from "@/components/page-header";
+import { ArchiveToggleButton } from "@/components/shared/archive-toggle-button";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import {
   ingredientQueryOptions,
@@ -55,14 +56,11 @@ function RouteComponent() {
   const showEdit = canUpdate && !isArchived;
 
   const archiveButton = canArchive ? (
-    <Button
+    <ArchiveToggleButton
+      archived={isArchived}
       onClick={() => setDialog("status")}
       ref={statusButton}
-      variant="outline"
-    >
-      {isArchived ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />}
-      {isArchived ? "Desarchivar" : "Archivar"}
-    </Button>
+    />
   ) : null;
 
   const actions =
