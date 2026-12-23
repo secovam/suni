@@ -1,11 +1,13 @@
 import { ORPCError } from "@orpc/server";
 import { ingredientPresentation } from "@suni/db/schema/ingredient-presentations";
+import { ingredientPriceHistory } from "@suni/db/schema/ingredient-price-history";
 import { ingredient } from "@suni/db/schema/ingredients";
 import { ingredientPresentationSchema } from "@suni/db/validation/ingredient-presentations";
 import { isWholeNumber } from "@suni/db/validation/units";
 import { and, eq, isNull } from "drizzle-orm";
 
 import { protectedProcedure } from "../../index";
+import { resolvePresentationOffer } from "./resolve-offer";
 
 export const create = protectedProcedure
   .meta({ permissions: { ingredient: ["create"] } })
@@ -15,6 +17,8 @@ export const create = protectedProcedure
     const { id: userId } = context.session.user;
 
     return context.db.transaction(async (tx) => {
+      const { supplierId, ...fields } = input;
+
       const [parent] = await tx
         .select({ id: ingredient.id, unit: ingredient.unit })
         .from(ingredient)
@@ -38,9 +42,16 @@ export const create = protectedProcedure
         });
       }
 
+      const offerId = await resolvePresentationOffer(
+        tx,
+        parent.id,
+        supplierId,
+        userId
+      );
+
       const [created] = await tx
         .insert(ingredientPresentation)
-        .values({ ...input, modifiedBy: userId })
+        .values({ ...fields, offerId, modifiedBy: userId })
         .onConflictDoNothing()
         .returning({ id: ingredientPresentation.id });
 
@@ -49,6 +60,15 @@ export const create = protectedProcedure
           message: "Ya existe una presentación con ese nombre",
         });
       }
+
+      await tx.insert(ingredientPriceHistory).values({
+        ingredientId: input.ingredientId,
+        offerId,
+        presentationId: created.id,
+        content: input.content,
+        price: input.price,
+        modifiedBy: userId,
+      });
 
       return created;
     });

@@ -8,6 +8,8 @@ export * from "./customers";
 
 export * from "./ingredient-presentations";
 
+export * from "./ingredient-price-history";
+
 export * from "./ingredient-suppliers";
 
 export * from "./ingredients";

@@ -22,6 +22,14 @@ export const get = protectedProcedure
             archived: true,
           },
           orderBy: { name: "asc" },
+          with: {
+            offer: {
+              columns: { archived: true },
+              with: {
+                supplier: { columns: { id: true, name: true, archived: true } },
+              },
+            },
+          },
         },
       },
       extras: { unitLocked: (table) => unitLockedSql(table.id) },

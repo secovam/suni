@@ -4,12 +4,14 @@ import { DISPLAY_UNITS } from "../schema/ingredient-enums";
 import type { IngredientUnit } from "../schema/ingredient-enums";
 import { ID_LENGTH } from "./ids";
 import { ingredientIdSchema } from "./ingredients";
+import { supplierIdSchema } from "./suppliers";
 import { quantityField } from "./units";
 
 const presentationId = z.string().length(ID_LENGTH, "Presentación no válida");
 
 export const ingredientPresentationSchema = z.object({
   ingredientId: ingredientIdSchema.shape.id,
+  supplierId: supplierIdSchema.shape.id,
   name: z
     .string()
     .trim()

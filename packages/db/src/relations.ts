@@ -88,6 +88,12 @@ const ingredientRelations = defineRelationsPart(
         to: r.ingredientSupplier.supplierId,
       }),
     },
+    ingredientPresentation: {
+      offer: r.one.ingredientSupplier({
+        from: r.ingredientPresentation.offerId,
+        to: r.ingredientSupplier.id,
+      }),
+    },
     ingredientSupplier: {
       ingredient: r.one.ingredient({
         from: r.ingredientSupplier.ingredientId,

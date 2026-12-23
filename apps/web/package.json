@@ -28,6 +28,7 @@
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "recharts": "^3.11.3",
     "sonner": "catalog:",
     "varlock": "catalog:",
     "zod": "catalog:"

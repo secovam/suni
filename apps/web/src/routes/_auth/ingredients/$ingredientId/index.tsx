@@ -1,12 +1,18 @@
 import { Badge } from "@suni/ui/components/badge";
 import { Button } from "@suni/ui/components/button";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@suni/ui/components/tabs";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { Archive, ArchiveRestore, Pencil, FlaskConical } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { IngredientFormDialog } from "@/components/ingredients/ingredient-form-dialog";
-import { IngredientOffers } from "@/components/ingredients/ingredient-offers";
 import { IngredientPresentations } from "@/components/ingredients/ingredient-presentations";
+import { IngredientPriceHistory } from "@/components/ingredients/ingredient-price-history";
 import { IngredientSummary } from "@/components/ingredients/ingredient-summary";
 import { PageHeader } from "@/components/page-header";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
@@ -17,6 +23,8 @@ import {
 } from "@/hooks/use-ingredients";
 
 export const Route = createFileRoute("/_auth/ingredients/$ingredientId/")({
+  validateSearch: (search: { tab?: unknown }): { tab?: "prices" } =>
+    search.tab === "prices" ? { tab: "prices" } : {},
   loader: async ({ context: { queryClient }, params: { ingredientId } }) => {
     const ingredient = await queryClient.query(
       ingredientQueryOptions(ingredientId)
@@ -43,9 +51,12 @@ export const Route = createFileRoute("/_auth/ingredients/$ingredientId/")({
 
 function RouteComponent() {
   const { ingredientId } = Route.useParams();
+  const { tab } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { data: ingredient } = useGetIngredient(ingredientId);
   const can = Route.useRouteContext({ select: (ctx) => ctx.can });
   const canUpdate = can({ ingredient: ["update"] });
+  const canCreate = can({ ingredient: ["create"] });
   const canArchive = can({ ingredient: ["archive"] });
   const router = useRouter();
   const [dialog, setDialog] = useState<"edit" | "status">();
@@ -93,15 +104,33 @@ function RouteComponent() {
           ) : null
         }
       />
-      <IngredientSummary ingredient={ingredient} />
-      <IngredientPresentations
-        canManage={canUpdate && !isArchived}
-        ingredient={ingredient}
-      />
-      <IngredientOffers
-        canManage={canUpdate && !isArchived}
-        ingredient={ingredient}
-      />
+      <Tabs
+        onValueChange={(value) =>
+          navigate({
+            search: value === "prices" ? { tab: "prices" } : {},
+          })
+        }
+        value={tab ?? "details"}
+      >
+        <TabsList aria-label="Detalle del ingrediente">
+          <TabsTrigger value="details">General</TabsTrigger>
+          <TabsTrigger value="prices">Historial de precios</TabsTrigger>
+        </TabsList>
+        <TabsContent value="details">
+          <div className="space-y-6">
+            <IngredientSummary ingredient={ingredient} />
+            <IngredientPresentations
+              canArchive={canArchive && !isArchived}
+              canCreate={canCreate && !isArchived}
+              canUpdate={canUpdate && !isArchived}
+              ingredient={ingredient}
+            />
+          </div>
+        </TabsContent>
+        <TabsContent value="prices">
+          <IngredientPriceHistory ingredient={ingredient} key={ingredientId} />
+        </TabsContent>
+      </Tabs>
       {canUpdate ? (
         <IngredientFormDialog
           ingredient={ingredient}
