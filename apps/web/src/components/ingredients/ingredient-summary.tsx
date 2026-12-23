@@ -1,12 +1,11 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
-import { INGREDIENT_CATEGORY_LABELS } from "@suni/db/schema/ingredient-enums";
+import {
+  DISPLAY_UNITS,
+  INGREDIENT_CATEGORY_LABELS,
+} from "@suni/db/schema/ingredient-enums";
 import type { ReactNode } from "react";
 
-import {
-  formatIngredientPrice,
-  lowestPrice,
-  supplierCount,
-} from "./format-ingredient-price";
+import { supplierCount } from "./format-ingredient-price";
 import { IngredientImage } from "./ingredient-image";
 
 interface IngredientSummaryProps {
@@ -23,13 +22,6 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function IngredientSummary({ ingredient }: IngredientSummaryProps) {
-  const lowest = lowestPrice(ingredient.offers);
-
-  const cheapest =
-    lowest === null
-      ? undefined
-      : ingredient.offers.find(({ price }) => price === lowest);
-
   return (
     <section
       aria-label="Datos del ingrediente"
@@ -44,23 +36,7 @@ export function IngredientSummary({ ingredient }: IngredientSummaryProps) {
         <Field label="Categoría">
           {INGREDIENT_CATEGORY_LABELS[ingredient.category]}
         </Field>
-        <Field label="Mejor precio">
-          {cheapest ? (
-            <>
-              <span className="block text-base font-semibold tabular-nums">
-                {formatIngredientPrice({
-                  price: lowest,
-                  unit: ingredient.unit,
-                })}
-              </span>
-              <span className="text-muted-foreground block truncate">
-                {cheapest.supplier.name}
-              </span>
-            </>
-          ) : (
-            <span className="text-muted-foreground">Sin precio</span>
-          )}
-        </Field>
+        <Field label="Unidad de medida">{DISPLAY_UNITS[ingredient.unit]}</Field>
         <Field label="Proveedores activos">
           {supplierCount(ingredient.offers.length)}
         </Field>

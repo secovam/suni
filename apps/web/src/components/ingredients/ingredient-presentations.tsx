@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@suni/ui/components/table";
-import { MoreVertical, Pencil } from "lucide-react";
+import { MoreVertical, Pencil, UserPlus } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { ArchiveMenuItem } from "@/components/shared/archive-menu-item";
@@ -45,27 +45,47 @@ type Presentation = Ingredient["presentations"][number];
 
 type Action =
   | { kind: "create" }
-  | { kind: "edit" | "status"; presentation: Presentation };
+  | { kind: "edit" | "copy" | "status"; presentation: Presentation };
+
+const FORM_TITLES = {
+  create: "Agregar presentación",
+  edit: "Editar presentación",
+  copy: "Añadir proveedor",
+};
 
 const EMPTY_MESSAGES = {
   active: "No hay presentaciones activas.",
   archived: "No hay presentaciones archivadas.",
-  all: "Este ingrediente solo tiene la opción base.",
+  all: "Este ingrediente todavía no tiene presentaciones.",
 } satisfies Record<StatusFilter, string>;
+
+function isEditable(presentation: Presentation) {
+  const { offer } = presentation;
+
+  return (
+    !presentation.archived && !offer?.archived && !offer?.supplier.archived
+  );
+}
 
 export function IngredientPresentations({
   ingredient,
-  canManage,
+  canCreate,
+  canUpdate,
+  canArchive,
 }: {
   ingredient: Ingredient;
-  canManage: boolean;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canArchive: boolean;
 }) {
+  const canManage = [canCreate, canUpdate, canArchive].includes(true);
   const [action, setAction] = useState<Action>();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<StatusFilter>("active");
   const focus = useRef<HTMLDivElement>(null);
   const archive = useSetIngredientPresentationArchived();
   const editing = action?.kind === "edit" ? action.presentation : undefined;
+  const copying = action?.kind === "copy" ? action.presentation : undefined;
   const presentations = byStatus(ingredient.presentations)[status];
 
   function show(next: Action) {
@@ -86,7 +106,7 @@ export function IngredientPresentations({
         <h2 id="ingredient-presentations" className="font-semibold">
           Presentaciones
         </h2>
-        {canManage ? (
+        {canCreate ? (
           <Button
             onClick={() => show({ kind: "create" })}
             size="sm"
@@ -116,6 +136,7 @@ export function IngredientPresentations({
           <TableHeader>
             <TableRow>
               <TableHead scope="col">Presentación</TableHead>
+              <TableHead scope="col">Proveedor</TableHead>
               <TableHead scope="col">Contenido</TableHead>
               <TableHead scope="col">Precio por envase</TableHead>
               {canManage ? (
@@ -137,6 +158,10 @@ export function IngredientPresentations({
                   ) : null}
                 </TableCell>
                 <TableCell>
+                  {presentation.offer?.supplier.name ??
+                    "Sin proveedor asignado"}
+                </TableCell>
+                <TableCell>
                   {fromBaseQuantity(presentation.content, "piece")}{" "}
                   {DISPLAY_UNITS[ingredient.unit]}
                 </TableCell>
@@ -149,28 +174,43 @@ export function IngredientPresentations({
                       >
                         <span className="sr-only">
                           Acciones de {presentation.name}
+                          {presentation.offer
+                            ? `, ${presentation.offer.supplier.name}`
+                            : ""}
                         </span>
                         <MoreVertical aria-hidden className="size-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuGroup>
                           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                          {presentation.archived ? null : (
+                          {canCreate ? (
+                            <DropdownMenuItem
+                              onClick={() =>
+                                show({ kind: "copy", presentation })
+                              }
+                            >
+                              <UserPlus aria-hidden />
+                              Añadir proveedor
+                            </DropdownMenuItem>
+                          ) : null}
+                          {canUpdate && isEditable(presentation) ? (
                             <DropdownMenuItem
                               onClick={() =>
                                 show({ kind: "edit", presentation })
                               }
                             >
-                              <Pencil aria-hidden className="mr-2 size-4" />
+                              <Pencil aria-hidden />
                               Editar
                             </DropdownMenuItem>
-                          )}
-                          <ArchiveMenuItem
-                            isOwnArchived={!!presentation.archived}
-                            onClick={() =>
-                              show({ kind: "status", presentation })
-                            }
-                          />
+                          ) : null}
+                          {canArchive ? (
+                            <ArchiveMenuItem
+                              isOwnArchived={!!presentation.archived}
+                              onClick={() =>
+                                show({ kind: "status", presentation })
+                              }
+                            />
+                          ) : null}
                         </DropdownMenuGroup>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -195,19 +235,18 @@ export function IngredientPresentations({
         <Dialog onOpenChange={setOpen} open={open}>
           <DialogContent finalFocus={focus}>
             <DialogHeader>
-              <DialogTitle>
-                {editing ? "Editar presentación" : "Agregar presentación"}
-              </DialogTitle>
+              <DialogTitle>{FORM_TITLES[action.kind]}</DialogTitle>
               <DialogDescription>
-                {editing
-                  ? "Actualiza el contenido y el precio de esta presentación."
-                  : "Define el contenido y el precio de la nueva presentación."}
+                {copying
+                  ? `Se copiarán el nombre y el contenido de ${copying.name}.`
+                  : "Indica el proveedor, contenido y precio de la presentación."}
               </DialogDescription>
             </DialogHeader>
             <IngredientPresentationForm
               ingredient={ingredient}
-              key={`${editing?.id ?? "new"}-${open}`}
+              key={`${action.kind}-${editing?.id ?? copying?.id ?? "new"}-${open}`}
               presentation={editing}
+              template={copying}
               onClose={() => setOpen(false)}
             />
           </DialogContent>
