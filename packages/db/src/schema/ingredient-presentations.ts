@@ -2,6 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { sql } from "drizzle-orm";
 import {
   check,
+  foreignKey,
   numeric,
   pgTable,
   text,
@@ -11,6 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
+import { ingredientSupplier } from "./ingredient-suppliers";
 import { ingredient } from "./ingredients";
 
 export const ingredientPresentation = pgTable(
@@ -22,6 +24,7 @@ export const ingredientPresentation = pgTable(
     ingredientId: text("ingredient_id")
       .notNull()
       .references(() => ingredient.id),
+    offerId: text("offer_id").references(() => ingredientSupplier.id),
     name: text("name").notNull(),
     content: numeric("content", { precision: 11, scale: 3 }).notNull(),
     price: numeric("price", { precision: 12, scale: 2 }).notNull(),
@@ -40,8 +43,14 @@ export const ingredientPresentation = pgTable(
       table.id,
       table.ingredientId
     ),
+    foreignKey({
+      name: "ingredient_presentation_offer_fk",
+      columns: [table.offerId, table.ingredientId],
+      foreignColumns: [ingredientSupplier.id, ingredientSupplier.ingredientId],
+    }),
     uniqueIndex("ingredient_presentation_name_unique").on(
       table.ingredientId,
+      sql`coalesce(${table.offerId}, '')`,
       sql`lower(${table.name})`
     ),
     check(
