@@ -7,11 +7,12 @@ import {
   TabsTrigger,
 } from "@suni/ui/components/tabs";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Archive, ArchiveRestore, Pencil, Truck } from "lucide-react";
+import { Pencil, Truck } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { PageHeader } from "@/components/page-header";
 import { SupplierOrderList } from "@/components/purchases/supplier-order-list";
+import { ArchiveToggleButton } from "@/components/shared/archive-toggle-button";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { SupplierData } from "@/components/suppliers/supplier-data";
 import { SupplierIngredients } from "@/components/suppliers/supplier-ingredients";
@@ -64,14 +65,11 @@ function RouteComponent() {
   const showEdit = canUpdate && !isArchived;
 
   const archiveButton = canArchive ? (
-    <Button
+    <ArchiveToggleButton
+      archived={isArchived}
       onClick={() => setDialogOpen(true)}
       ref={statusButton}
-      variant="outline"
-    >
-      {isArchived ? <ArchiveRestore aria-hidden /> : <Archive aria-hidden />}
-      {isArchived ? "Desarchivar" : "Archivar"}
-    </Button>
+    />
   ) : null;
 
   const actions =

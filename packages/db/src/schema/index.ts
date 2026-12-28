@@ -12,6 +12,10 @@ export * from "./ingredient-suppliers";
 
 export * from "./ingredients";
 
+export * from "./product-presentations";
+
+export * from "./products";
+
 export * from "./purchase-orders";
 
 export * from "./suppliers";

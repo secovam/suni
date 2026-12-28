@@ -207,7 +207,7 @@ export function PurchaseForm({ draft }: { draft?: Purchase }) {
         submit("draft");
       }}
     >
-      <form.Field name="items" mode="array">
+      <form.Field name="items">
         {(lines) => {
           const items = lines.state.value;
 

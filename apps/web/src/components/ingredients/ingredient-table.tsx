@@ -4,15 +4,6 @@ import {
   INGREDIENT_UNIT_LABELS,
 } from "@suni/db/schema/ingredient-enums";
 import { Badge } from "@suni/ui/components/badge";
-import { Button } from "@suni/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@suni/ui/components/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -23,13 +14,13 @@ import {
 } from "@suni/ui/components/table";
 import { cn } from "@suni/ui/lib/utils";
 import { Link, useRouteContext } from "@tanstack/react-router";
-import { FlaskConical, MoreVertical, Pencil } from "lucide-react";
+import { FlaskConical } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
-import { ArchiveMenuItem } from "@/components/shared/archive-menu-item";
 import { ChangeStatusDialog } from "@/components/shared/change-status-dialog";
 import { EntityStatus } from "@/components/shared/entity-grid";
+import { RowActionsMenu } from "@/components/shared/row-actions-menu";
 import { useSetIngredientArchived } from "@/hooks/use-ingredients";
 
 import {
@@ -52,44 +43,6 @@ interface IngredientTableProps extends Pick<
   "copy" | "hasFilters" | "query"
 > {
   ingredients: Ingredient[];
-}
-
-function RowActions({
-  ingredient,
-  onEdit,
-  onChangeStatus,
-}: {
-  ingredient: Ingredient;
-  onEdit: () => void;
-  onChangeStatus: () => void;
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button className="relative z-10" size="icon-sm" variant="ghost" />
-        }
-      >
-        <span className="sr-only">Acciones de {ingredient.name}</span>
-        <MoreVertical aria-hidden className="size-4" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-          {ingredient.archived ? null : (
-            <DropdownMenuItem onClick={onEdit}>
-              <Pencil aria-hidden className="mr-2 size-4" />
-              Editar
-            </DropdownMenuItem>
-          )}
-          <ArchiveMenuItem
-            isOwnArchived={!!ingredient.archived}
-            onClick={onChangeStatus}
-          />
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
 }
 
 function PriceCell({ ingredient }: { ingredient: Ingredient }) {
@@ -214,8 +167,9 @@ export function IngredientTable({
                   </TableCell>
                   {canManage ? (
                     <TableCell className="text-right">
-                      <RowActions
-                        ingredient={ingredient}
+                      <RowActionsMenu
+                        archived={!!ingredient.archived}
+                        name={ingredient.name}
                         onChangeStatus={() => show("status", ingredient)}
                         onEdit={() => show("edit", ingredient)}
                       />

@@ -22,6 +22,7 @@ const SEGMENT_LABELS = {
   contacts: "Contactos",
   suppliers: "Proveedores",
   ingredients: "Catálogo de ingredientes",
+  products: "Catálogo de productos",
   purchases: "Órdenes de compra",
 } satisfies Record<string, string>;
 

@@ -1,10 +1,13 @@
 import type { AppRouterOutputs } from "@suni/api/routers/index";
 import { DISPLAY_UNITS } from "@suni/db/schema/ingredient-enums";
 import { ingredientPresentationSchema } from "@suni/db/validation/ingredient-presentations";
-import { Button } from "@suni/ui/components/button";
-import { DialogFooter } from "@suni/ui/components/dialog";
 import { revalidateLogic } from "@tanstack/react-form";
 
+import { DialogForm } from "@/components/form/dialog-form";
+import {
+  PRESENTATION_FIELDS,
+  PresentationFields,
+} from "@/components/form/presentation-fields";
 import { useAppForm } from "@/components/form/use-app-form";
 import {
   useCreateIngredientPresentation,
@@ -59,55 +62,17 @@ export function IngredientPresentationForm({
   });
 
   return (
-    <form
-      className="grid gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        form.handleSubmit();
-      }}
+    <DialogForm
+      onCancel={onClose}
+      onSubmit={() => form.handleSubmit()}
+      saving={saving}
     >
-      <form.AppField name="name">
-        {(field) => (
-          <field.TextField
-            label="Nombre de la presentación"
-            disabled={saving}
-            required
-          />
-        )}
-      </form.AppField>
-      <form.AppField name="content">
-        {(field) => (
-          <field.TextField
-            label={`Contenido (${DISPLAY_UNITS[ingredient.unit]})`}
-            inputMode="decimal"
-            disabled={saving}
-            required
-          />
-        )}
-      </form.AppField>
-      <form.AppField name="price">
-        {(field) => (
-          <field.TextField
-            label="Precio por envase (MXN)"
-            inputMode="decimal"
-            disabled={saving}
-            required
-          />
-        )}
-      </form.AppField>
-      <DialogFooter>
-        <Button
-          disabled={saving}
-          onClick={onClose}
-          type="button"
-          variant="outline"
-        >
-          Cancelar
-        </Button>
-        <Button disabled={saving} type="submit">
-          {saving ? "Guardando…" : "Guardar"}
-        </Button>
-      </DialogFooter>
-    </form>
+      <PresentationFields
+        contentLabel={`Contenido (${DISPLAY_UNITS[ingredient.unit]})`}
+        disabled={saving}
+        fields={PRESENTATION_FIELDS}
+        form={form}
+      />
+    </DialogForm>
   );
 }
