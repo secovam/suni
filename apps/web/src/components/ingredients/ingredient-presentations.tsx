@@ -69,7 +69,7 @@ export function IngredientPresentations({
       className="bg-card min-w-0 rounded-xl border p-4"
     >
       <PresentationsHeader
-        canManage={canManage}
+        canCreate={canManage}
         focusRef={focus}
         hasPresentations={ingredient.presentations.length > 0}
         headingId="ingredient-presentations"

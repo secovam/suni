@@ -41,7 +41,9 @@ export function ProductTable({ products, ...status }: ProductTableProps) {
   const focus = useRef<HTMLDivElement>(null);
   const archive = useSetProductArchived();
   const can = useRouteContext({ from: "/_auth", select: (ctx) => ctx.can });
-  const canManage = can({ product: ["update", "archive"] });
+  const canUpdate = can({ product: ["update"] });
+  const canArchive = can({ product: ["archive"] });
+  const hasActions = canUpdate || canArchive;
   const { query } = status;
 
   function show(kind: Action["kind"], product: Product) {
@@ -73,7 +75,7 @@ export function ProductTable({ products, ...status }: ProductTableProps) {
                 <TableHead scope="col">
                   <span className="ml-2">Productos</span>
                 </TableHead>
-                {canManage ? (
+                {hasActions ? (
                   <TableHead className="w-12" scope="col">
                     <span className="sr-only">Acciones</span>
                   </TableHead>
@@ -101,13 +103,17 @@ export function ProductTable({ products, ...status }: ProductTableProps) {
                       ) : null}
                     </div>
                   </TableCell>
-                  {canManage ? (
+                  {hasActions ? (
                     <TableCell className="text-right">
                       <RowActionsMenu
                         archived={!!product.archived}
                         name={product.name}
-                        onChangeStatus={() => show("status", product)}
-                        onEdit={() => show("edit", product)}
+                        onChangeStatus={
+                          canArchive ? () => show("status", product) : undefined
+                        }
+                        onEdit={
+                          canUpdate ? () => show("edit", product) : undefined
+                        }
                       />
                     </TableCell>
                   ) : null}

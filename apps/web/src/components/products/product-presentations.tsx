@@ -47,10 +47,14 @@ const EMPTY_MESSAGES = {
 
 export function ProductPresentations({
   product,
-  canManage,
+  canCreate,
+  canUpdate,
+  canArchive,
 }: {
   product: Product;
-  canManage: boolean;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canArchive: boolean;
 }) {
   const [action, setAction] = useState<Action>();
   const [status, setStatus] = useState<StatusFilter>("active");
@@ -58,6 +62,7 @@ export function ProductPresentations({
   const archive = useSetProductPresentationArchived();
   const editing = action?.kind === "edit" ? action.presentation : undefined;
   const presentations = byStatus(product.presentations)[status];
+  const hasRowActions = canUpdate || canArchive;
 
   return (
     <section
@@ -65,7 +70,7 @@ export function ProductPresentations({
       className="bg-card rounded-xl border p-4"
     >
       <PresentationsHeader
-        canManage={canManage}
+        canCreate={canCreate}
         focusRef={focus}
         hasPresentations={product.presentations.length > 0}
         headingId="product-presentations"
@@ -86,7 +91,7 @@ export function ProductPresentations({
               <TableHead scope="col">Presentación</TableHead>
               <TableHead scope="col">Contenido</TableHead>
               <TableHead scope="col">Precio (MXN)</TableHead>
-              {canManage ? (
+              {hasRowActions ? (
                 <TableHead className="w-12" scope="col">
                   <span className="sr-only">Acciones</span>
                 </TableHead>
@@ -120,15 +125,21 @@ export function ProductPresentations({
                   {PRODUCT_UNIT_LABELS[presentation.unit]}
                 </TableCell>
                 <TableCell>{formatMxn(presentation.price)}</TableCell>
-                {canManage ? (
+                {hasRowActions ? (
                   <TableCell className="text-right">
                     <RowActionsMenu
                       archived={!!presentation.archived}
                       name={presentation.name}
-                      onChangeStatus={() =>
-                        setAction({ kind: "status", presentation })
+                      onChangeStatus={
+                        canArchive
+                          ? () => setAction({ kind: "status", presentation })
+                          : undefined
                       }
-                      onEdit={() => setAction({ kind: "edit", presentation })}
+                      onEdit={
+                        canUpdate
+                          ? () => setAction({ kind: "edit", presentation })
+                          : undefined
+                      }
                     />
                   </TableCell>
                 ) : null}

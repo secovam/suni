@@ -14,8 +14,8 @@ import { ArchiveMenuItem } from "@/components/shared/archive-menu-item";
 interface RowActionsMenuProps {
   name: string;
   archived: boolean;
-  onEdit: () => void;
-  onChangeStatus: () => void;
+  onEdit?: () => void;
+  onChangeStatus?: () => void;
 }
 
 // `relative z-10` keeps the trigger above the full-row link in entity tables.
@@ -25,6 +25,12 @@ export function RowActionsMenu({
   onEdit,
   onChangeStatus,
 }: RowActionsMenuProps) {
+  const showEdit = !archived && !!onEdit;
+
+  if (!showEdit && !onChangeStatus) {
+    return null;
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -38,13 +44,18 @@ export function RowActionsMenu({
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-          {archived ? null : (
+          {showEdit ? (
             <DropdownMenuItem onClick={onEdit}>
               <Pencil aria-hidden className="mr-2 size-4" />
               Editar
             </DropdownMenuItem>
-          )}
-          <ArchiveMenuItem isOwnArchived={archived} onClick={onChangeStatus} />
+          ) : null}
+          {onChangeStatus ? (
+            <ArchiveMenuItem
+              isOwnArchived={archived}
+              onClick={onChangeStatus}
+            />
+          ) : null}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

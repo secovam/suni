@@ -42,6 +42,7 @@ function RouteComponent() {
   const { productId } = Route.useParams();
   const { data: product } = useGetProduct(productId);
   const can = Route.useRouteContext({ select: (ctx) => ctx.can });
+  const canCreate = can({ product: ["create"] });
   const canUpdate = can({ product: ["update"] });
   const canArchive = can({ product: ["archive"] });
   const router = useRouter();
@@ -82,24 +83,30 @@ function RouteComponent() {
         title={product.name}
       />
       <ProductPresentations
-        canManage={canUpdate && !isArchived}
+        canArchive={canArchive && !isArchived}
+        canCreate={canCreate && !isArchived}
+        canUpdate={canUpdate && !isArchived}
         product={product}
       />
-      <ProductFormDialog
-        product={product}
-        onOpenChange={(open) => setDialog(open ? "edit" : undefined)}
-        // The breadcrumb reads the name from the loader, which mutations do not refresh.
-        onSuccess={() => router.invalidate()}
-        open={dialog === "edit"}
-      />
-      <ChangeStatusDialog
-        entity={product}
-        finalFocus={statusButton}
-        mutation={archive}
-        noun="el producto"
-        onOpenChange={(open) => setDialog(open ? "status" : undefined)}
-        open={dialog === "status"}
-      />
+      {canUpdate ? (
+        <ProductFormDialog
+          product={product}
+          onOpenChange={(open) => setDialog(open ? "edit" : undefined)}
+          // The breadcrumb reads the name from the loader, which mutations do not refresh.
+          onSuccess={() => router.invalidate()}
+          open={dialog === "edit"}
+        />
+      ) : null}
+      {canArchive ? (
+        <ChangeStatusDialog
+          entity={product}
+          finalFocus={statusButton}
+          mutation={archive}
+          noun="el producto"
+          onOpenChange={(open) => setDialog(open ? "status" : undefined)}
+          open={dialog === "status"}
+        />
+      ) : null}
     </div>
   );
 }

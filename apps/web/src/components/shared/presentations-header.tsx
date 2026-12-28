@@ -7,7 +7,7 @@ import { StatusSegmented } from "@/components/shared/status-tabs";
 interface PresentationsHeaderProps {
   headingId: string;
   focusRef: RefObject<HTMLDivElement | null>;
-  canManage: boolean;
+  canCreate: boolean;
   onCreate: () => void;
   hasPresentations: boolean;
   status: StatusFilter;
@@ -17,7 +17,7 @@ interface PresentationsHeaderProps {
 export function PresentationsHeader({
   headingId,
   focusRef,
-  canManage,
+  canCreate,
   onCreate,
   hasPresentations,
   status,
@@ -33,7 +33,7 @@ export function PresentationsHeader({
         <h2 id={headingId} className="font-semibold">
           Presentaciones
         </h2>
-        {canManage ? (
+        {canCreate ? (
           <Button onClick={onCreate} size="sm" type="button">
             Agregar presentación
           </Button>
